@@ -8,6 +8,13 @@ permissions:
   contents: read
 jobs:
   installed-wheel:
+    strategy:
+      matrix:
+        include:
+          - sqlalchemy: '2.0.*'
+            artifact: recoleva-proof
+          - sqlalchemy: '2.1.*'
+            artifact: recoleva-proof-sqlalchemy-2.1
     runs-on: ubuntu-latest
     services:
       postgres:
@@ -40,9 +47,11 @@ jobs:
               env.write(f"CANDIDATE_ROOT={root.resolve()}\n")
           PYCODE
       - name: Build wheel from unpacked source and install it
+        env:
+          SQLALCHEMY_VERSION: ${{ matrix.sqlalchemy }}
         run: |
           python -m build --wheel --outdir "$GITHUB_WORKSPACE/rehearsal/dist" "$CANDIDATE_ROOT"
-          python -m pip install rehearsal/dist/*.whl -r "$CANDIDATE_ROOT/requirements-test.txt"
+          python -m pip install rehearsal/dist/*.whl "SQLAlchemy==$SQLALCHEMY_VERSION" -r "$CANDIDATE_ROOT/requirements-test.txt"
           mkdir -p rehearsal/reports
           sha256sum rehearsal/dist/*.whl > rehearsal/reports/wheel-sha256.txt
           python -I - <<'PYCODE' > rehearsal/reports/installed-location.txt
@@ -98,7 +107,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: recoleva-proof
+          name: ${{ matrix.artifact }}
           path: |
             rehearsal/reports
             rehearsal/dist
