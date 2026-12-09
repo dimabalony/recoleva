@@ -11,13 +11,13 @@ from unittest.mock import AsyncMock, MagicMock
 
 import pytest
 
-from kai_memory.artifacts.producers.cue_mapping import (
+from recoleva.artifacts.producers.cue_mapping import (
     CueMappingProducer,
     _extract_ngrams,
     _is_noise_token,
     _parse_adjudication_response,
 )
-from kai_memory.artifacts.producer import ProducerSubject
+from recoleva.artifacts.producer import ProducerSubject
 
 
 # ── Pure helpers ──────────────────────────────────────────

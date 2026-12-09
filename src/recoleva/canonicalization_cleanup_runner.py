@@ -34,11 +34,11 @@ import uuid as _uuid
 from sqlalchemy import func, select, text
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from kai_memory import ports
-from kai_memory.storage.models.entity_relationship import EntityRelationship
-from kai_memory.storage.models.memory_entity import MemoryEntity
-from kai_memory.storage.models.memory_entity_link import MemoryEntityLink
-from kai_memory.canonicalization_cleanup import (
+from recoleva import ports
+from recoleva.storage.models.entity_relationship import EntityRelationship
+from recoleva.storage.models.memory_entity import MemoryEntity
+from recoleva.storage.models.memory_entity_link import MemoryEntityLink
+from recoleva.canonicalization_cleanup import (
     backfill_canonical_key,
     close_relationship,
     merge_into_survivor,

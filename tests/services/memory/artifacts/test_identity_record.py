@@ -13,8 +13,8 @@ from unittest.mock import AsyncMock, MagicMock
 
 import pytest
 
-from kai_memory.artifacts.producer import ProducerSubject
-from kai_memory.artifacts.producers.identity_record import (
+from recoleva.artifacts.producer import ProducerSubject
+from recoleva.artifacts.producers.identity_record import (
     _AGENT_SELF_ENTITY_TYPE,
     IdentityRecordProducer,
     _coerce_magnitude,
@@ -268,8 +268,8 @@ async def test_discover_subjects_skips_below_three_traces() -> None:
 def test_agent_self_entity_type_is_pinned_to_agent() -> None:
     """Lookup MUST pin to entity_type='agent' (not the legacy IN-list).
 
-    Prod has multiple entities named "Kai" with mixed entity_types
-    (topic / agent / person / project / object). The canonical Kai entity
+    Prod has multiple entities named "Demo" with mixed entity_types
+    (topic / agent / person / project / object). The canonical Demo entity
     was inserted by migration 067 with entity_type='agent'; an IN-list +
     bare LIMIT 1 with no ORDER BY picks one arbitrarily across runs and
     breaks IdentityRecord's per-(subject, dimension) supersession.
@@ -282,7 +282,7 @@ async def test_get_agent_self_entity_id_query_filters_by_agent_type() -> None:
 
     Lock-in test: catches a regression where a future change reverts to
     the IN-list lookup (which is what made the lookup non-deterministic
-    on prod with 5 differently-typed Kai entities).
+    on prod with 5 differently-typed Demo entities).
     """
     producer = IdentityRecordProducer()
 
@@ -333,7 +333,7 @@ async def test_call_sonnet_uses_8192_max_tokens() -> None:
     and returned []; producer committed 0 artifacts. The "drift vs
     snapshot" 0-output mystery is the same bug class as #122 Bug 1.
     """
-    from kai_memory.artifacts.producers import identity_record as ir_module
+    from recoleva.artifacts.producers import identity_record as ir_module
 
     captured: dict[str, object] = {}
 

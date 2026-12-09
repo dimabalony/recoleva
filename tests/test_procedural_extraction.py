@@ -8,19 +8,19 @@ same-window user row (never trusting Haiku's attribution).
 from __future__ import annotations
 
 from memory_test_support import ConversationMessage
-from kai_memory.extraction.memory_extraction import (
+from recoleva.extraction.memory_extraction import (
     _PROCEDURAL_BLOCK,
     _PROCEDURAL_RESPONSE_NOTE,
     EXTRACTION_PROMPT,
     ExtractionService,
     _dedupe_turn_outcomes,
 )
-from kai_memory.durable_schema import SLOT_DURABILITY_RUBRIC, render_schema_for_prompt
+from recoleva.durable_schema import SLOT_DURABILITY_RUBRIC, render_schema_for_prompt
 
 
 def _fmt(block: str, note: str, legend: str = "") -> str:
     return EXTRACTION_PROMPT.format(
-        agent_display_name="Kai",
+        agent_display_name="Demo",
         conversation="c",
         served_rules_legend=legend,
         thinking_blocks="t",
@@ -200,7 +200,7 @@ def test_part5_points_the_judge_at_the_legend():
 
 
 def test_legend_renders_trigger_then_rule():
-    from kai_memory.procedural.procedural_serving import LEGEND_HEADER, render_rule_legend
+    from recoleva.procedural.procedural_serving import LEGEND_HEADER, render_rule_legend
 
     row = _rule_row(
         "7f99983d-1111-2222-3333-444444444444",
@@ -217,7 +217,7 @@ def test_legend_marks_an_empty_trigger_as_universal():
     """A blank trigger is a standing rule with no condition — the UNIVERSAL case. Left
     blank, the judge reads "no trigger" as "the situation never arose" and we are back to
     100% not_applicable, which is the bug."""
-    from kai_memory.procedural.procedural_serving import render_rule_legend
+    from recoleva.procedural.procedural_serving import render_rule_legend
 
     legend, _ = render_rule_legend(
         [("abcd1234", _rule_row("abcd1234-0000-0000-0000-000000000000", trigger="", guidance="Never use em dashes."))]
@@ -229,7 +229,7 @@ def test_legend_omits_a_quarantined_rule_entirely():
     """A rule whose guidance trips the security screen is never shown to the model that
     must follow it, so it must not be shown to the judge either — the ledger would be
     scoring a guess about text nobody ever saw."""
-    from kai_memory.procedural.procedural_serving import render_rule_legend
+    from recoleva.procedural.procedural_serving import render_rule_legend
 
     row = _rule_row(
         "dead0000-0000-0000-0000-000000000000",
@@ -347,7 +347,7 @@ def test_legend_drops_a_rule_whose_trigger_is_unsafe():
     render-time re-screen `guidance` already gets. Capture screens it once; this is the
     belt, so no future caller can route stored text to a model unscreened (CodeRabbit
     review round 2)."""
-    from kai_memory.procedural.procedural_serving import render_rule_legend
+    from recoleva.procedural.procedural_serving import render_rule_legend
 
     row = _rule_row(
         "beef0000-0000-0000-0000-000000000000",
@@ -362,7 +362,7 @@ def test_legend_drops_a_rule_whose_trigger_is_unsafe():
 def test_legend_bounds_an_overlong_trigger():
     """Guidance is capped at 300 chars because the block is prompt weight; an unbounded
     trigger would walk straight around that budget."""
-    from kai_memory.procedural.procedural_serving import _MAX_TRIGGER_CHARS, render_rule_legend
+    from recoleva.procedural.procedural_serving import _MAX_TRIGGER_CHARS, render_rule_legend
 
     # Sized FROM the constant, never a literal: raising the cap must not silently leave
     # this fixture under the bound and turn the boundary test into a no-op (#327, 3x).
@@ -381,7 +381,7 @@ def test_legend_bounds_an_overlong_trigger():
 def test_legend_keeps_a_trigger_exactly_at_the_bound_intact():
     """The boundary itself: at the cap the trigger renders whole, one char over it clips.
     Also sized from the constant, so the pair still straddles the bound if it moves."""
-    from kai_memory.procedural.procedural_serving import _MAX_TRIGGER_CHARS, render_rule_legend
+    from recoleva.procedural.procedural_serving import _MAX_TRIGGER_CHARS, render_rule_legend
 
     exact = "w" * _MAX_TRIGGER_CHARS
     legend, _ = render_rule_legend(

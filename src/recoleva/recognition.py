@@ -26,12 +26,12 @@ from collections.abc import Callable
 from dataclasses import dataclass, field
 from typing import TYPE_CHECKING, Any, Literal, NamedTuple
 
-from kai_memory import ports
-from kai_memory.ownership import Owner, current_owner
+from recoleva import ports
+from recoleva.ownership import Owner, current_owner
 
 if TYPE_CHECKING:
-    from kai_memory.retrieval.memory_observation import MemoryObservation
-    from kai_memory.ports import ChatContext
+    from recoleva.retrieval.memory_observation import MemoryObservation
+    from recoleva.ports import ChatContext
 
 logger = logging.getLogger("app.services.memory.recognition")
 
@@ -97,8 +97,8 @@ async def _prime_memories(
     memory = observation.begin(phase, input_id=input_id) if observation is not None else None
     if last_user_msg:
         try:
-            from kai_memory.retrieval.iterative_retrieval import LIVE, context_cues_state
-            from kai_memory.retrieval.memory_priming import MemoryPrimingService
+            from recoleva.retrieval.iterative_retrieval import LIVE, context_cues_state
+            from recoleva.retrieval.memory_priming import MemoryPrimingService
 
             live_cues = (
                 window_cues
@@ -132,7 +132,7 @@ async def _prime_memories(
     rules = observation.begin(phase, "rules", input_id=input_id) if observation is not None else None
     if chat_ctx is not None:
         try:
-            from kai_memory.procedural.procedural_serving import get_learned_behaviors
+            from recoleva.procedural.procedural_serving import get_learned_behaviors
 
             learned_behaviors, ids = (
                 await get_learned_behaviors(session, chat_ctx, observation=rules)
@@ -160,7 +160,7 @@ def _track_priming_reconsolidation(chat_ctx: ChatContext, trace_ids: list) -> No
     if chat_ctx.chat_id is None or not trace_ids:
         return
     try:
-        from kai_memory.consolidation.consolidation_trigger import track_retrieved_traces
+        from recoleva.consolidation.consolidation_trigger import track_retrieved_traces
 
         track_retrieved_traces(chat_ctx, trace_ids)
     except Exception:
@@ -177,7 +177,7 @@ _access_tasks: set[asyncio.Task[None]] = set()
 async def _record_deferred_access(trace_ids: list[uuid.UUID]) -> None:
     """Write L1 access for a committed recognition in its own session. Fail-open."""
     try:
-        from kai_memory.store.cognitive_memory import CognitiveMemoryService
+        from recoleva.store.cognitive_memory import CognitiveMemoryService
 
         async with ports.session_scope() as session:
             await CognitiveMemoryService(session).record_access_batch(trace_ids)
@@ -222,7 +222,7 @@ class StagedRecognition:
     `access_task` is the deferred access write `commit()` started, if any. It sits in
     the module registry until it finishes, so `drain_pending_access` covers it.
 
-    `owner` is the memory client the recognition ran under (None for Kai's calls).
+    `owner` is the memory client the recognition ran under (None for the host's calls).
     `commit()` applies the writes inside that client's bindings, so they reach its
     store and its task set. Closing the client discards every recognition still
     unsettled; a commit that races the close (owner closing, recognition not yet

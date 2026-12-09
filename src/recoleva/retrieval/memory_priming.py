@@ -17,18 +17,18 @@ from sqlalchemy.ext.asyncio import AsyncSession
 import uuid
 
 if TYPE_CHECKING:
-    from kai_memory.ports import ChatContext
-    from kai_memory.retrieval.iterative_retrieval import WindowCues
-    from kai_memory.retrieval.memory_observation import MemoryDecision
+    from recoleva.ports import ChatContext
+    from recoleva.retrieval.iterative_retrieval import WindowCues
+    from recoleva.retrieval.memory_observation import MemoryDecision
 
-from kai_memory.host_calls import recover_session, utc_now
-from kai_memory.ownership import current_owner
-from kai_memory.storage.models.memory_trace import MemoryTrace
-from kai_memory.store import cognitive_config
-from kai_memory.store.cognitive_memory import CognitiveMemoryService
-from kai_memory.retrieval.memory_mechanisms import MechanismConfig, apply_mechanisms
-from kai_memory.store.cognitive_memory_constants import DEFAULT_RETRIEVAL_WEIGHTS
-from kai_memory.romanization import CYRILLIC_STOPWORDS
+from recoleva.host_calls import recover_session, utc_now
+from recoleva.ownership import current_owner
+from recoleva.storage.models.memory_trace import MemoryTrace
+from recoleva.store import cognitive_config
+from recoleva.store.cognitive_memory import CognitiveMemoryService
+from recoleva.retrieval.memory_mechanisms import MechanismConfig, apply_mechanisms
+from recoleva.store.cognitive_memory_constants import DEFAULT_RETRIEVAL_WEIGHTS
+from recoleva.romanization import CYRILLIC_STOPWORDS
 
 # Pinned to the pre-DB-842 module path: CloudWatch queries, feature-watch criteria and
 # log filters match the logger name, which must not follow the module's move.

@@ -38,14 +38,14 @@ from collections.abc import Awaitable, Callable
 from dataclasses import dataclass, field
 from typing import TYPE_CHECKING, Any
 
-from kai_memory.host_calls import strip_echoed_metadata, strip_msg_meta_envelope, utc_now
-from kai_memory import ports
-from kai_memory.ownership import adopt_if_owned, owned_state
-from kai_memory.store import cognitive_config
-from kai_memory.retrieval.memory_observation import MemoryDecision, MemoryObservation
+from recoleva.host_calls import strip_echoed_metadata, strip_msg_meta_envelope, utc_now
+from recoleva import ports
+from recoleva.ownership import adopt_if_owned, owned_state
+from recoleva.store import cognitive_config
+from recoleva.retrieval.memory_observation import MemoryDecision, MemoryObservation
 
 if TYPE_CHECKING:
-    from kai_memory.ports import ChatContext
+    from recoleva.ports import ChatContext
 
 # Pinned to the pre-DB-842 module path: CloudWatch queries, feature-watch criteria and
 # log filters match the logger name, which must not follow the module's move.
@@ -155,7 +155,7 @@ async def _embed_cached(text: str) -> list[float] | None:
         cache.move_to_end(key)
         return cached
     try:
-        from kai_memory.store.embeddings import generate_embedding
+        from recoleva.store.embeddings import generate_embedding
 
         emb = await generate_embedding(text)
     except Exception:
@@ -194,7 +194,7 @@ _EVENT_CONTENT_SEPARATOR = "\n--- content ---\n"
 def extract_window_user_texts(messages: list[dict[str, Any]] | None) -> list[str]:
     """Return the USER-message texts in the window, oldest→newest.
 
-    Kai's assistant replies are permanently excluded (design §A1: they paraphrase
+    The host's assistant replies are permanently excluded (design §A1: they paraphrase
     already-surfaced memories; including them closes a self-echo loop). Tool-result
     user messages (content is a list of ``toolResult`` blocks, no plain text) yield
     no text and are skipped.
@@ -356,7 +356,7 @@ async def build_window_cues(
             is_windowed = True
         else:
             # Single cue = exactly today's semantic query (header-only for events).
-            from kai_memory.retrieval.memory_priming import _derive_embedding_query
+            from recoleva.retrieval.memory_priming import _derive_embedding_query
 
             raw = [(_derive_embedding_query(window_texts[-1]), _SEG_NEWEST_WEIGHT)]
             is_windowed = False
@@ -558,8 +558,8 @@ class RepriseState:
         if novelty >= _NOVELTY_COSINE_MAX:
             return None  # collect() logs skipped_gate
         try:
-            from kai_memory.ports import session_scope
-            from kai_memory.retrieval.memory_priming import MemoryPrimingService
+            from recoleva.ports import session_scope
+            from recoleva.retrieval.memory_priming import MemoryPrimingService
 
             async with session_scope() as s:
                 svc = (
@@ -811,7 +811,7 @@ class RepriseState:
                 max_tokens=max_tokens,
                 temperature=1.0,
             )
-            from kai_memory.ports import record_generation_provenance
+            from recoleva.ports import record_generation_provenance
 
             revised_text = strip_echoed_metadata(r2.text)
             if revised_text != r2.text:
@@ -846,8 +846,8 @@ class RepriseState:
             self.counters["skipped_gate"] += 1
             return []
         try:
-            from kai_memory.ports import session_scope
-            from kai_memory.retrieval.memory_priming import MemoryPrimingService
+            from recoleva.ports import session_scope
+            from recoleva.retrieval.memory_priming import MemoryPrimingService
 
             async with session_scope() as s:
                 svc = MemoryPrimingService(s)
@@ -892,7 +892,7 @@ class RepriseState:
         }
         # Observability (user request): on fired / would_revise / revised, carry WHICH
         # memories the thought would surface (join ids→content offline) + a hard-truncated
-        # snippet of the cueing thought. It's Kai's own thinking (already persisted in
+        # snippet of the cueing thought. It's the host's own thinking (already persisted in
         # message_metadata), so no new sensitivity class enters the logs.
         if trace_ids is not None:
             payload["would_inject_trace_ids"] = [str(t) for t in trace_ids]
@@ -1058,8 +1058,8 @@ async def _shadow_counterfactual_and_log(
     top-8 vs the live top-8, then emit ``memory.window.shadow``. Fail-open."""
     windowed_decisive = None
     try:
-        from kai_memory.ports import session_scope
-        from kai_memory.retrieval.memory_priming import MemoryPrimingService
+        from recoleva.ports import session_scope
+        from recoleva.retrieval.memory_priming import MemoryPrimingService
 
         async with session_scope() as s:
             svc = MemoryPrimingService(s)

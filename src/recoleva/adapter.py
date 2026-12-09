@@ -24,9 +24,9 @@ from collections.abc import AsyncIterator
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from kai_memory.retrieval.memory_priming import MemoryPrimingService
-from kai_memory.store.cognitive_memory import CognitiveMemoryService
-from kai_memory.types import (
+from recoleva.retrieval.memory_priming import MemoryPrimingService
+from recoleva.store.cognitive_memory import CognitiveMemoryService
+from recoleva.types import (
     Artifact,
     ArtifactQuery,
     ConsolidationReport,
@@ -141,7 +141,7 @@ class CognitiveMemoryAdapter:
         run_id = uuid.uuid4()
         t0 = time.time()
         if trigger.level == 3 and trigger.reason == "nightly":
-            from kai_memory.consolidation import consolidation as consolidation_module
+            from recoleva.consolidation import consolidation as consolidation_module
 
             result = await consolidation_module.consolidate()
             failures = list(result.get("failures", [])) if isinstance(result, dict) else []

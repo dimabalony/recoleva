@@ -35,9 +35,9 @@ from typing import Any
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from kai_memory.host_calls import utc_now
-from kai_memory.artifacts.producer import ArtifactProducer
-from kai_memory.artifacts.types import ArtifactType, ChangesMadeEntry
+from recoleva.host_calls import utc_now
+from recoleva.artifacts.producer import ArtifactProducer
+from recoleva.artifacts.types import ArtifactType, ChangesMadeEntry
 
 logger = logging.getLogger("app.services.memory.artifact_pipeline")
 

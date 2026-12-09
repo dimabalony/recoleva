@@ -9,8 +9,8 @@ from sqlalchemy.dialects.postgresql import dialect
 
 @pytest.mark.parametrize("mutation", ["status_literal", "json_key", "vector_operator"])
 async def test_physical_index_semantics_cannot_hide_behind_same_name(monkeypatch, mutation):
-    from kai_memory.storage import compatibility as gate
-    from kai_memory.storage import metadata
+    from recoleva.storage import compatibility as gate
+    from recoleva.storage import metadata
 
     reflected = MetaData()
     for table in metadata.sorted_tables:

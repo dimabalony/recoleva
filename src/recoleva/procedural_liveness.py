@@ -23,10 +23,10 @@ from datetime import UTC
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from kai_memory.host_calls import utc_now
-from kai_memory.storage.models.memory_trace import MemoryTrace
-from kai_memory.store import cognitive_config
-from kai_memory.procedural.procedural_scope import PROC_KINDS, PROC_STATUS_ACTIVE
+from recoleva.host_calls import utc_now
+from recoleva.storage.models.memory_trace import MemoryTrace
+from recoleva.store import cognitive_config
+from recoleva.procedural.procedural_scope import PROC_KINDS, PROC_STATUS_ACTIVE
 
 logger = logging.getLogger("app.services.memory.procedural_liveness")
 

@@ -26,11 +26,11 @@ from typing import TYPE_CHECKING, Any, Protocol
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from kai_memory.storage.models.consolidation_run import ConsolidationRun
-from kai_memory import ports
+from recoleva.storage.models.consolidation_run import ConsolidationRun
+from recoleva import ports
 
 if TYPE_CHECKING:
-    from kai_memory.ports import ChatContext
+    from recoleva.ports import ChatContext
 
 # One page is one extraction batch (one Haiku call). The run reads at most
 # MAX_PAGES_PER_RUN pages; the rest stays above the cursor for the next run.

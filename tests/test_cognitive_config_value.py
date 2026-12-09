@@ -10,7 +10,7 @@ from __future__ import annotations
 
 import pytest
 
-from kai_memory.storage.models.cognitive_config import CognitiveConfig
+from recoleva.storage.models.cognitive_config import CognitiveConfig
 
 
 def test_string_value_coerced_to_float_on_construct():

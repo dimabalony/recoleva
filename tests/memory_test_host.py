@@ -5,8 +5,8 @@ from datetime import datetime
 import json
 from uuid import UUID
 
-from kai_memory import AgentIdentity, Chat, MemorySettings, ModelRoles, NoopTelemetry
-from kai_memory.configuration import NeutralHostPolicy
+from recoleva import AgentIdentity, Chat, MemorySettings, ModelRoles, NoopTelemetry
+from recoleva.configuration import NeutralHostPolicy
 
 
 @dataclass

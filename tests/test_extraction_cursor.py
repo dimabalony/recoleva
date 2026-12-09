@@ -5,7 +5,7 @@ from __future__ import annotations
 import uuid
 from datetime import UTC, datetime, timedelta, timezone
 
-from kai_memory.extraction_cursor import ExtractionCursor
+from recoleva.extraction_cursor import ExtractionCursor
 
 
 def test_same_instant_serializes_alike_in_any_time_zone():

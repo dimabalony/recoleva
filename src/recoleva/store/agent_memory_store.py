@@ -8,9 +8,9 @@ from typing import Any
 from sqlalchemy import select, text
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from kai_memory.storage.models.agent_memory import AgentMemory
-from kai_memory.host_calls import utc_now
-from kai_memory.store.embeddings import generate_embedding, is_zero_vector
+from recoleva.storage.models.agent_memory import AgentMemory
+from recoleva.host_calls import utc_now
+from recoleva.store.embeddings import generate_embedding, is_zero_vector
 
 # Pinned to the pre-DB-842 module path: CloudWatch queries, feature-watch criteria and
 # log filters match the logger name, which must not follow the module's move.
@@ -50,7 +50,7 @@ class MemoryService:
             return {"status": "error", "message": f"Content too long ({len(content)} chars, max 20,000)"}
 
         # Scan ALL categories for prompt injection (memory_search loads any category into context)
-        from kai_memory.ports import validate_skill_content
+        from recoleva.ports import validate_skill_content
 
         violations = validate_skill_content(content)
         if violations:
@@ -111,7 +111,7 @@ class MemoryService:
         await self.session.flush()
 
         # Invalidate prompt cache so new memory is reflected immediately
-        from kai_memory.ports import invalidate_prompt_cache
+        from recoleva.ports import invalidate_prompt_cache
 
         invalidate_prompt_cache()
 
@@ -214,7 +214,7 @@ class MemoryService:
         await self.session.flush()
 
         # Invalidate prompt cache so deleted memory is reflected immediately
-        from kai_memory.ports import invalidate_prompt_cache
+        from recoleva.ports import invalidate_prompt_cache
 
         invalidate_prompt_cache()
 

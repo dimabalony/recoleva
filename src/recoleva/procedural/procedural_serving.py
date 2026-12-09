@@ -46,11 +46,11 @@ from sqlalchemy.orm import defer
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from kai_memory.storage.models.memory_trace import MemoryTrace
-from kai_memory.store import cognitive_config
-from kai_memory.host_calls import scrub_secrets, validate_skill_content
-from kai_memory.retrieval.memory_observation import MemoryDecision
-from kai_memory.procedural.procedural_scope import (
+from recoleva.storage.models.memory_trace import MemoryTrace
+from recoleva.store import cognitive_config
+from recoleva.host_calls import scrub_secrets, validate_skill_content
+from recoleva.retrieval.memory_observation import MemoryDecision
+from recoleva.procedural.procedural_scope import (
     CATEGORY_ORDER,
     CATEGORY_TITLES,
     PROC_KINDS,
@@ -60,7 +60,7 @@ from kai_memory.procedural.procedural_scope import (
 )
 
 if TYPE_CHECKING:
-    from kai_memory.ports import ChatContext
+    from recoleva.ports import ChatContext
 
 # Pinned to the pre-DB-842 module path: CloudWatch queries, feature-watch criteria and
 # log filters match the logger name, which must not follow the module's move.
@@ -175,7 +175,7 @@ def _in_scope(proc: dict, chat_ctx: ChatContext) -> bool:
 
     DB-436 widened the GROUP gate only. It used to be "group ⇒ must be group_safe",
     which — with ``group_safe`` hardcoded ``False`` at mint — made serving dead on
-    arrival in Kai's ~all-group traffic. A rule may serve in a group when ANY of
+    arrival in the host's ~all-group traffic. A rule may serve in a group when ANY of
     three provenance-aware conditions holds:
 
     1. it is globally ``group_safe`` (impersonal; the pre-existing condition), or
@@ -373,7 +373,7 @@ def select_servable_rules(rows: list[MemoryTrace], chat_ctx: ChatContext) -> lis
         for row in evicted:
             # One line per evicted rule, at INFO (DB-581). Before this, a rule left the
             # block with no trace whatsoever: the aggregate count above said three rules
-            # went, never which three, so "why did Kai stop doing X?" was unanswerable
+            # went, never which three, so "why did the host stop doing X?" was unanswerable
             # from the logs. u/u_norm are both here because they differ exactly where
             # the confusion lives — an unscored rule stores None and compares at 1.0.
             proc = _proc(row)

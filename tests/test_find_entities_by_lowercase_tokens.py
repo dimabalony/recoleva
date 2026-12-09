@@ -17,12 +17,12 @@ from unittest.mock import AsyncMock, MagicMock
 import pytest
 from sqlalchemy.dialects import postgresql
 
-from kai_memory.storage.models.memory_entity import MemoryEntity
-from kai_memory.store.cognitive_memory import CognitiveMemoryService, reset_aliases_lower_probe
+from recoleva.storage.models.memory_entity import MemoryEntity
+from recoleva.store.cognitive_memory import CognitiveMemoryService, reset_aliases_lower_probe
 
 pytestmark = pytest.mark.asyncio
 
-_SERVICE_LOGGER = "kai_memory.store.cognitive_memory"
+_SERVICE_LOGGER = "recoleva.store.cognitive_memory"
 #: Marks the compiled probe statement apart from the two entity statements.
 _PROBE_MARKER = "to_regprocedure"
 
@@ -84,7 +84,7 @@ async def test_two_statements_each_shaped_for_its_index():
     session = _session([], [])
     svc = CognitiveMemoryService(session)
 
-    await svc.find_entities_by_lowercase_tokens(["Kai", "Annie"], limit=10)
+    await svc.find_entities_by_lowercase_tokens(["Demo", "Annie"], limit=10)
 
     name_sql, alias_sql = session.queries
     name_where = name_sql[name_sql.index("WHERE") :]
@@ -107,13 +107,13 @@ async def test_short_tokens_are_dropped_and_nothing_runs_when_none_remain():
 
 
 async def test_alias_half_is_skipped_when_names_already_fill_the_limit():
-    kai, anna = _entity("Kai"), _entity("Anna")
-    session = _session([kai, anna], [_entity("Never asked")])
+    demo, anna = _entity("Demo"), _entity("Anna")
+    session = _session([demo, anna], [_entity("Never asked")])
     svc = CognitiveMemoryService(session)
 
-    found = await svc.find_entities_by_lowercase_tokens(["kai", "anna", "hq"], limit=2)
+    found = await svc.find_entities_by_lowercase_tokens(["demo", "anna", "hq"], limit=2)
 
-    assert found == [kai, anna]
+    assert found == [demo, anna]
     # One statement total: no alias statement, and no probe for a helper the
     # lookup never needed.
     assert len(session.queries) == 1
@@ -122,20 +122,20 @@ async def test_alias_half_is_skipped_when_names_already_fill_the_limit():
 
 
 async def test_halves_are_merged_without_duplicates_and_capped():
-    kai = _entity("Kai")
+    demo = _entity("Demo")
     anna = _entity("Anna", ["Annie"])
     doha = _entity("Doha", ["HQ"])
     # Anna matches by name AND alias — she must appear once, and all three fit.
-    session = _session([kai, anna], [anna, doha])
+    session = _session([demo, anna], [anna, doha])
     found = await CognitiveMemoryService(session).find_entities_by_lowercase_tokens(
-        ["kai", "anna", "annie", "headq"], limit=3
+        ["demo", "anna", "annie", "headq"], limit=3
     )
-    assert found == [kai, anna, doha]
+    assert found == [demo, anna, doha]
 
     # The cap applies across both halves: one name hit plus one alias hit.
-    session = _session([kai], [anna, doha])
-    found = await CognitiveMemoryService(session).find_entities_by_lowercase_tokens(["kai", "annie", "headq"], limit=2)
-    assert found == [kai, anna]
+    session = _session([demo], [anna, doha])
+    found = await CognitiveMemoryService(session).find_entities_by_lowercase_tokens(["demo", "annie", "headq"], limit=2)
+    assert found == [demo, anna]
 
 
 async def test_pre_106_schema_falls_back_to_the_unindexed_alias_statement(caplog):
@@ -146,7 +146,7 @@ async def test_pre_106_schema_falls_back_to_the_unindexed_alias_statement(caplog
     svc = CognitiveMemoryService(session)
 
     with caplog.at_level(logging.WARNING, logger=_SERVICE_LOGGER):
-        await svc.find_entities_by_lowercase_tokens(["Kai", "Annie"], limit=10)
+        await svc.find_entities_by_lowercase_tokens(["Demo", "Annie"], limit=10)
 
         name_sql, alias_sql = session.queries
         assert "lower(memory_entities.name) IN" in name_sql[name_sql.index("WHERE") :]
@@ -166,7 +166,7 @@ async def test_pre_106_schema_falls_back_to_the_unindexed_alias_statement(caplog
         # started inside the deploy window would never see 106 land — but it
         # does not warn again.
         caplog.clear()
-        await svc.find_entities_by_lowercase_tokens(["Kai", "Annie"], limit=10)
+        await svc.find_entities_by_lowercase_tokens(["Demo", "Annie"], limit=10)
         assert len(session.probes) == 2
         assert [r for r in caplog.records if r.levelno == logging.WARNING] == []
 
@@ -177,14 +177,14 @@ async def test_the_helper_appearing_mid_process_switches_to_the_indexed_statemen
     session = _session([], [], helper_exists=False)
     svc = CognitiveMemoryService(session)
 
-    await svc.find_entities_by_lowercase_tokens(["Kai", "Annie"], limit=10)
+    await svc.find_entities_by_lowercase_tokens(["Demo", "Annie"], limit=10)
     assert "jsonb_array_elements_text(aliases)" in session.queries[1]
 
     session.helper_exists = True
-    await svc.find_entities_by_lowercase_tokens(["Kai", "Annie"], limit=10)
+    await svc.find_entities_by_lowercase_tokens(["Demo", "Annie"], limit=10)
     assert "aliases_lower(memory_entities.aliases) ?|" in session.queries[3]
 
-    await svc.find_entities_by_lowercase_tokens(["Kai", "Annie"], limit=10)
+    await svc.find_entities_by_lowercase_tokens(["Demo", "Annie"], limit=10)
     assert "aliases_lower(memory_entities.aliases) ?|" in session.queries[5]
     assert len(session.probes) == 2  # the positive answer is cached; no third probe
 
@@ -194,7 +194,7 @@ async def test_a_positive_probe_runs_once_per_process():
     session = _session([], [])
     svc = CognitiveMemoryService(session)
 
-    await svc.find_entities_by_lowercase_tokens(["Kai", "Annie"], limit=10)
+    await svc.find_entities_by_lowercase_tokens(["Demo", "Annie"], limit=10)
     await svc.find_entities_by_lowercase_tokens(["Doha", "Anna"], limit=10)
 
     assert len(session.probes) == 1

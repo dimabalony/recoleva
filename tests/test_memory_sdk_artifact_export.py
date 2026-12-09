@@ -8,9 +8,9 @@ from uuid import UUID
 
 import pytest
 
-from kai_memory.ownership import current_owner
-from kai_memory.sdk import Chat, HostAdapters, MemoryClient
-from kai_memory.types import ArtifactQuery
+from recoleva.ownership import current_owner
+from recoleva.sdk import Chat, HostAdapters, MemoryClient
+from recoleva.types import ArtifactQuery
 
 
 @pytest.fixture

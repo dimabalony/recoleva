@@ -1,7 +1,7 @@
 """INC 3 — one-time durable-attribute (slot + durability) BACKFILL tool (BUILD; run later).
 
-Kai CLI: ``python -m app.services.memory.durable_backfill --help``.
-Use the Kai namespace to install its host bindings before running this tool.
+Host CLI: ``python -m app.services.memory.durable_backfill --help``.
+Use the host namespace to install its host bindings before running this tool.
 
 Re-classifies the facts on existing fact-bearing traces into the durable-attribute
 schema: each fact gains a ``slot`` (a ``durable_schema`` key for the subject's
@@ -32,7 +32,7 @@ against prod here.
 
 from __future__ import annotations
 
-from kai_memory.host_calls import get_model_roles
+from recoleva.host_calls import get_model_roles
 
 import argparse
 import asyncio
@@ -46,9 +46,9 @@ from sqlalchemy.ext.asyncio import AsyncSession
 # Reuse the EXACT write-path validator so backfilled facts match freshly-extracted
 # ones byte-for-byte (slot lower-casing + degrade-not-reject). Single source of
 # truth — re-implementing it here would let the two paths drift.
-from kai_memory.extraction.memory_extraction import _validate_and_default_fact_slots
-from kai_memory.canonicalization import same_canonical_entity
-from kai_memory.durable_schema import SLOT_DURABILITY_RUBRIC, render_schema_for_prompt
+from recoleva.extraction.memory_extraction import _validate_and_default_fact_slots
+from recoleva.canonicalization import same_canonical_entity
+from recoleva.durable_schema import SLOT_DURABILITY_RUBRIC, render_schema_for_prompt
 
 # A per-trace slot classifier: (trace_content, facts) -> list of {"slot","durability"}
 # aligned to facts. Injected (real impl = the §14 Haiku call); the sync form is the
@@ -110,8 +110,8 @@ async def haiku_slot_classifier(
     and degrades). Malformed items collapse to ``{"slot": None, "durability": None}``
     so the validator supplies safe defaults.
     """
-    from kai_memory.ports import get_settings
-    from kai_memory.ports import call_llm_text, parse_json_array_response, get_provider_for_model
+    from recoleva.ports import get_settings
+    from recoleva.ports import call_llm_text, parse_json_array_response, get_provider_for_model
 
     type_by_id = _entity_type_by_id(entities)
     fact_lines = "\n".join(
@@ -385,7 +385,7 @@ async def _amain(apply: bool, sample_size: int, ensure_entities: Sequence[str], 
             "running — see the guard comment. After wiring both, set DB315_BACKFILL_REWIRED=1."
         )
 
-    from kai_memory import ports
+    from recoleva import ports
 
     if ports.SessionLocal is None:
         ports.init_engine()

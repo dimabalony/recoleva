@@ -6,7 +6,7 @@ from sqlalchemy.schema import CreateIndex
 
 
 def test_migration_indexes_have_exact_expression_and_predicate():
-    from kai_memory.storage import metadata
+    from recoleva.storage import metadata
 
     dialect = postgresql.dialect()
     private = next(i for i in metadata.tables["social_contexts"].indexes if i.name == "idx_social_ctx_private")
@@ -33,7 +33,7 @@ def test_migration_indexes_have_exact_expression_and_predicate():
 def test_composition_is_idempotent_without_duplicate_function_hooks():
     from sqlalchemy import Column, Integer, MetaData, Table
 
-    from kai_memory.storage import compose_metadata
+    from recoleva.storage import compose_metadata
 
     target = MetaData()
     host = Table("host_only", target, Column("id", Integer, primary_key=True))
@@ -51,7 +51,7 @@ def test_composition_is_idempotent_without_duplicate_function_hooks():
 def test_composition_rejects_conflict_before_copying_any_tables():
     from sqlalchemy import Column, Integer, MetaData, Table
 
-    from kai_memory.storage import compose_metadata, metadata
+    from recoleva.storage import compose_metadata, metadata
 
     target = MetaData()
     Table("host_only", target, Column("id", Integer, primary_key=True))

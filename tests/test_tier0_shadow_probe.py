@@ -12,9 +12,9 @@ import logging
 import uuid
 from unittest.mock import AsyncMock, MagicMock
 
-from kai_memory.storage.models.memory_entity import MemoryEntity
-from kai_memory.store import cognitive_config
-from kai_memory.store.cognitive_memory import CognitiveMemoryService
+from recoleva.storage.models.memory_entity import MemoryEntity
+from recoleva.store import cognitive_config
+from recoleva.store.cognitive_memory import CognitiveMemoryService
 
 # asyncio_mode = auto (pyproject) auto-detects async tests; no module mark needed
 # (a blanket asyncio mark warns on the sync default-flag test in this file).

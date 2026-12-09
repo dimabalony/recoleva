@@ -17,7 +17,7 @@ from string import ascii_lowercase, ascii_uppercase, digits
 import pytest
 
 from memory_test_support import ConversationMessage
-from kai_memory.procedural.rule_capture import (
+from recoleva.procedural.rule_capture import (
     MINT_RESPECT_MIN,
     _DISTINCT_CONVS_TRACKED,
     RESPECT_ADMIN,
@@ -264,7 +264,7 @@ def test_build_rule_metadata_active_instruction_stamps_probation():
 
 def test_procedural_excluded_from_servable_memory_types():
     """Structural pin (§3.1) — procedural rows never flow through L1 serving."""
-    from kai_memory.store.cognitive_memory_constants import SERVABLE_MEMORY_TYPES
+    from recoleva.store.cognitive_memory_constants import SERVABLE_MEMORY_TYPES
 
     assert "procedural" not in SERVABLE_MEMORY_TYPES
 
@@ -309,7 +309,7 @@ def _mint(**cand_over):
 
 def test_mint_labels_impersonal_rule_group_safe():
     """`group_safe` was hardcoded False — the placeholder that made serving dead on
-    arrival, since Kai's traffic is ~all group venues."""
+    arrival, since the host's traffic is ~all group venues."""
     assert _mint(group_safe=True)["scope"]["group_safe"] is True
 
 
@@ -468,7 +468,7 @@ def test_serving_recognises_a_conversation_the_ring_just_recorded():
     """End of the chain the ring exists for: after re-teaching in a new conversation,
     the origin-serving filter must recognise that conversation."""
     from memory_test_support import ChatContext
-    from kai_memory.procedural.procedural_serving import _in_scope
+    from recoleva.procedural.procedural_serving import _in_scope
 
     at_bound = [f"{100 * (i + 1)}:" for i in range(_DISTINCT_CONVS_TRACKED)]
     row = _FakeRow(
@@ -518,7 +518,7 @@ def test_roster_member_can_teach():
 def test_off_roster_sender_cannot_teach_however_familiar():
     """Being a known face is NOT the qualification — the roster is.
 
-    Several people write to Kai regularly and were deliberately left off it; familiarity
+    Several people write to the host regularly and were deliberately left off it; familiarity
     grants nothing on its own."""
     window = [_msg("user", "never use markdown tables", sender_user_id=OFF_ROSTER)]
     res = evaluate_candidate(
@@ -600,7 +600,7 @@ def test_admins_are_not_taken_from_the_roster():
     ["222", "222:", ":75", "222:abc", "abc:75", "222:75:extra", "222:101"],
 )
 def test_malformed_roster_entries_are_dropped_not_guessed(entry):
-    """This string decides who may write standing instructions into Kai's prompt. A typo
+    """This string decides who may write standing instructions into the host's prompt. A typo
     must cost someone their teaching rights, never silently grant them."""
     assert parse_respect_roster(entry) == {}  # whole result: cases like ":75" carry no id
 

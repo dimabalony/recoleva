@@ -6,11 +6,11 @@ from unittest.mock import AsyncMock
 
 import pytest
 
-from kai_memory import ports
-from kai_memory.extraction.memory_extraction import ExtractionService
-from kai_memory.procedural import rule_capture
-from kai_memory.sdk import Chat, Message
-from kai_memory.store import cognitive_config
+from recoleva import ports
+from recoleva.extraction.memory_extraction import ExtractionService
+from recoleva.procedural import rule_capture
+from recoleva.sdk import Chat, Message
+from recoleva.store import cognitive_config
 
 
 @pytest.mark.parametrize("respect,accepted", [(75, True), (74, False), (100, True)])

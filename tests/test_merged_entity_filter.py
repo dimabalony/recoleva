@@ -7,8 +7,8 @@ from unittest.mock import AsyncMock, MagicMock
 import pytest
 from sqlalchemy.dialects import postgresql
 
-from kai_memory.storage.models.memory_entity import MemoryEntity
-from kai_memory.store.cognitive_memory import CognitiveMemoryService
+from recoleva.storage.models.memory_entity import MemoryEntity
+from recoleva.store.cognitive_memory import CognitiveMemoryService
 
 pytestmark = pytest.mark.asyncio
 

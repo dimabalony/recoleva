@@ -27,13 +27,13 @@ profiles still come from Sonnet.
 
 from __future__ import annotations
 
-from kai_memory.host_calls import get_model_roles
+from recoleva.host_calls import get_model_roles
 
 import logging
 from typing import Any
 
-from kai_memory.host_calls import utc_now
-from kai_memory.slot_profile import SlotProfile
+from recoleva.host_calls import utc_now
+from recoleva.slot_profile import SlotProfile
 
 logger = logging.getLogger("app.services.memory.slot_summarizer")
 
@@ -107,8 +107,8 @@ async def _curate_via_haiku(
     """One Haiku call → curated ``{attribute: phrase}`` card. Returns ``{}`` on any
     failure (caller keeps the deterministic card). Imports are lazy so the LLM call is
     monkeypatchable."""
-    from kai_memory.ports import get_settings
-    from kai_memory.ports import call_llm_text, parse_json_object_response, get_provider_for_model
+    from recoleva.ports import get_settings
+    from recoleva.ports import call_llm_text, parse_json_object_response, get_provider_for_model
 
     prompt = _CURATION_PROMPT.format(
         today=utc_now().date().isoformat(),

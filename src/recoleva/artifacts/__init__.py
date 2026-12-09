@@ -6,17 +6,17 @@ Public surface for producers (Wave 2) and consumers (Wave 3):
   (`types.py`)
 
 The orchestrator lives one level up at
-``kai_memory.artifact_pipeline``.
+``recoleva.artifact_pipeline``.
 """
 
 from __future__ import annotations
 
-from kai_memory.artifacts.producer import (
+from recoleva.artifacts.producer import (
     ArtifactProducer,
     BaseProducer,
     ProducerSubject,
 )
-from kai_memory.artifacts.types import (
+from recoleva.artifacts.types import (
     Artifact,
     ArtifactStatus,
     ArtifactType,

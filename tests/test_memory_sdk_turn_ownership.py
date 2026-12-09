@@ -11,11 +11,11 @@ from uuid import uuid4
 
 import pytest
 
-from kai_memory import recognition, turn
-from kai_memory.ownership import current_owner
-from kai_memory.sdk import Chat, HostAdapters, MemoryClient, Message
-from kai_memory.recognition import PrimedTurn
-from kai_memory.store import cognitive_config
+from recoleva import recognition, turn
+from recoleva.ownership import current_owner
+from recoleva.sdk import Chat, HostAdapters, MemoryClient, Message
+from recoleva.recognition import PrimedTurn
+from recoleva.store import cognitive_config
 
 
 class Policy:
@@ -142,9 +142,9 @@ async def test_read_only_host_can_prepare_but_never_commit_access(runtime):
 
 
 async def test_cached_procedural_facade_serializes_capture_per_client(runtime, monkeypatch):
-    from kai_memory import procedural_api
-    from kai_memory.procedural import rule_capture
-    from kai_memory.procedural_api import RuleCandidate
+    from recoleva import procedural_api
+    from recoleva.procedural import rule_capture
+    from recoleva.procedural_api import RuleCandidate
 
     assert runtime.client.procedural is runtime.client.procedural
     message = Message(1, None, "example", "user", "Be concise", datetime.now(UTC), sender_user_id=7)
@@ -183,7 +183,7 @@ async def test_cached_procedural_facade_serializes_capture_per_client(runtime, m
 
 
 async def test_failed_reprise_close_drains_owned_work_before_failed_receipt_and_pruning(runtime, monkeypatch):
-    from kai_memory.retrieval.iterative_retrieval import LIVE, RepriseState
+    from recoleva.retrieval.iterative_retrieval import LIVE, RepriseState
 
     retrieving, retrieval_cancelled, release_retrieval = (asyncio.Event() for _ in range(3))
     writing, release_access, access_finished, close_failed = (asyncio.Event() for _ in range(4))
@@ -257,7 +257,7 @@ async def test_failed_reprise_close_drains_owned_work_before_failed_receipt_and_
 
 
 async def test_abandonment_releases_pending_call_but_retains_actual_old_cleanup(runtime, monkeypatch):
-    from kai_memory.retrieval.iterative_retrieval import LIVE, RepriseState
+    from recoleva.retrieval.iterative_retrieval import LIVE, RepriseState
 
     started, cleaning, release = (asyncio.Event() for _ in range(3))
     retrievals = []

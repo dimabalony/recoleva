@@ -10,7 +10,7 @@ from datetime import UTC, datetime
 
 
 def _person_slot(key: str):
-    from kai_memory.durable_schema import slots_for
+    from recoleva.durable_schema import slots_for
 
     return next(s for s in slots_for("person") if s.key == key)
 
@@ -29,7 +29,7 @@ def test_stable_preferences_excludes_product_attributes():
 
 def test_slot_durability_rubric_untouched_by_tweaks():
     # The tweaks must touch ONLY the two Slot.descriptions, not the shared rubric.
-    from kai_memory.durable_schema import SLOT_DURABILITY_RUBRIC
+    from recoleva.durable_schema import SLOT_DURABILITY_RUBRIC
 
     assert SLOT_DURABILITY_RUBRIC.startswith("· slot:")
     assert 'When uncertain → "transient".' in SLOT_DURABILITY_RUBRIC
@@ -68,7 +68,7 @@ def _row(trace_id, day, facts, *, salience=0.5, significance=3):
 
 
 def _agg(rows, **kw):
-    from kai_memory.slot_profile import aggregate_slot_profile
+    from recoleva.slot_profile import aggregate_slot_profile
 
     return aggregate_slot_profile(rows, _EID, "person", **kw)
 
@@ -268,7 +268,7 @@ def test_near_duplicate_values_collapse():
 
 def test_payload_accepts_canonical_slot_values():
     # EntitySchemaPayload must carry the decoupled structured store (cutover target).
-    from kai_memory.artifact_schemas import EntitySchemaPayload
+    from recoleva.artifact_schemas import EntitySchemaPayload
 
     p = EntitySchemaPayload(
         canonical_name="Misha",
@@ -365,14 +365,14 @@ def test_cross_field_value_dedup():
 
 
 def test_entity_type_none_does_not_crash():
-    from kai_memory.slot_profile import aggregate_slot_profile
+    from recoleva.slot_profile import aggregate_slot_profile
 
     prof = aggregate_slot_profile([_row("t1", 1, [_off("SampleGym", field="gym")])], _EID, None)
     assert prof.canonical_fields["gym"] == "SampleGym"  # retained, no KeyError on slots_for(None)==[]
 
 
 def test_non_person_entity_gets_field_keyed_card():
-    from kai_memory.slot_profile import aggregate_slot_profile
+    from recoleva.slot_profile import aggregate_slot_profile
 
     rows = [_row("t1", 1, [_off("Beijing", field="capital")]), _row("t2", 2, [_off("CNY", field="currency")])]
     prof = aggregate_slot_profile(rows, _EID, "topic")  # fieldless type → structured, not empty
@@ -404,7 +404,7 @@ def test_telemetry_counts_on_profile():
 
 
 def test_owner_of_removed_from_predicate_map():
-    from kai_memory.slot_profile import PREDICATE_SLOT_MAP
+    from recoleva.slot_profile import PREDICATE_SLOT_MAP
 
     assert "owner_of" not in PREDICATE_SLOT_MAP
     assert "owns" not in PREDICATE_SLOT_MAP.values()
@@ -415,7 +415,7 @@ def test_aggregate_slot_profile_is_pure():
     # (and their fact dicts) are NOT mutated.
     import copy
 
-    from kai_memory.slot_profile import aggregate_slot_profile
+    from recoleva.slot_profile import aggregate_slot_profile
 
     rows = [
         _row("t1", 1, [_fact("languages", "English"), _fact("languages", "Russian")], salience=0.7),
@@ -431,7 +431,7 @@ def test_aggregate_slot_profile_is_pure():
 def test_missing_salience_defaults_and_does_not_crash():
     # A thin row with no salience key falls back to the column default (0.5) — the
     # aggregator must not KeyError on the rank path.
-    from kai_memory.slot_profile import aggregate_slot_profile
+    from recoleva.slot_profile import aggregate_slot_profile
 
     rows = [{"trace_id": "t1", "created_at": _dt(1), "facts": [_fact("citizenship", "RU")]}]
     prof = aggregate_slot_profile(rows, _EID, "person")
@@ -498,7 +498,7 @@ def test_tombstone_does_not_overmatch_brand_prefix():
 
 
 def test_tombstone_matches_unit():
-    from kai_memory.slot_profile import _tokens, _tombstone_matches
+    from recoleva.slot_profile import _tokens, _tombstone_matches
 
     # exact #201-normalized equality stays the fast path (regression)
     assert _tombstone_matches("Li Auto L6", "Li Auto L6")

@@ -30,15 +30,15 @@ from typing import Any, Protocol, runtime_checkable
 from sqlalchemy import insert, text, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from kai_memory.storage.models.memory_artifact import MemoryArtifact
-from kai_memory.artifacts.types import (
+from recoleva.storage.models.memory_artifact import MemoryArtifact
+from recoleva.artifacts.types import (
     Artifact,
     ArtifactType,
     ChangesMadeAction,
     ChangesMadeEntry,
     ProducedArtifact,
 )
-from kai_memory.types import EntityId
+from recoleva.types import EntityId
 
 logger = logging.getLogger("app.services.memory.artifacts.producer")
 

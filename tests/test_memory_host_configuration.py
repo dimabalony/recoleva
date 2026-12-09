@@ -3,11 +3,11 @@ from types import SimpleNamespace
 from unittest.mock import AsyncMock
 import asyncio
 import pytest
-from kai_memory import AgentIdentity, HostAdapters, MemoryClient, ModelRoles, NeutralHostPolicy
-from kai_memory import ports
-from kai_memory.host_calls import get_model_roles, get_host_policy
-from kai_memory.identity import get_agent_identity
-from kai_memory.store.embeddings import (
+from recoleva import AgentIdentity, HostAdapters, MemoryClient, ModelRoles, NeutralHostPolicy
+from recoleva import ports
+from recoleva.host_calls import get_model_roles, get_host_policy
+from recoleva.identity import get_agent_identity
+from recoleva.store.embeddings import (
     EmbeddingError,
     generate_embedding,
     generate_embeddings_batch,
@@ -79,13 +79,13 @@ def test_embedding_diagnostics_never_include_content():
 @pytest.mark.asyncio
 @pytest.mark.parametrize("extraction,auxiliary", [("extract/x", "aux/a"), ("haiku-4.5", "haiku-4.5")])
 async def test_actual_inference_paths_honor_each_role(extraction, auxiliary):
-    from kai_memory.extraction.memory_extraction import ExtractionService
-    from kai_memory.consolidation.consolidation import _call_sonnet_text
-    from kai_memory.durable_backfill import haiku_slot_classifier
-    from kai_memory.slot_summarizer import _curate_via_haiku
-    from kai_memory.subject_backfill import haiku_subject_assigner
+    from recoleva.extraction.memory_extraction import ExtractionService
+    from recoleva.consolidation.consolidation import _call_sonnet_text
+    from recoleva.durable_backfill import haiku_slot_classifier
+    from recoleva.slot_summarizer import _curate_via_haiku
+    from recoleva.subject_backfill import haiku_subject_assigner
 
-    from kai_memory.artifacts.producers.trajectory import TrajectoryProducer
+    from recoleva.artifacts.producers.trajectory import TrajectoryProducer
 
     original = client("atlas", "unused")
     c = MemoryClient(

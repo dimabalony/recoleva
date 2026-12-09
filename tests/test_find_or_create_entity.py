@@ -6,9 +6,9 @@ from unittest.mock import AsyncMock, MagicMock
 import pytest
 from sqlalchemy.dialects import postgresql
 
-from kai_memory.storage.models.memory_entity import MemoryEntity
-from kai_memory.store import cognitive_config
-from kai_memory.store.cognitive_memory import CognitiveMemoryService
+from recoleva.storage.models.memory_entity import MemoryEntity
+from recoleva.store import cognitive_config
+from recoleva.store.cognitive_memory import CognitiveMemoryService
 
 pytestmark = pytest.mark.asyncio
 
@@ -201,7 +201,7 @@ async def test_name_only_lookup_with_only_tg_grounded_creates_new():
 
 async def test_deep_merge_nested_dicts():
     """v2a §5.4: nested dicts merge, leaf values from overlay win."""
-    from kai_memory.store.cognitive_memory import _deep_merge
+    from recoleva.store.cognitive_memory import _deep_merge
 
     base = {"color": "white", "details": {"breed": "labrador", "age": 3}}
     overlay = {"details": {"age": 4, "weight": "30kg"}, "owner": "Misha"}
@@ -224,7 +224,7 @@ async def test_lookup_query_filters_on_canonical_key():
     """The name+type lookup also filters on canonical_key == translit_key(name),
     so an existing 'Миша' (canonical_key 'misha') is reachable when the Latin
     'Misha' is looked up — closing the cross-script fork gap."""
-    from kai_memory.canonicalization import translit_key
+    from recoleva.canonicalization import translit_key
 
     session = AsyncMock()
     captured: dict = {}
@@ -251,7 +251,7 @@ async def test_lookup_query_filters_on_canonical_key():
 
 async def test_create_populates_canonical_key():
     """A newly created entity stores its own translit_key as canonical_key."""
-    from kai_memory.canonicalization import translit_key
+    from recoleva.canonicalization import translit_key
 
     session = AsyncMock()
     created = _entity("Миша")
@@ -368,7 +368,7 @@ async def test_garbage_name_does_not_filter_on_empty_canonical_key():
 
 async def test_deep_merge_lists_replaced_not_concatenated():
     """v2a §5.4: lists are replaced wholesale (avoid unbounded growth)."""
-    from kai_memory.store.cognitive_memory import _deep_merge
+    from recoleva.store.cognitive_memory import _deep_merge
 
     base = {"members": ["a", "b"]}
     overlay = {"members": ["c"]}
@@ -378,7 +378,7 @@ async def test_deep_merge_lists_replaced_not_concatenated():
 
 
 async def test_deep_merge_overlay_replaces_when_types_differ():
-    from kai_memory.store.cognitive_memory import _deep_merge
+    from recoleva.store.cognitive_memory import _deep_merge
 
     base = {"x": {"nested": True}}
     overlay = {"x": "scalar"}

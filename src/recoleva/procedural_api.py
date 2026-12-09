@@ -17,13 +17,13 @@ from uuid import UUID
 
 from sqlalchemy import Select, literal_column, select
 
-from kai_memory import ports
-from kai_memory.host_calls import session_scope, utc_now
-from kai_memory.procedural.procedural_scope import LEDGER_VERDICTS, PERSISTED_VERDICTS, MessageAnchor
+from recoleva import ports
+from recoleva.host_calls import session_scope, utc_now
+from recoleva.procedural.procedural_scope import LEDGER_VERDICTS, PERSISTED_VERDICTS, MessageAnchor
 
 if TYPE_CHECKING:
-    from kai_memory.sdk import Chat, Message
-    from kai_memory.storage.models.execution_trace import ExecutionTrace
+    from recoleva.sdk import Chat, Message
+    from recoleva.storage.models.execution_trace import ExecutionTrace
 
 Operation = Callable[[], AbstractAsyncContextManager[None]]
 LoadConfig = Callable[[], Awaitable[None]]
@@ -32,7 +32,7 @@ logger = logging.getLogger(__name__)
 
 
 def _assistant_execution_lookup(message_id: UUID) -> Select[tuple[ExecutionTrace]]:
-    from kai_memory.storage.models.execution_trace import ExecutionTrace
+    from recoleva.storage.models.execution_trace import ExecutionTrace
 
     # A fixed key keeps the expression index eligible under generic prepared plans.
     anchor = ExecutionTrace.success_signals[literal_column("'assistant_message_id'")].astext
@@ -104,7 +104,7 @@ class OutcomeReceipt:
 
 def resolve_evidence_speaker(evidence: str, messages: Sequence[Any]) -> int | None:
     """Quote attribution fails closed when several distinct speakers match."""
-    from kai_memory.procedural.rule_capture import _anchorable_text, _norm
+    from recoleva.procedural.rule_capture import _anchorable_text, _norm
 
     needle = _norm(evidence)
     if not needle:
@@ -191,8 +191,8 @@ class ProceduralMemory:
     async def record_execution(
         self, chat: Chat, task_text: str, evidence: ExecutionEvidence, *, history_after: Any = None
     ) -> RecordingReceipt:
-        from kai_memory.procedural.procedural_recorder import record_execution_trace
-        from kai_memory.store import cognitive_config
+        from recoleva.procedural.procedural_recorder import record_execution_trace
+        from recoleva.store import cognitive_config
 
         async with self._operation():
             policy = ports.get_host_policy()
@@ -260,8 +260,8 @@ class ProceduralMemory:
         *,
         history_after: Any = None,
     ) -> CaptureReceipt:
-        from kai_memory.procedural.rule_capture import ProceduralCaptureBusy, capture_rules
-        from kai_memory.store import cognitive_config
+        from recoleva.procedural.rule_capture import ProceduralCaptureBusy, capture_rules
+        from recoleva.store import cognitive_config
 
         async with self._operation():
             policy = ports.get_host_policy()
@@ -300,7 +300,7 @@ class ProceduralMemory:
                 return CaptureReceipt("failed", reason="capture_rolled_back")
 
     async def serve(self, chat: Chat) -> ServingReceipt:
-        from kai_memory.procedural.procedural_serving import get_learned_behaviors
+        from recoleva.procedural.procedural_serving import get_learned_behaviors
 
         async with self._operation():
             if not ports.get_host_policy().may_read(chat):
@@ -324,11 +324,11 @@ class ProceduralMemory:
         compliance: Mapping[UUID, str] | None = None,
         history_after: Any = None,
     ) -> OutcomeReceipt:
-        from kai_memory.procedural.rule_capture import record_message_anchored_compliance
-        from kai_memory.procedural.procedural_serving import _in_scope
-        from kai_memory.storage.models.execution_trace import ExecutionTrace
-        from kai_memory.storage.models.memory_trace import MemoryTrace
-        from kai_memory.store import cognitive_config
+        from recoleva.procedural.rule_capture import record_message_anchored_compliance
+        from recoleva.procedural.procedural_serving import _in_scope
+        from recoleva.storage.models.execution_trace import ExecutionTrace
+        from recoleva.storage.models.memory_trace import MemoryTrace
+        from recoleva.store import cognitive_config
 
         async with self._operation():
             policy = ports.get_host_policy()
@@ -391,7 +391,7 @@ class ProceduralMemory:
                         )
                         if len(rows) != len(verdicts):
                             return OutcomeReceipt("rejected", reason="missing_rule")
-                        from kai_memory.procedural.procedural_scope import PROC_KINDS
+                        from recoleva.procedural.procedural_scope import PROC_KINDS
 
                         for row in rows:
                             proc = (row.typed_metadata or {}).get("procedural") or {}
@@ -411,7 +411,7 @@ class ProceduralMemory:
                         if trace.outcome == "unknown":
                             trace.outcome = outcome
                             trace.how_measured = "l2_turn_reflection"
-                            from kai_memory.procedural.rule_capture import _norm
+                            from recoleva.procedural.rule_capture import _norm
 
                             trace.success_signals = {
                                 **(trace.success_signals or {}),

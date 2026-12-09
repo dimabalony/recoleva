@@ -12,8 +12,8 @@ from pathlib import Path
 
 from memory_test_support import ConversationMessage
 from memory_test_support import ChatContext
-from kai_memory.procedural.procedural_serving import _in_scope
-from kai_memory.procedural.rule_capture import evaluate_candidate
+from recoleva.procedural.procedural_serving import _in_scope
+from recoleva.procedural.rule_capture import evaluate_candidate
 
 _FIX = Path(__file__).parent / "fixtures" / "procedural"
 _E0 = json.loads((_FIX / "e0_capture_fixtures.json").read_text(encoding="utf-8"))

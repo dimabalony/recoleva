@@ -1,8 +1,8 @@
 """TraitProducer — Sub-design D Wave 2 §3.3.
 
-Slow-evolving personality dimensions for the agent (Kai). Produces
+Slow-evolving personality dimensions for the agent. Produces
 ``PersonalityTrait`` artifacts keyed on
-``(kai_self_entity_id, dimension)``. The partial unique index
+``(agent_self_entity_id, dimension)``. The partial unique index
 ``idx_artifacts_one_active`` enforces single-active-per-(subject, dim).
 
 Pipeline shape:
@@ -37,9 +37,9 @@ where ``lambda = persona_trait_decay_lambda`` (default 0.0055 ≈ 1/180d).
 
 from __future__ import annotations
 
-from kai_memory.host_calls import get_model_roles
+from recoleva.host_calls import get_model_roles
 
-from kai_memory.identity import resolve_agent_identity
+from recoleva.identity import resolve_agent_identity
 
 import json
 import logging
@@ -52,23 +52,23 @@ from typing import Any
 from sqlalchemy import select, text, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from kai_memory.host_calls import (
+from recoleva.host_calls import (
     call_llm_text,
     get_provider_for_model,
     get_settings,
     start_generation_span,
     utc_now,
 )
-from kai_memory.storage.models.memory_artifact import MemoryArtifact
-from kai_memory.storage.models.memory_trace import MemoryTrace
-from kai_memory.store import cognitive_config
-from kai_memory.artifact_schemas import PersonalityTraitPayload
-from kai_memory.artifacts.producer import (
+from recoleva.storage.models.memory_artifact import MemoryArtifact
+from recoleva.storage.models.memory_trace import MemoryTrace
+from recoleva.store import cognitive_config
+from recoleva.artifact_schemas import PersonalityTraitPayload
+from recoleva.artifacts.producer import (
     BaseProducer,
     ProducerSubject,
     compute_content_hash,
 )
-from kai_memory.artifacts.types import (
+from recoleva.artifacts.types import (
     Artifact,
     ArtifactType,
     ChangesMadeEntry,
@@ -123,9 +123,9 @@ class TraitProducer(BaseProducer):
         # output); running it every L3 pass is the design's intent.
         await self._demote_below_threshold(session)
 
-        agent_self_id = await self._get_kai_self_entity_id(session)
+        agent_self_id = await self._get_agent_self_entity_id(session)
         if agent_self_id is None:
-            logger.debug("TraitProducer skipped: no kai-self entity in memory_entities")
+            logger.debug("TraitProducer skipped: no agent-self entity in memory_entities")
             return []
 
         # Step 1b — staleness gate. Mirrors StanceProducer._expire_stale_stances
@@ -417,7 +417,7 @@ class TraitProducer(BaseProducer):
 
     # ── helpers ───────────────────────────────────────────
 
-    async def _get_kai_self_entity_id(self, session: AsyncSession) -> _uuid.UUID | None:
+    async def _get_agent_self_entity_id(self, session: AsyncSession) -> _uuid.UUID | None:
         entity = await resolve_agent_identity(session)
         return entity.id if entity else None
 

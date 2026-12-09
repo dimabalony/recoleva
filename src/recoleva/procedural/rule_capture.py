@@ -65,7 +65,7 @@ from dataclasses import dataclass
 from datetime import timedelta
 from typing import TYPE_CHECKING, Any
 
-from kai_memory.host_calls import (
+from recoleva.host_calls import (
     get_settings,
     is_admin_user,
     scrub_secrets,
@@ -73,8 +73,8 @@ from kai_memory.host_calls import (
     utc_now,
     validate_skill_content,
 )
-from kai_memory.store import cognitive_config
-from kai_memory.procedural.procedural_scope import (
+from recoleva.store import cognitive_config
+from recoleva.procedural.procedural_scope import (
     CATEGORY_ORDER,
     MessageAnchor,
     PROC_KINDS,
@@ -88,8 +88,8 @@ from kai_memory.procedural.procedural_scope import (
 if TYPE_CHECKING:
     from sqlalchemy.ext.asyncio import AsyncSession
 
-    from kai_memory.sdk import Message as ConversationMessage
-    from kai_memory.ports import ChatContext
+    from recoleva.sdk import Message as ConversationMessage
+    from recoleva.ports import ChatContext
 
 # Pinned to the pre-DB-842 module path: CloudWatch queries, feature-watch criteria and
 # log filters match the logger name, which must not follow the module's move.
@@ -197,7 +197,7 @@ def parse_respect_roster(roster_str: str | None) -> dict[int, int]:
 
     Deliberately strict and fail-CLOSED: a malformed entry is dropped with a warning
     rather than guessed at. This string decides who may write standing instructions
-    into Kai's system prompt, so a typo must cost someone their teaching rights, never
+    into the host's system prompt, so a typo must cost someone their teaching rights, never
     silently grant them. Admins are NOT listed here (they resolve to 100 from the
     admin ids), and a roster entry may not exceed ``RESPECT_ADMIN``.
     """
@@ -417,7 +417,7 @@ def _judge_group_safe(candidate: dict[str, Any], person: int | None) -> bool:
     """DB-436 mechanism 3 — mint-time group-safety judgment.
 
     Was hardcoded ``False`` (a placeholder), which combined with `_in_scope`'s group
-    gate to make rule serving DEAD in practice: Kai's traffic is ~all group venues, so
+    gate to make rule serving DEAD in practice: the host's traffic is ~all group venues, so
     every minted rule was unservable from birth (0 serves in 7d over 1,680 assistant
     messages).
 
@@ -507,10 +507,10 @@ async def find_first_time_senders(
     window_messages: list[ConversationMessage],
     admin_ids_str: str | None,
 ) -> set[int]:
-    """Which non-admin senders in this window have NEVER written to Kai before it.
+    """Which non-admin senders in this window have NEVER written to the host before it.
 
     Respect no longer comes from conversation history — the confirmed roster decides
-    that — but "a sender Kai has never seen before is attempting to teach" is exactly
+    that — but "a sender the host has never seen before is attempting to teach" is exactly
     the event surfaced for an operator roster decision, so the history probe
     earns its keep as a TRACKING signal instead of a scoring one.
 
@@ -519,7 +519,7 @@ async def find_first_time_senders(
     hiccup must degrade the log line, never the gate (the roster alone decides minting).
     """
     try:
-        from kai_memory import ports
+        from recoleva import ports
 
         senders = {
             s
@@ -545,7 +545,7 @@ async def find_first_time_senders(
 async def _load_existing_rules(session: AsyncSession) -> list[tuple[Any, list[float], str]]:
     from sqlalchemy import select
 
-    from kai_memory.storage.models.memory_trace import MemoryTrace
+    from recoleva.storage.models.memory_trace import MemoryTrace
 
     stmt = select(MemoryTrace).where(
         MemoryTrace.memory_type == "procedural",
@@ -626,7 +626,7 @@ async def _load_replayed_keys(session: AsyncSession, keys: list[_ReplayKey]) -> 
     """
     from sqlalchemy import and_, func, or_, select
     from sqlalchemy.dialects.postgresql import array
-    from kai_memory.storage.models.memory_trace import MemoryTrace
+    from recoleva.storage.models.memory_trace import MemoryTrace
 
     replayed: set[_ReplayKey] = set()
     proc = MemoryTrace.typed_metadata["procedural"]
@@ -693,7 +693,7 @@ async def lock_procedural_capture(session: AsyncSession) -> None:
         await session.execute(text("SELECT pg_try_advisory_xact_lock(:capture_key)"), {"capture_key": 0x4B414950524F43})
     ).scalar_one()
     if acquired is not True:
-        from kai_memory import ports
+        from recoleva import ports
 
         try:
             ports.telemetry.counter("memory.procedural.capture_busy", 1)
@@ -728,9 +728,9 @@ async def capture_rules(
         return 0
     minted = 0
     try:
-        from kai_memory.procedural.procedural_recorder import normalize_signature
-        from kai_memory.store.cognitive_memory import CognitiveMemoryService
-        from kai_memory.store.embeddings import generate_embedding
+        from recoleva.procedural.procedural_recorder import normalize_signature
+        from recoleva.store.cognitive_memory import CognitiveMemoryService
+        from recoleva.store.embeddings import generate_embedding
 
         # Respect comes from CONFIG, not the DB — no query, nothing to fail.
         respect_of = respect_of or roster_respect_of(admin_ids_str, get_settings().procedural_respect_roster)
@@ -1102,7 +1102,7 @@ async def record_message_anchored_compliance(
     from sqlalchemy import select
     from sqlalchemy.orm import defer
 
-    from kai_memory.storage.models.memory_trace import MemoryTrace
+    from recoleva.storage.models.memory_trace import MemoryTrace
 
     rule_uuids: list[uuid.UUID] = []
     for rid in msg_updates:

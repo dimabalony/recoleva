@@ -16,7 +16,7 @@ import uuid as _uuid
 from collections.abc import Iterable, Sequence
 from typing import Any
 
-from kai_memory.canonicalization import same_canonical_entity
+from recoleva.canonicalization import same_canonical_entity
 
 # A candidate entity: (id, name, entity_type). entity_type is accepted for
 # symmetry / future type-aware matching but resolution is name-canonical (a

@@ -17,16 +17,16 @@ from __future__ import annotations
 from datetime import UTC, datetime
 from types import SimpleNamespace
 
-from kai_memory.extraction.memory_extraction import _validate_and_default_fact_slots
-from kai_memory.durable_schema import (
+from recoleva.extraction.memory_extraction import _validate_and_default_fact_slots
+from recoleva.durable_schema import (
     DURABLE_ATTRIBUTE_SCHEMA,
     SLOT_DURABILITY_RUBRIC,
     Cardinality,
     render_schema_for_prompt,
     schema_keys,
 )
-from kai_memory.slot_profile import aggregate_slot_profile
-from kai_memory.slot_summarizer import _CURATION_PROMPT
+from recoleva.slot_profile import aggregate_slot_profile
+from recoleva.slot_summarizer import _CURATION_PROMPT
 
 # ── the interests slot ────────────────────────────────────────────────────────
 

@@ -24,18 +24,18 @@ the longer-term drift signal).
 
 from __future__ import annotations
 
-from kai_memory.artifacts.producers.contrastive_map import (
+from recoleva.artifacts.producers.contrastive_map import (
     ContrastiveMapProducer,
 )
-from kai_memory.artifacts.producers.cue_mapping import CueMappingProducer
-from kai_memory.artifacts.producers.entity_schema import EntitySchemaProducer
-from kai_memory.artifacts.producers.identity_record import (
+from recoleva.artifacts.producers.cue_mapping import CueMappingProducer
+from recoleva.artifacts.producers.entity_schema import EntitySchemaProducer
+from recoleva.artifacts.producers.identity_record import (
     IdentityRecordProducer,
 )
-from kai_memory.artifacts.producers.pattern_producer import PatternProducer
-from kai_memory.artifacts.producers.stance_producer import StanceProducer
-from kai_memory.artifacts.producers.trait_producer import TraitProducer
-from kai_memory.artifacts.producers.trajectory import TrajectoryProducer
+from recoleva.artifacts.producers.pattern_producer import PatternProducer
+from recoleva.artifacts.producers.stance_producer import StanceProducer
+from recoleva.artifacts.producers.trait_producer import TraitProducer
+from recoleva.artifacts.producers.trajectory import TrajectoryProducer
 
 __all__ = [
     "ContrastiveMapProducer",

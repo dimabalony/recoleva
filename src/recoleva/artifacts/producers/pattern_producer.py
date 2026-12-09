@@ -30,9 +30,9 @@ No few-shot, no chain-of-thought.
 
 from __future__ import annotations
 
-from kai_memory.host_calls import get_model_roles
+from recoleva.host_calls import get_model_roles
 
-from kai_memory.identity import resolve_agent_identity
+from recoleva.identity import resolve_agent_identity
 
 import json
 import logging
@@ -44,27 +44,27 @@ from typing import Any
 from sqlalchemy import insert, select, text, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from kai_memory.host_calls import (
+from recoleva.host_calls import (
     call_llm_text,
     get_provider_for_model,
     get_settings,
     start_generation_span,
     utc_now,
 )
-from kai_memory.storage.models.memory_artifact import MemoryArtifact
-from kai_memory.storage.models.memory_trace import MemoryTrace
-from kai_memory.store import cognitive_config
-from kai_memory.artifact_schemas import PatternPayload, PersonalityTraitPayload
-from kai_memory.artifacts._dimension_normalizer import (
+from recoleva.storage.models.memory_artifact import MemoryArtifact
+from recoleva.storage.models.memory_trace import MemoryTrace
+from recoleva.store import cognitive_config
+from recoleva.artifact_schemas import PatternPayload, PersonalityTraitPayload
+from recoleva.artifacts._dimension_normalizer import (
     canonical_list_for_prompt,
     normalize as normalize_dimension,
 )
-from kai_memory.artifacts.producer import (
+from recoleva.artifacts.producer import (
     BaseProducer,
     ProducerSubject,
     compute_content_hash,
 )
-from kai_memory.artifacts.types import (
+from recoleva.artifacts.types import (
     Artifact,
     ArtifactType,
     ChangesMadeEntry,
@@ -432,10 +432,10 @@ class PatternProducer(BaseProducer):
         if reinforcement_count < threshold:
             return 0
 
-        agent_self_id = await self._get_kai_self_entity_id(session)
+        agent_self_id = await self._get_agent_self_entity_id(session)
         if agent_self_id is None:
             logger.debug(
-                "PatternProducer: skipping promotion (no kai-self entity); pattern=%s",
+                "PatternProducer: skipping promotion (no agent-self entity); pattern=%s",
                 pattern_id,
             )
             return 0
@@ -516,7 +516,7 @@ class PatternProducer(BaseProducer):
         )
         return 1
 
-    async def _get_kai_self_entity_id(self, session: AsyncSession) -> _uuid.UUID | None:
+    async def _get_agent_self_entity_id(self, session: AsyncSession) -> _uuid.UUID | None:
         entity = await resolve_agent_identity(session)
         return entity.id if entity else None
 

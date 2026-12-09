@@ -4,8 +4,8 @@ from __future__ import annotations
 
 import pytest
 
-from kai_memory import slot_summarizer as ss
-from kai_memory.slot_profile import SlotProfile
+from recoleva import slot_summarizer as ss
+from recoleva.slot_profile import SlotProfile
 
 pytestmark = pytest.mark.asyncio
 
@@ -53,7 +53,7 @@ def _profile():
 
 
 def _patch_llm(monkeypatch, fn):
-    monkeypatch.setattr("kai_memory.ports.call_llm_text", fn)
+    monkeypatch.setattr("recoleva.ports.call_llm_text", fn)
 
 
 async def test_curation_input_is_whole_entity_not_just_multi(monkeypatch):

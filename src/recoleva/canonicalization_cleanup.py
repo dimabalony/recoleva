@@ -1,6 +1,6 @@
 """One-time data-cleanup helpers for cross-script entity canonicalization.
 
-Companion to migration 088 / ``kai_memory.canonicalization``. The
+Companion to migration 088 / ``recoleva.canonicalization``. The
 shipped resolver only PREVENTS new cross-script forks; these helpers repair the
 EXISTING corrupted data (Sub-design C deferred cluster). PROD WRITES — run only
 behind explicit human sign-off, on a per-id list, inside a transaction.
@@ -11,8 +11,8 @@ Three operations, each precision-first:
   existing rows the migration left NULL. Empty keys (garbage/punct-only names)
   stay NULL so they can never mass-match.
 - ``merge_into_survivor`` — fold a human-confirmed set of fork rows into a
-  CALLER-DESIGNATED survivor, regardless of mention_count (so e.g. the agent-Kai
-  row survives even though a person-Kai variant has more mentions). Mirrors the
+  CALLER-DESIGNATED survivor, regardless of mention_count (so e.g. the agent record
+  row survives even though a person record variant has more mentions). Mirrors the
   resolver's telegram_user_id guard: never merges across two distinct non-NULL
   ``telegram_user_id`` values. Relationship + entity-link re-pointing reuses the
   battle-tested ``consolidation._dedup_and_transfer_relationships``.
@@ -29,12 +29,12 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import load_only
 
-from kai_memory.host_calls import utc_now
-from kai_memory.identity import identity_merge_survivor
-from kai_memory.storage.models.entity_relationship import EntityRelationship
-from kai_memory.storage.models.memory_entity import MemoryEntity
-from kai_memory.consolidation.consolidation import _dedup_and_transfer_relationships
-from kai_memory.canonicalization import translit_key
+from recoleva.host_calls import utc_now
+from recoleva.identity import identity_merge_survivor
+from recoleva.storage.models.entity_relationship import EntityRelationship
+from recoleva.storage.models.memory_entity import MemoryEntity
+from recoleva.consolidation.consolidation import _dedup_and_transfer_relationships
+from recoleva.canonicalization import translit_key
 
 
 async def backfill_canonical_key(session: AsyncSession, *, batch_size: int = 500) -> int:

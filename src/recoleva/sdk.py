@@ -18,7 +18,7 @@ created after memory is imported:
     await client.consolidate()                    # L3
     await client.close()                          # finishes, then drains or cancels its work
 
-This module, re-exported from ``kai_memory``, is the supported surface;
+This module, re-exported from ``recoleva``, is the supported surface;
 everything else in the package is internal. ``API_VERSION`` changes on any
 incompatible change to it.
 
@@ -41,22 +41,22 @@ from datetime import UTC, datetime
 from functools import partial
 from typing import TYPE_CHECKING, Any, Literal, Protocol, TypeVar, cast, get_args
 
-from kai_memory import ports
-from kai_memory.ownership import owned_by
-from kai_memory.identity import AgentIdentity
-from kai_memory.configuration import HostPolicy, ModelRoles, NeutralHostPolicy
+from recoleva import ports
+from recoleva.ownership import owned_by
+from recoleva.identity import AgentIdentity
+from recoleva.configuration import HostPolicy, ModelRoles, NeutralHostPolicy
 
 if TYPE_CHECKING:
     from sqlalchemy.ext.asyncio import AsyncSession
 
-    from kai_memory.recognition import StagedRecognition
-    from kai_memory.procedural_api import ProceduralMemory
-    from kai_memory.retrieval.memory_observation import MemoryObservation
-    from kai_memory.turn import TurnMemory
-    from kai_memory.types import Artifact, ArtifactQuery
+    from recoleva.recognition import StagedRecognition
+    from recoleva.procedural_api import ProceduralMemory
+    from recoleva.retrieval.memory_observation import MemoryObservation
+    from recoleva.turn import TurnMemory
+    from recoleva.types import Artifact, ArtifactQuery
 
-__version__ = "0.3.0"
-API_VERSION = "2"
+__version__ = "0.4.0"
+API_VERSION = "3"
 
 __all__ = [
     "API_VERSION",
@@ -298,7 +298,7 @@ class _HistoryConversations:
         limit: int = 200,
         venue: str = "telegram",
     ) -> list[Message]:
-        """Messages after ``since``, oldest first, at most ``limit`` (as Kai's reader)."""
+        """Messages after ``since``, oldest first, at most ``limit`` (as the host's reader)."""
         chat = Chat(chat_id=chat_id, topic_id=topic_id, venue=venue)
         return await self._history.read_page(chat, _Since(since), limit)
 
@@ -427,7 +427,7 @@ class MemoryClient:
                 failure = "cancelled"
                 raise
             finally:
-                # Like Kai's helper, this call owns the generation span. The neutral
+                # Like the host's helper, this call owns the generation span. The neutral
                 # inference adapter supplies no token counts, so none are fabricated.
                 # Observability must never replace a result or the original failure.
                 if span:
@@ -509,7 +509,7 @@ class MemoryClient:
         bindings["telemetry"] = _BestEffortTelemetry(bindings["telemetry"])
         return bindings
 
-    # ── ownership (``kai_memory.ownership.Owner``) ──
+    # ── ownership (``recoleva.ownership.Owner``) ──
 
     @property
     def state(self) -> str:
@@ -604,8 +604,8 @@ class MemoryClient:
 
     async def _load_config_once(self) -> None:
         """Read this client's store's cognitive_config before its first extract or recall."""
-        from kai_memory.host_calls import session_scope
-        from kai_memory.store import cognitive_config
+        from recoleva.host_calls import session_scope
+        from recoleva.store import cognitive_config
 
         if not cognitive_config.is_loaded():
             async with session_scope() as session:
@@ -625,7 +625,7 @@ class MemoryClient:
         metadata: dict[str, Any] | None = None,
     ) -> Message:
         """Store one message through the history adapter. ``at`` must be timezone-aware."""
-        from kai_memory.host_calls import utc_now
+        from recoleva.host_calls import utc_now
 
         if at is not None and at.tzinfo is None:
             raise ValueError("record_message: `at` must be a timezone-aware datetime")
@@ -648,7 +648,7 @@ class MemoryClient:
     async def extract(self, chat: Chat) -> dict[str, Any]:
         """Run one L2 extraction over the chat's messages after its cursor, and commit it.
 
-        The cursor lives in the store, committed with each run's writes (as on Kai's
+        The cursor lives in the store, committed with each run's writes (as on the host's
         path), so a new client or a restarted host resumes where the last run stopped.
         Calls for one chat on this client run one at a time. Traces that recognitions
         committed for the chat are its contradiction candidates.
@@ -659,7 +659,7 @@ class MemoryClient:
         its cursor and retry budget for a later call; ``backlog_remaining`` asks
         for another call after a completed run.
         """
-        from kai_memory.consolidation.consolidation_trigger import extract_now
+        from recoleva.consolidation.consolidation_trigger import extract_now
 
         key = (chat.venue, chat.chat_id, chat.topic_id)
         async with self._operation():
@@ -681,8 +681,8 @@ class MemoryClient:
         it if it is still unsettled; a commit after that returns False and writes
         nothing.
         """
-        from kai_memory.host_calls import session_scope
-        from kai_memory.recognition import recognize
+        from recoleva.host_calls import session_scope
+        from recoleva.recognition import recognize
 
         async with self._operation():
             self._require_read(chat)
@@ -696,8 +696,8 @@ class MemoryClient:
 
     async def initialize_identity(self) -> uuid.UUID:
         """Bind the host's stable self identity, explicitly adopting eligible legacy rows."""
-        from kai_memory.host_calls import session_scope
-        from kai_memory.identity import ensure_agent_identity
+        from recoleva.host_calls import session_scope
+        from recoleva.identity import ensure_agent_identity
 
         async with self._operation():
             async with session_scope() as session:
@@ -713,7 +713,7 @@ class MemoryClient:
         observation: MemoryObservation | None = None,
     ) -> TurnMemory:
         """Own initial/steered recognition and read-only mid-turn delivery for one turn."""
-        from kai_memory.turn import TurnMemory
+        from recoleva.turn import TurnMemory
 
         async with self._operation():
             self._require_read(chat)
@@ -741,7 +741,7 @@ class MemoryClient:
     @property
     def procedural(self) -> ProceduralMemory:
         """The public execution, capture, serving and outcome operations owned by this client."""
-        from kai_memory.procedural_api import ProceduralMemory
+        from recoleva.procedural_api import ProceduralMemory
 
         if self._procedural is None:
             self._procedural = ProceduralMemory(self._operation, self._load_config_once)
@@ -749,8 +749,8 @@ class MemoryClient:
 
     async def compose_persona(self, chat: Chat, *, budget_chars: int = 4000) -> str:
         """Read and render the existing artifact/persona mechanisms under host disclosure policy."""
-        from kai_memory.host_calls import session_scope
-        from kai_memory.persona_composer import PersonaComposer
+        from recoleva.host_calls import session_scope
+        from recoleva.persona_composer import PersonaComposer
 
         async with self._operation():
             self._require_read(chat)
@@ -768,9 +768,9 @@ class MemoryClient:
         """
         from sqlalchemy import select, tuple_
 
-        from kai_memory.host_calls import session_scope
-        from kai_memory.storage.models.memory_artifact import MemoryArtifact
-        from kai_memory.types import Artifact, ArtifactQuery, ArtifactType
+        from recoleva.host_calls import session_scope
+        from recoleva.storage.models.memory_artifact import MemoryArtifact
+        from recoleva.types import Artifact, ArtifactQuery, ArtifactType
 
         query = query or ArtifactQuery()
         if query.produced_after is not None and query.produced_after.tzinfo is None:
@@ -837,8 +837,8 @@ class MemoryClient:
 
     async def forget(self, chat: Chat, trace_id: uuid.UUID) -> bool:
         """Invalidate one trace using the existing correction mechanism; retain its provenance."""
-        from kai_memory.host_calls import session_scope
-        from kai_memory.store.cognitive_memory import CognitiveMemoryService
+        from recoleva.host_calls import session_scope
+        from recoleva.store.cognitive_memory import CognitiveMemoryService
 
         async with self._operation():
             self._require_write(chat)
@@ -852,7 +852,7 @@ class MemoryClient:
 
     async def consolidate(self) -> dict[str, Any]:
         """Run L3 consolidation once."""
-        from kai_memory.consolidation.consolidation import consolidate
+        from recoleva.consolidation.consolidation import consolidate
 
         async with self._operation():
             result = await consolidate()

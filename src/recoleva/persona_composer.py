@@ -32,10 +32,10 @@ from typing import TYPE_CHECKING, Any
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from kai_memory.host_calls import utc_now
+from recoleva.host_calls import utc_now
 
 if TYPE_CHECKING:
-    from kai_memory.ports import ChatContext
+    from recoleva.ports import ChatContext
 
 
 logger = logging.getLogger("app.services.memory.persona_composer")
@@ -199,7 +199,7 @@ class PersonaComposer:
         ``last_reinforced_at``, ``created_at``, ``id`` (design §3.7
         determinism guarantee).
         """
-        from kai_memory.store import cognitive_config
+        from recoleva.store import cognitive_config
 
         limit = int(cognitive_config.get("persona_max_active_traits"))
         lambda_ = float(cognitive_config.get("persona_trait_decay_lambda"))
@@ -255,7 +255,7 @@ class PersonaComposer:
         gets tuned.
         """
         del chat_ctx  # Wave 3 will use this for entity-overlap relevance.
-        from kai_memory.store import cognitive_config
+        from recoleva.store import cognitive_config
 
         limit = int(cognitive_config.get("persona_max_active_stances"))
         lambda_ = float(cognitive_config.get("persona_stance_decay_lambda"))
@@ -320,7 +320,7 @@ class PersonaComposer:
         at most one active row per ``(subject_entity_id, dimension)``
         pair already.
         """
-        from kai_memory.store import cognitive_config
+        from recoleva.store import cognitive_config
 
         limit = int(cognitive_config.get("persona_max_active_patterns"))
         window_days = float(cognitive_config.get("persona_pattern_window_days"))
@@ -386,9 +386,9 @@ class PersonaComposer:
         Trajectories themselves are capped at
         ``persona_max_active_trajectories`` per render, ordered by most
         recent ``opened_at`` first (the trajectory's narrative arc start)
-        so the persona block reflects what Kai is currently "tracking".
+        so the persona block reflects what the host is currently "tracking".
         """
-        from kai_memory.store import cognitive_config
+        from recoleva.store import cognitive_config
 
         traj_limit = int(cognitive_config.get("persona_max_active_trajectories"))
         max_events = int(cognitive_config.get("persona_trajectory_max_events"))

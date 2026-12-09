@@ -7,7 +7,7 @@ from pathlib import Path
 
 import pytest
 
-from kai_memory.storage.disposable import UnsafeDatabaseError, check_url_is_local
+from recoleva.storage.disposable import UnsafeDatabaseError, check_url_is_local
 from memory_test_host import ConversationMessage, FixedEmbedder, synthetic_bindings
 
 
@@ -15,7 +15,7 @@ def test_proof_sources_do_not_import_evaluation():
     tests = Path(__file__).parent
     example = tests.parent / "examples" / "storage_upgrade.py"
     support = Path(importlib.util.find_spec("memory_test_host").origin)
-    guard = Path(importlib.util.find_spec("kai_memory.storage.disposable").origin)
+    guard = Path(importlib.util.find_spec("recoleva.storage.disposable").origin)
     for path in [example, support, guard, *sorted(tests.rglob("*.py"))]:
         for node in ast.walk(ast.parse(path.read_text())):
             if isinstance(node, ast.ImportFrom):
@@ -25,8 +25,8 @@ def test_proof_sources_do_not_import_evaluation():
             else:
                 continue
             assert all(
-                module != "kai_memory.eval"
-                and not module.startswith("kai_memory.eval.")
+                module != "recoleva.eval"
+                and not module.startswith("recoleva.eval.")
                 and module != "app"
                 and not module.startswith("app.")
                 for module in modules

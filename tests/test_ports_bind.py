@@ -6,8 +6,8 @@ import asyncio
 
 import pytest
 
-from kai_memory import ports
-from kai_memory.store.embeddings import EmbeddingError, generate_embedding, generate_embeddings_batch
+from recoleva import ports
+from recoleva.store.embeddings import EmbeddingError, generate_embedding, generate_embeddings_batch
 
 
 @pytest.fixture(autouse=True)
@@ -66,9 +66,9 @@ def test_a_bind_after_import_reaches_every_memory_module_and_a_rebind_replaces_i
     """DB-854: no port is captured at import. Memory imported long ago still sees each bind."""
     from datetime import UTC, datetime
 
-    from kai_memory.extraction import memory_extraction
-    from kai_memory.retrieval import memory_priming
-    from kai_memory.store import cognitive_memory
+    from recoleva.extraction import memory_extraction
+    from recoleva.retrieval import memory_priming
+    from recoleva.store import cognitive_memory
 
     first, second = datetime(2030, 1, 1, tzinfo=UTC), datetime(2031, 1, 1, tzinfo=UTC)
     ports.bind(clock=lambda: first, scrub_secrets=lambda text: "scrubbed")
@@ -88,7 +88,7 @@ def test_a_bound_inference_port_answers_memorys_own_call():
 
     from unittest.mock import MagicMock
 
-    from kai_memory.extraction.memory_extraction import ExtractionService
+    from recoleva.extraction.memory_extraction import ExtractionService
 
     ports.bind(call_llm_text=fake_call, get_provider_for_model=lambda settings, model: object())
     out = asyncio.run(ExtractionService(MagicMock())._call_haiku("conv text", "(none)", "(none)"))
@@ -99,7 +99,7 @@ def test_patching_a_memory_module_attribute_still_wins_over_the_port(monkeypatch
     """The patch-target inventory keeps working: a module attribute patch replaces the wrapper."""
     from datetime import UTC, datetime
 
-    from kai_memory.extraction import memory_extraction
+    from recoleva.extraction import memory_extraction
 
     pinned = datetime(2029, 6, 1, tzinfo=UTC)
     ports.bind(clock=lambda: datetime(2030, 1, 1, tzinfo=UTC))
@@ -121,7 +121,7 @@ def test_telemetry_port_supplies_memorys_generation_spans():
         def counter(self, name, value=1, **tags):
             pass
 
-    from kai_memory.artifacts.producers import entity_schema
+    from recoleva.artifacts.producers import entity_schema
 
     ports.bind(telemetry=Spans())
     assert entity_schema.start_generation_span("memory/x", "haiku-4.5") == "span"

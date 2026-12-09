@@ -7,7 +7,7 @@ import pytest
 from sqlalchemy.dialects import postgresql
 
 from memory_test_support import ChatContext
-from kai_memory.extraction.memory_extraction import ExtractionService
+from recoleva.extraction.memory_extraction import ExtractionService
 
 pytestmark = pytest.mark.asyncio
 
