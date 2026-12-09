@@ -435,7 +435,7 @@ DURABLE_ANY_SUBJECT_SLOTS: frozenset[str] = frozenset(
 )
 
 # Floor ONLY for the first-party / primary subject (hardening P-1). These are MULTI
-# with no per-subject ceiling, and Kai is universal multi-person memory (NO owner),
+# with no per-subject ceiling, and the host is universal multi-person memory (NO owner),
 # so a third party's family/health ("my friend's mom is sick") must NOT mint a
 # durable-floored trace — it is captured but stays transient and decays. The
 # first-party predicate is applied at the D-1 stamping site (memory_extraction).

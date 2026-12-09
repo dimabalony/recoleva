@@ -120,7 +120,7 @@ work; your application manages its database engine and history lifecycle.
 
 ## Explore
 
-- [Public API and adapter contracts](src/kai_memory/sdk.py)
+- [Public API and adapter contracts](src/recoleva/sdk.py)
 - [Storage upgrade example](examples/storage_upgrade.py)
 - [Tests and verification](CONTRIBUTING.md) · [CI workflow](.github/workflows/test.yml)
 - [Changelog](CHANGELOG.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md)

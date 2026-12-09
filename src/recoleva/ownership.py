@@ -15,7 +15,7 @@ that outlives the call finds its owner here:
   owner (``owned_state``), so clients over different stores or adapters never share
   an entry.
 
-Kai calls memory with no owner: everything then works as it did before.
+The host calls memory with no owner: everything then works as it did before.
 """
 
 from __future__ import annotations
@@ -59,7 +59,7 @@ _OWNER: ContextVar[Owner | None] = ContextVar("memory_owner", default=None)
 
 
 def current_owner() -> Owner | None:
-    """The owner of the work running in this context, or None (Kai's own calls)."""
+    """The owner of the work running in this context, or None (the host's own calls)."""
     return _OWNER.get()
 
 
@@ -83,7 +83,7 @@ def adopt_if_owned(task: asyncio.Task[Any]) -> bool:
 
 
 def owned_state[S](name: str, factory: Callable[[], S], process: S) -> S:
-    """The current owner's ``name`` state (made with ``factory`` on first use), or ``process`` (Kai's)."""
+    """The current owner's ``name`` state (made with ``factory`` on first use), or ``process`` (the host's)."""
     owner = _OWNER.get()
     if owner is None:
         return process

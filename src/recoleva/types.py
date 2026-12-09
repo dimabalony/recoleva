@@ -48,7 +48,7 @@ EntityType = Literal[
     "object",
     "event",
     "group",
-    # D Wave 1 — kai-self entity row uses 'agent' so it's distinguishable
+    # D Wave 1 — agent-self entity row uses 'agent' so it's distinguishable
     # from human persons + can be matched by predicate alone in producer
     # lookups (no need for a separate name-equality check across millions
     # of rows).
@@ -65,7 +65,7 @@ ArtifactType = Literal[
     # Sub-design D - persona pipeline (Wave 1+2).
     "Anchor",  # frozen foundational identity (status='permanent')
     "PersonalityTrait",  # slow-evolving personality dimension
-    "Stance",  # Kai's own opinions
+    "Stance",  # the host's own opinions
     "Pattern",  # recent observation, fast-decaying
 ]
 
