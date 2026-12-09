@@ -14,7 +14,7 @@ from typing import cast
 import time
 import traceback
 
-from kai_memory import ports
+from recoleva import ports
 
 # Pinned to the pre-DB-842 module path: CloudWatch queries, feature-watch criteria and
 # log filters match the logger name, which must not follow the module's move.

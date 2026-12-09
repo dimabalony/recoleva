@@ -1,7 +1,7 @@
 """Call-time host calls: memory's typed way to use a function port (DB-854).
 
 A memory module imports these wrappers, never a port value. Each wrapper reads its
-port from ``kai_memory.ports`` on every call, so:
+port from ``recoleva.ports`` on every call, so:
 
 * a host may bind its adapters after memory is imported (``ports.bind`` or
   ``MemoryClient``), and every later call sees the binding;
@@ -22,7 +22,7 @@ from contextlib import AbstractAsyncContextManager
 from datetime import datetime
 from typing import TYPE_CHECKING, Any, cast
 
-from kai_memory import ports
+from recoleva import ports
 
 if TYPE_CHECKING:
     from sqlalchemy.ext.asyncio import AsyncSession

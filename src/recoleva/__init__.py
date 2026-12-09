@@ -10,17 +10,17 @@ Everything else in the package is internal.
 
 New hosts use ``MemoryClient``. ``MemoryInterface`` and its data types remain
 compatibility contracts for existing backend adapters, not an alternative host
-lifecycle. Kai's legacy module aliases resolve to this same installed package.
+lifecycle.
 """
 
 from __future__ import annotations
 
 from typing import TYPE_CHECKING, Any
 
-from kai_memory.identity import AgentIdentity
-from kai_memory.configuration import HostPolicy, ModelRoles, NeutralHostPolicy
+from recoleva.identity import AgentIdentity
+from recoleva.configuration import HostPolicy, ModelRoles, NeutralHostPolicy
 
-from kai_memory.types import (
+from recoleva.types import (
     Artifact,
     ArtifactId,
     ArtifactQuery,
@@ -49,8 +49,8 @@ from kai_memory.types import (
 )
 
 if TYPE_CHECKING:
-    from kai_memory.turn import DecisionReceipt, PreparedContext, PreparedRecall, TurnMemory, TurnReceipt
-    from kai_memory.procedural_api import (
+    from recoleva.turn import DecisionReceipt, PreparedContext, PreparedRecall, TurnMemory, TurnReceipt
+    from recoleva.procedural_api import (
         CaptureReceipt,
         ExecutionEvidence,
         OutcomeReceipt,
@@ -60,7 +60,7 @@ if TYPE_CHECKING:
         ServingReceipt,
         ToolEvidence,
     )
-    from kai_memory.sdk import (
+    from recoleva.sdk import (
         API_VERSION,
         Chat,
         Embedder,
@@ -111,12 +111,12 @@ def __getattr__(name: str) -> Any:
     if name in _TURN_EXPORTS | _PROCEDURAL_EXPORTS:
         from importlib import import_module
 
-        module = import_module("kai_memory.turn" if name in _TURN_EXPORTS else "kai_memory.procedural_api")
+        module = import_module("recoleva.turn" if name in _TURN_EXPORTS else "recoleva.procedural_api")
         value = getattr(module, name)
         globals()[name] = value
         return value
     if name in _SDK_EXPORTS:
-        from kai_memory import sdk
+        from recoleva import sdk
 
         value = getattr(sdk, name)
         globals()[name] = value

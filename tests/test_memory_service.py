@@ -4,7 +4,7 @@ from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
 
-from kai_memory.store.agent_memory_store import MemoryService, MAX_ENTRIES_PER_CATEGORY, MAX_ENTRIES_TOTAL
+from recoleva.store.agent_memory_store import MemoryService, MAX_ENTRIES_PER_CATEGORY, MAX_ENTRIES_TOTAL
 
 
 class TestMemoryService:
@@ -27,7 +27,7 @@ class TestMemoryService:
             side_effect=[existence_result, cat_count_result, total_count_result, upsert_result, MagicMock()]
         )
 
-        with patch("kai_memory.store.agent_memory_store.generate_embedding", return_value=[0.1] * 1536):
+        with patch("recoleva.store.agent_memory_store.generate_embedding", return_value=[0.1] * 1536):
             service = MemoryService(session)
             result = await service.save(category="fact", key="test_key", content="test content")
         assert result["status"] == "saved"
@@ -87,7 +87,7 @@ class TestMemoryAlwaysLoadedTruncation:
     @pytest.mark.asyncio
     async def test_get_always_loaded_truncates_at_150k(self):
         """Memory entries exceeding 150K total chars should be truncated."""
-        from kai_memory.store.agent_memory_store import MemoryService
+        from recoleva.store.agent_memory_store import MemoryService
 
         session = AsyncMock()
         # Create memory entries that exceed 150K total
@@ -117,7 +117,7 @@ class TestMemoryAlwaysLoadedTruncation:
     @pytest.mark.asyncio
     async def test_get_always_loaded_includes_entries_within_cap(self):
         """Entries that fit within 150K cap should all be returned."""
-        from kai_memory.store.agent_memory_store import MemoryService, MAX_ALWAYS_LOADED_CHARS
+        from recoleva.store.agent_memory_store import MemoryService, MAX_ALWAYS_LOADED_CHARS
 
         session = AsyncMock()
         entry1 = MagicMock()
@@ -177,7 +177,7 @@ class TestMemorySaveEmbedding:
 
         svc = MemoryService(session)
         fake_embedding = [0.1] * 1536
-        with patch("kai_memory.store.agent_memory_store.generate_embedding", return_value=fake_embedding) as mock_embed:
+        with patch("recoleva.store.agent_memory_store.generate_embedding", return_value=fake_embedding) as mock_embed:
             result = await svc.save("fact", "test", "test content")
 
         assert result["status"] == "saved"
@@ -203,7 +203,7 @@ class TestMemorySaveEmbedding:
         session.flush = AsyncMock()
 
         svc = MemoryService(session)
-        with patch("kai_memory.store.agent_memory_store.generate_embedding", side_effect=Exception("API down")):
+        with patch("recoleva.store.agent_memory_store.generate_embedding", side_effect=Exception("API down")):
             result = await svc.save("fact", "test", "test content")
 
         assert result["status"] == "saved"
@@ -262,7 +262,7 @@ class TestMemoryEntryLimits:
 
         svc = MemoryService(session)
         fake_embedding = [0.1] * 1536
-        with patch("kai_memory.store.agent_memory_store.generate_embedding", return_value=fake_embedding):
+        with patch("recoleva.store.agent_memory_store.generate_embedding", return_value=fake_embedding):
             result = await svc.save("fact", "existing_key", "updated content")
 
         assert result["status"] == "saved"
@@ -322,7 +322,7 @@ class TestMemoryAlwaysLoadedWarning:
         )
 
         svc = MemoryService(session)
-        with patch("kai_memory.store.agent_memory_store.generate_embedding", return_value=[0.1] * 1536):
+        with patch("recoleva.store.agent_memory_store.generate_embedding", return_value=[0.1] * 1536):
             result = await svc.save(category="instruction", key="test", content="test content")
 
         assert result["status"] == "saved"
@@ -346,7 +346,7 @@ class TestMemoryAlwaysLoadedWarning:
         )
 
         svc = MemoryService(session)
-        with patch("kai_memory.store.agent_memory_store.generate_embedding", return_value=[0.1] * 1536):
+        with patch("recoleva.store.agent_memory_store.generate_embedding", return_value=[0.1] * 1536):
             result = await svc.save(category="fact", key="test", content="test content")
 
         assert result["status"] == "saved"

@@ -11,9 +11,9 @@ from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
 
-from kai_memory.store.cognitive_config import get as _cfg_get
-from kai_memory.store import cognitive_config
-from kai_memory.consolidation.consolidation import (
+from recoleva.store.cognitive_config import get as _cfg_get
+from recoleva.store import cognitive_config
+from recoleva.consolidation.consolidation import (
     _classify_pair_relationship,
     _compute_spaced_access_bonus,
     _create_relationship_from_classification,
@@ -28,10 +28,10 @@ from kai_memory.consolidation.consolidation import (
     _update_relationships,
     consolidate,
 )
-from kai_memory.storage.models.entity_merge_candidate import EntityMergeCandidate
-from kai_memory.storage.models.entity_relationship import EntityRelationship
-from kai_memory.storage.models.memory_entity import MemoryEntity
-from kai_memory.storage.models.memory_trace import MemoryTrace
+from recoleva.storage.models.entity_merge_candidate import EntityMergeCandidate
+from recoleva.storage.models.entity_relationship import EntityRelationship
+from recoleva.storage.models.memory_entity import MemoryEntity
+from recoleva.storage.models.memory_trace import MemoryTrace
 
 BASE_DECAY = _cfg_get("base_decay")
 
@@ -48,7 +48,7 @@ def _attach_pair_entities(pair: dict, a_type: str = "person", b_type: str = "per
 @pytest.mark.asyncio
 async def test_decay_significance_5_no_decay():
     """Significance 5 memories never decay — filtered out in WHERE clauses."""
-    from kai_memory.consolidation.consolidation import _apply_decay
+    from recoleva.consolidation.consolidation import _apply_decay
 
     session = AsyncMock()
 
@@ -110,7 +110,7 @@ def _decay_trace(**overrides) -> MemoryTrace:
 
 async def _run_batched_decay(traces: list[MemoryTrace], now: datetime) -> dict:
     """Drive ``_decay_batched_pass`` over one mocked batch; return its UPDATE params."""
-    from kai_memory.consolidation.consolidation import _decay_batched_pass
+    from recoleva.consolidation.consolidation import _decay_batched_pass
 
     session = AsyncMock()
     batch_result = MagicMock()
@@ -129,7 +129,7 @@ async def _run_multi_batch_decay(batches: list[list[MemoryTrace]], now: datetime
     the caller sets that config and passes batches whose lengths produce the intended
     number of loop iterations. Each iteration consumes one SELECT + one UPDATE.
     """
-    from kai_memory.consolidation.consolidation import _decay_batched_pass
+    from recoleva.consolidation.consolidation import _decay_batched_pass
 
     session = AsyncMock()
     side_effect: list = []
@@ -249,7 +249,7 @@ async def test_decay_anchor_never_lifts_durable_floor_or_initial_cap():
     params = await _run_batched_decay([durable, fresh], now)
     by_id = dict(zip(params["ids"], params["saliences"], strict=True))
 
-    from kai_memory.consolidation.consolidation import DURABLE_SALIENCE_FLOOR
+    from recoleva.consolidation.consolidation import DURABLE_SALIENCE_FLOOR
 
     assert by_id[durable.id] == pytest.approx(DURABLE_SALIENCE_FLOOR)
     assert by_id[fresh.id] == pytest.approx(0.5)  # min(initial_salience, ...) still holds
@@ -325,7 +325,7 @@ async def test_process_new_traces_counts():
 @pytest.mark.asyncio
 async def test_start_run_advisory_lock():
     """pg_try_advisory_lock should be called."""
-    from kai_memory.consolidation.consolidation import _start_run
+    from recoleva.consolidation.consolidation import _start_run
 
     session = AsyncMock()
     # Lock acquired
@@ -348,7 +348,7 @@ async def test_start_run_advisory_lock():
 @pytest.mark.asyncio
 async def test_consolidation_concurrent_prevention():
     """Second call should return None when lock not acquired."""
-    from kai_memory.consolidation.consolidation import _start_run
+    from recoleva.consolidation.consolidation import _start_run
 
     session = AsyncMock()
     lock_result = MagicMock()
@@ -362,7 +362,7 @@ async def test_consolidation_concurrent_prevention():
 @pytest.mark.asyncio
 async def test_consolidation_stale_run_cleanup():
     """Stale running records (>30 min) should be marked failed."""
-    from kai_memory.consolidation.consolidation import _start_run
+    from recoleva.consolidation.consolidation import _start_run
 
     session = AsyncMock()
     lock_result = MagicMock()
@@ -382,7 +382,7 @@ async def test_consolidation_stale_run_cleanup():
 
 @pytest.mark.asyncio
 async def test_complete_run_stores_stats():
-    from kai_memory.consolidation.consolidation import _complete_run
+    from recoleva.consolidation.consolidation import _complete_run
 
     session = AsyncMock()
     session.execute = AsyncMock()
@@ -395,7 +395,7 @@ async def test_complete_run_stores_stats():
 
 @pytest.mark.asyncio
 async def test_fail_run_stores_error():
-    from kai_memory.consolidation.consolidation import _fail_run
+    from recoleva.consolidation.consolidation import _fail_run
 
     session = AsyncMock()
     session.execute = AsyncMock()
@@ -447,8 +447,8 @@ async def test_consolidation_idempotent():
     # This is more of a behavioral property than a strict unit test.
     # Verify the function handles zero-work gracefully.
     with (
-        patch("kai_memory.consolidation.consolidation.session_scope") as mock_scope,
-        patch("kai_memory.consolidation.consolidation._start_run", return_value=None),
+        patch("recoleva.consolidation.consolidation.session_scope") as mock_scope,
+        patch("recoleva.consolidation.consolidation._start_run", return_value=None),
     ):
         mock_session = AsyncMock()
         mock_scope.return_value.__aenter__ = AsyncMock(return_value=mock_session)
@@ -463,7 +463,7 @@ async def test_consolidation_idempotent():
 
 @pytest.mark.asyncio
 async def test_detect_contradictions_no_new_traces():
-    from kai_memory.consolidation.consolidation import _detect_contradictions
+    from recoleva.consolidation.consolidation import _detect_contradictions
 
     session = AsyncMock()
     mock_result = MagicMock()
@@ -476,7 +476,7 @@ async def test_detect_contradictions_no_new_traces():
 
 @pytest.mark.asyncio
 async def test_self_reflect_creates_traces():
-    from kai_memory.consolidation.consolidation import _self_reflect
+    from recoleva.consolidation.consolidation import _self_reflect
 
     session = AsyncMock()
     trace = MagicMock()
@@ -501,8 +501,8 @@ async def test_self_reflect_creates_traces():
     mock_trace.id = uuid.uuid4()
 
     with (
-        patch("kai_memory.consolidation.consolidation._call_sonnet", return_value=reflection_items),
-        patch("kai_memory.consolidation.consolidation.CognitiveMemoryService") as mock_svc_cls,
+        patch("recoleva.consolidation.consolidation._call_sonnet", return_value=reflection_items),
+        patch("recoleva.consolidation.consolidation.CognitiveMemoryService") as mock_svc_cls,
     ):
         mock_svc = AsyncMock()
         mock_svc.store_trace = AsyncMock(return_value=mock_trace)
@@ -527,7 +527,7 @@ def test_runaway_weight_adjustment_removed():
     the drifted mix (recall@8 0.75 vs 0.60); the step was deleted and migration 091
     reset the weights. Weight changes are operator decisions now.
     """
-    import kai_memory.consolidation.consolidation as consolidation_mod
+    import recoleva.consolidation.consolidation as consolidation_mod
 
     src = inspect.getsource(consolidation_mod)
     assert "_adjust_retrieval_weights" not in src
@@ -536,7 +536,7 @@ def test_runaway_weight_adjustment_removed():
 
 @pytest.mark.asyncio
 async def test_promote_patterns_no_cooccurrences():
-    from kai_memory.consolidation.consolidation import _promote_patterns
+    from recoleva.consolidation.consolidation import _promote_patterns
 
     session = AsyncMock()
     mock_result = MagicMock()
@@ -549,7 +549,7 @@ async def test_promote_patterns_no_cooccurrences():
 
 @pytest.mark.asyncio
 async def test_promote_patterns_does_not_count_below_floor_rejection():
-    from kai_memory.consolidation.consolidation import _promote_patterns
+    from recoleva.consolidation.consolidation import _promote_patterns
 
     cognitive_config.set_for_testing("relationship_min_confidence", 0.5)
     try:
@@ -571,10 +571,10 @@ async def test_promote_patterns_does_not_count_below_floor_rejection():
         )
 
         with (
-            patch("kai_memory.consolidation.consolidation._find_cooccurring_entity_pairs", new=AsyncMock(return_value=[pair])),
-            patch("kai_memory.consolidation.consolidation._current_consolidation_run_id", new=AsyncMock(return_value=None)),
+            patch("recoleva.consolidation.consolidation._find_cooccurring_entity_pairs", new=AsyncMock(return_value=[pair])),
+            patch("recoleva.consolidation.consolidation._current_consolidation_run_id", new=AsyncMock(return_value=None)),
             patch(
-                "kai_memory.consolidation.consolidation._classify_pair_relationship",
+                "recoleva.consolidation.consolidation._classify_pair_relationship",
                 new=AsyncMock(
                     return_value={
                         "relationship_type": "located_in",
@@ -595,7 +595,7 @@ async def test_promote_patterns_does_not_count_below_floor_rejection():
 
 @pytest.mark.asyncio
 async def test_promote_patterns_does_not_count_same_person_merge_candidate():
-    from kai_memory.consolidation.consolidation import _promote_patterns
+    from recoleva.consolidation.consolidation import _promote_patterns
 
     session = AsyncMock()
     session.add = MagicMock()
@@ -614,10 +614,10 @@ async def test_promote_patterns_does_not_count_same_person_merge_candidate():
     )
 
     with (
-        patch("kai_memory.consolidation.consolidation._find_cooccurring_entity_pairs", new=AsyncMock(return_value=[pair])),
-        patch("kai_memory.consolidation.consolidation._current_consolidation_run_id", new=AsyncMock(return_value=None)),
+        patch("recoleva.consolidation.consolidation._find_cooccurring_entity_pairs", new=AsyncMock(return_value=[pair])),
+        patch("recoleva.consolidation.consolidation._current_consolidation_run_id", new=AsyncMock(return_value=None)),
         patch(
-            "kai_memory.consolidation.consolidation._classify_pair_relationship",
+            "recoleva.consolidation.consolidation._classify_pair_relationship",
             new=AsyncMock(
                 return_value={
                     "relationship_type": "same_person",
@@ -649,7 +649,7 @@ async def test_classify_pair_includes_existing_relationships():
     }
 
     with patch(
-        "kai_memory.consolidation.consolidation._call_sonnet_text",
+        "recoleva.consolidation.consolidation._call_sonnet_text",
         new=AsyncMock(
             return_value=json.dumps(
                 {
@@ -914,7 +914,7 @@ async def test_conflict_scoping_drops_unrelated_ids():
 
 @pytest.mark.asyncio
 async def test_update_social_norms_no_contexts():
-    from kai_memory.consolidation.consolidation import _update_social_norms
+    from recoleva.consolidation.consolidation import _update_social_norms
 
     session = AsyncMock()
     mock_result = MagicMock()
@@ -930,7 +930,7 @@ async def test_update_social_norms_below_threshold():
     """Contexts with fewer than threshold new experiences should be skipped."""
     from unittest.mock import patch as _patch
 
-    from kai_memory.consolidation.consolidation import _update_social_norms
+    from recoleva.consolidation.consolidation import _update_social_norms
 
     mock_ctx = MagicMock()
     mock_ctx.id = uuid.uuid4()
@@ -954,7 +954,7 @@ async def test_update_social_norms_below_threshold():
 
     session.execute = AsyncMock(side_effect=execute_side_effect)
 
-    with _patch("kai_memory.consolidation.consolidation.cognitive_config.get_int", return_value=3):
+    with _patch("recoleva.consolidation.consolidation.cognitive_config.get_int", return_value=3):
         count = await _update_social_norms(session)
 
     assert count == 0
@@ -965,7 +965,7 @@ async def test_update_social_norms_threshold_reached():
     """Contexts with threshold+ new experiences should trigger synthesis."""
     from unittest.mock import patch as _patch
 
-    from kai_memory.consolidation.consolidation import _update_social_norms
+    from recoleva.consolidation.consolidation import _update_social_norms
 
     mock_ctx = MagicMock()
     mock_ctx.id = uuid.uuid4()
@@ -1004,9 +1004,9 @@ async def test_update_social_norms_threshold_reached():
     session.execute = AsyncMock(side_effect=execute_side_effect)
 
     with (
-        _patch("kai_memory.consolidation.consolidation.cognitive_config.get_int", return_value=3),
+        _patch("recoleva.consolidation.consolidation.cognitive_config.get_int", return_value=3),
         _patch(
-            "kai_memory.consolidation.consolidation._synthesize_norms_for_context",
+            "recoleva.consolidation.consolidation._synthesize_norms_for_context",
             new=AsyncMock(return_value="Keep family chat light and respect privacy"),
         ),
     ):
@@ -1076,7 +1076,7 @@ async def test_merge_sweep_processes_candidates_happy_path():
     session.get = AsyncMock(return_value=candidate)
     session.begin_nested = MagicMock(return_value=_AsyncSavepointContext())
 
-    with patch("kai_memory.consolidation.consolidation._dedup_and_transfer_relationships", new=AsyncMock()):
+    with patch("recoleva.consolidation.consolidation._dedup_and_transfer_relationships", new=AsyncMock()):
         count = await _merge_entities(session)
 
     assert count == 1
@@ -1131,7 +1131,7 @@ async def test_merge_entities_savepoint_rollback_on_exception():
             raise RuntimeError("merge failed")
         candidate.status = "merged"
 
-    with patch("kai_memory.consolidation.consolidation._execute_merge", new=AsyncMock(side_effect=mark_merged)):
+    with patch("recoleva.consolidation.consolidation._execute_merge", new=AsyncMock(side_effect=mark_merged)):
         count = await _merge_entities(session)
 
     assert count == 2
@@ -1162,7 +1162,7 @@ async def test_merge_survivor_prefers_tg_id_holder():
     session = AsyncMock()
     session.execute = AsyncMock(return_value=_merge_lock_result(higher_mentions, tg_holder))
 
-    with patch("kai_memory.consolidation.consolidation._dedup_and_transfer_relationships", new=AsyncMock()):
+    with patch("recoleva.consolidation.consolidation._dedup_and_transfer_relationships", new=AsyncMock()):
         await _execute_merge(session, candidate)
 
     assert higher_mentions.merged_into_id == tg_holder.id
@@ -1177,7 +1177,7 @@ async def test_merge_skipped_when_both_have_distinct_tg_ids():
     session = AsyncMock()
     session.execute = AsyncMock(return_value=_merge_lock_result(first, second))
 
-    with patch("kai_memory.consolidation.consolidation._dedup_and_transfer_relationships", new=AsyncMock()):
+    with patch("recoleva.consolidation.consolidation._dedup_and_transfer_relationships", new=AsyncMock()):
         await _execute_merge(session, candidate)
 
     assert candidate.status == "rejected"
@@ -1208,7 +1208,7 @@ async def test_merge_marks_merged_into_id_before_transfer():
     session.flush = AsyncMock()
 
     with patch(
-        "kai_memory.consolidation.consolidation._dedup_and_transfer_relationships",
+        "recoleva.consolidation.consolidation._dedup_and_transfer_relationships",
         new=AsyncMock(side_effect=RuntimeError("transfer failed")),
     ):
         with pytest.raises(RuntimeError, match="transfer failed"):
@@ -1290,7 +1290,7 @@ async def test_dedup_and_transfer_uses_single_query():
 
 @pytest.mark.asyncio
 async def test_phase_maintain_wires_merge_sweep():
-    from kai_memory.consolidation.consolidation import _phase_maintain
+    from recoleva.consolidation.consolidation import _phase_maintain
 
     session = AsyncMock()
     stats: dict[str, object] = {}
@@ -1300,7 +1300,7 @@ async def test_phase_maintain_wires_merge_sweep():
     async def fake_run_step(step_name, func_, _stats, _failures, _session):
         seen_steps.append(step_name)
 
-    with patch("kai_memory.consolidation.consolidation._run_step", new=fake_run_step):
+    with patch("recoleva.consolidation.consolidation._run_step", new=fake_run_step):
         await _phase_maintain(session, stats, failures)
 
     assert "entities_merged" in seen_steps
@@ -1376,7 +1376,7 @@ def test_release_ignores_transient_facts_on_the_trace():
 
 @pytest.mark.asyncio
 async def test_prune_silent_traces():
-    from kai_memory.consolidation.consolidation import _prune_silent_traces
+    from recoleva.consolidation.consolidation import _prune_silent_traces
 
     session = AsyncMock()
     count_result = MagicMock()
@@ -1403,7 +1403,7 @@ async def test_prune_silent_traces():
 
 @pytest.mark.asyncio
 async def test_cleanup_old_runs():
-    from kai_memory.consolidation.consolidation import _cleanup_old_runs
+    from recoleva.consolidation.consolidation import _cleanup_old_runs
 
     session = AsyncMock()
     result_mock = MagicMock()
@@ -1419,7 +1419,7 @@ async def test_cleanup_old_runs():
 
 @pytest.mark.asyncio
 async def test_cap_access_timestamps():
-    from kai_memory.consolidation.consolidation import _cap_access_timestamps
+    from recoleva.consolidation.consolidation import _cap_access_timestamps
 
     session = AsyncMock()
     result_mock = MagicMock()
@@ -1443,7 +1443,7 @@ def test_consolidation_rewrite_model_defaults_to_opus(monkeypatch):
     Explicitly clears CONSOLIDATION_REWRITE_MODEL from the environment so
     a CI or dev shell override can't mask a bad default.
     """
-    from kai_memory import MemorySettings as Settings
+    from recoleva import MemorySettings as Settings
 
     monkeypatch.delenv("CONSOLIDATION_REWRITE_MODEL", raising=False)
     default_model = Settings().consolidation_rewrite_model
@@ -1454,7 +1454,7 @@ def test_consolidation_rewrite_model_defaults_to_opus(monkeypatch):
 
 @pytest.mark.parametrize("bound_first", [False, True])
 async def test_merge_keeps_bound_agent_uuid_despite_lower_mentions(bound_first):
-    from kai_memory.identity import AGENT_IDENTITY_DATA_KEY
+    from recoleva.identity import AGENT_IDENTITY_DATA_KEY
 
     bound = _merge_entity("Atlas", mention_count=1)
     bound.entity_type = "agent"
@@ -1467,7 +1467,7 @@ async def test_merge_keeps_bound_agent_uuid_despite_lower_mentions(bound_first):
     session = AsyncMock()
     session.execute = AsyncMock(return_value=_merge_lock_result(first, second))
     transfer = AsyncMock()
-    with patch("kai_memory.consolidation.consolidation._dedup_and_transfer_relationships", new=transfer):
+    with patch("recoleva.consolidation.consolidation._dedup_and_transfer_relationships", new=transfer):
         await _execute_merge(session, candidate)
 
     assert candidate.status == "merged"
@@ -1480,7 +1480,7 @@ async def test_merge_keeps_bound_agent_uuid_despite_lower_mentions(bound_first):
 
 @pytest.mark.parametrize("second_binding", ["host-agent", "other-agent"])
 async def test_merge_rejects_any_two_bound_uuids_without_entity_mutation(second_binding):
-    from kai_memory.identity import AGENT_IDENTITY_DATA_KEY
+    from recoleva.identity import AGENT_IDENTITY_DATA_KEY
 
     first = _merge_entity("Atlas", mention_count=1, aliases=["A"])
     second = _merge_entity("Orion", mention_count=100, aliases=["O"])
@@ -1491,7 +1491,7 @@ async def test_merge_rejects_any_two_bound_uuids_without_entity_mutation(second_
     session = AsyncMock()
     session.execute = AsyncMock(return_value=_merge_lock_result(first, second))
     transfer = AsyncMock()
-    with patch("kai_memory.consolidation.consolidation._dedup_and_transfer_relationships", new=transfer):
+    with patch("recoleva.consolidation.consolidation._dedup_and_transfer_relationships", new=transfer):
         await _execute_merge(session, candidate)
 
     assert candidate.status == "rejected" and "two bound agent identities" in candidate.reason
@@ -1505,7 +1505,7 @@ async def test_merge_rejects_any_two_bound_uuids_without_entity_mutation(second_
 
 @pytest.mark.parametrize("telegram_user_id", [0, 42])
 async def test_merge_rejects_bound_agent_and_verified_human(telegram_user_id):
-    from kai_memory.identity import AGENT_IDENTITY_DATA_KEY
+    from recoleva.identity import AGENT_IDENTITY_DATA_KEY
 
     bound = _merge_entity("Atlas", mention_count=1)
     bound.entity_type = "agent"
@@ -1515,7 +1515,7 @@ async def test_merge_rejects_bound_agent_and_verified_human(telegram_user_id):
     session = AsyncMock()
     session.execute = AsyncMock(return_value=_merge_lock_result(human, bound))
     transfer = AsyncMock()
-    with patch("kai_memory.consolidation.consolidation._dedup_and_transfer_relationships", new=transfer):
+    with patch("recoleva.consolidation.consolidation._dedup_and_transfer_relationships", new=transfer):
         await _execute_merge(session, candidate)
 
     assert candidate.status == "rejected" and "Telegram user" in candidate.reason
@@ -1534,7 +1534,7 @@ async def test_unbound_agent_merge_retains_mention_count_survivor():
     session = AsyncMock()
     session.execute = AsyncMock(return_value=_merge_lock_result(first, second))
     transfer = AsyncMock()
-    with patch("kai_memory.consolidation.consolidation._dedup_and_transfer_relationships", new=transfer):
+    with patch("recoleva.consolidation.consolidation._dedup_and_transfer_relationships", new=transfer):
         await _execute_merge(session, candidate)
     assert candidate.status == "merged" and first.merged_into_id == second.id
     transfer.assert_awaited_once_with(session, second.id, first.id)

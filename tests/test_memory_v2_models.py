@@ -14,7 +14,7 @@ import uuid as _uuid
 
 
 def test_confusion_set_tablename_and_pk() -> None:
-    from kai_memory.storage.models import ConfusionSet
+    from recoleva.storage.models import ConfusionSet
 
     assert ConfusionSet.__tablename__ == "confusion_sets"
     cs = ConfusionSet(entity_type="animal", name="dog-confusions")
@@ -23,7 +23,7 @@ def test_confusion_set_tablename_and_pk() -> None:
 
 
 def test_confusion_set_member_composite_pk() -> None:
-    from kai_memory.storage.models import ConfusionSetMember
+    from recoleva.storage.models import ConfusionSetMember
 
     assert ConfusionSetMember.__tablename__ == "confusion_set_members"
     cs_id = _uuid.uuid4()
@@ -39,7 +39,7 @@ def test_confusion_set_member_composite_pk() -> None:
 
 
 def test_trace_inhibition_construction() -> None:
-    from kai_memory.storage.models import TraceInhibition
+    from recoleva.storage.models import TraceInhibition
 
     assert TraceInhibition.__tablename__ == "trace_inhibitions"
     t = TraceInhibition(
@@ -51,7 +51,7 @@ def test_trace_inhibition_construction() -> None:
 
 
 def test_memory_artifact_construction() -> None:
-    from kai_memory.storage.models import MemoryArtifact
+    from recoleva.storage.models import MemoryArtifact
 
     assert MemoryArtifact.__tablename__ == "memory_artifacts"
     art = MemoryArtifact(
@@ -75,7 +75,7 @@ def test_memory_trace_python_defaults_for_new_columns() -> None:
     construction), which is what populates the row client-side when the test
     DB doesn't materialize server defaults the same way the live DB does.
     """
-    from kai_memory.storage.models.memory_trace import MemoryTrace
+    from recoleva.storage.models.memory_trace import MemoryTrace
 
     cols = {c.name: c for c in MemoryTrace.__table__.columns}
 
@@ -93,7 +93,7 @@ def test_memory_trace_python_defaults_for_new_columns() -> None:
 
 
 def test_memory_trace_columns_present_in_schema() -> None:
-    from kai_memory.storage.models.memory_trace import MemoryTrace
+    from recoleva.storage.models.memory_trace import MemoryTrace
 
     cols = {c.name for c in MemoryTrace.__table__.columns}
     assert "representations" in cols

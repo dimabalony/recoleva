@@ -9,7 +9,7 @@ from unittest.mock import AsyncMock
 
 import pytest
 
-from kai_memory import sdk
+from recoleva import sdk
 
 
 class FailingTelemetry:
@@ -38,7 +38,7 @@ def client():
 
 @pytest.mark.asyncio
 async def test_extract_returns_completed_result_despite_event_failure(monkeypatch):
-    from kai_memory.consolidation import consolidation_trigger
+    from recoleva.consolidation import consolidation_trigger
 
     value = client()
     value._load_config_once = AsyncMock()
@@ -53,7 +53,7 @@ async def test_extract_returns_completed_result_despite_event_failure(monkeypatc
 
 @pytest.mark.asyncio
 async def test_consolidate_preserves_success_despite_event_failure(monkeypatch):
-    from kai_memory.consolidation import consolidation
+    from recoleva.consolidation import consolidation
 
     value = client()
     completed = {"success": True}
@@ -68,7 +68,7 @@ async def test_consolidate_preserves_success_despite_event_failure(monkeypatch):
 
 @pytest.mark.asyncio
 async def test_recall_returns_staged_result_despite_counter_failure(monkeypatch):
-    from kai_memory import recognition, host_calls
+    from recoleva import recognition, host_calls
 
     value = client()
     value._load_config_once = AsyncMock()
@@ -90,7 +90,7 @@ async def test_recall_returns_staged_result_despite_counter_failure(monkeypatch)
 
 @pytest.mark.asyncio
 async def test_span_start_failure_does_not_prevent_inference(monkeypatch):
-    from kai_memory.host_calls import start_generation_span, call_llm_text, get_provider_for_model
+    from recoleva.host_calls import start_generation_span, call_llm_text, get_provider_for_model
 
     inference = SimpleNamespace(complete=AsyncMock(return_value="synthetic answer"))
     value = sdk.MemoryClient(

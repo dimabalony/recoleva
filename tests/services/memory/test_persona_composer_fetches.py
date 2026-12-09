@@ -16,9 +16,9 @@ from __future__ import annotations
 import uuid
 from unittest.mock import AsyncMock, MagicMock
 
-from kai_memory.store import cognitive_config
+from recoleva.store import cognitive_config
 from memory_test_support import ChatContext
-from kai_memory.persona_composer import (
+from recoleva.persona_composer import (
     PersonaComposer,
     _AnchorRow,
     _PatternRow,
@@ -265,7 +265,7 @@ def test_persona_compose_budget_default_is_18000() -> None:
     Locking the default here so a regression can't silently revert and
     re-emit the "exceeded budget_chars" warning on every prompt build.
     """
-    from kai_memory.store.cognitive_config import _DEFAULTS
+    from recoleva.store.cognitive_config import _DEFAULTS
 
     assert _DEFAULTS["persona_compose_budget_chars"] == 18000.0
 

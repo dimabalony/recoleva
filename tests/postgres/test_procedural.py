@@ -12,12 +12,12 @@ import pytest_asyncio
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
 
-from kai_memory import ports
-from kai_memory.procedural_api import ExecutionEvidence, ProceduralMemory, RuleCandidate, ToolEvidence
-from kai_memory.sdk import Chat, Message
-from kai_memory.storage.models.execution_trace import ExecutionTrace
-from kai_memory.storage.models.memory_trace import MemoryTrace
-from kai_memory.store import cognitive_config, embeddings
+from recoleva import ports
+from recoleva.procedural_api import ExecutionEvidence, ProceduralMemory, RuleCandidate, ToolEvidence
+from recoleva.sdk import Chat, Message
+from recoleva.storage.models.execution_trace import ExecutionTrace
+from recoleva.storage.models.memory_trace import MemoryTrace
+from recoleva.store import cognitive_config, embeddings
 
 pytestmark = pytest.mark.asyncio(loop_scope="session")
 NOW = datetime(2026, 10, 24, tzinfo=UTC)
@@ -38,7 +38,7 @@ async def db_session(sdk_db_url):
 
 @pytest.fixture
 def procedural_host(db_session, monkeypatch):
-    import kai_memory.procedural_api as api
+    import recoleva.procedural_api as api
 
     state = SimpleNamespace(messages=[])
 
@@ -213,7 +213,7 @@ async def test_tool_free_compliance_remains_message_anchored(procedural_host, db
 
 @pytest.mark.parametrize("retirement", ["supersede", "invalidate"])
 async def test_retired_teaching_cannot_resurrect_by_flipping_group_safe(procedural_host, db_session, retirement):
-    from kai_memory.store.cognitive_memory import CognitiveMemoryService
+    from recoleva.store.cognitive_memory import CognitiveMemoryService
 
     host = procedural_host
     original_rule = replace(host.rule, scope_hint="global", group_safe=False)
@@ -260,7 +260,7 @@ async def test_retired_teaching_cannot_resurrect_by_flipping_group_safe(procedur
     ],
 )
 async def test_replay_scope_identity_preserves_postgres_json_types(db_session, stored, candidate_scope, matched):
-    from kai_memory.procedural.rule_capture import _replay_scope_identity
+    from recoleva.procedural.rule_capture import _replay_scope_identity
 
     existing = MemoryTrace(
         content="Synthetic scope identity",
@@ -282,7 +282,7 @@ async def test_replay_scope_identity_preserves_postgres_json_types(db_session, s
 
 
 async def test_batched_replay_covers_old_tombstones_beyond_one_chunk(db_session, monkeypatch):
-    from kai_memory.procedural.rule_capture import _load_replayed_keys, _replay_key, _REPLAY_BATCH_SIZE
+    from recoleva.procedural.rule_capture import _load_replayed_keys, _replay_key, _REPLAY_BATCH_SIZE
 
     scope = {"person": None, "venue": "any", "group_safe": False}
     keys = [
@@ -332,7 +332,7 @@ async def test_public_minted_superseded_teaching_remains_tombstoned_within_batch
 
 
 async def test_replay_batch_empty_store_returns_no_hits(db_session):
-    from kai_memory.procedural.rule_capture import _load_replayed_keys, _replay_key
+    from recoleva.procedural.rule_capture import _load_replayed_keys, _replay_key
 
     keys = [_replay_key(str(uuid4()), "Synthetic guidance", "When answering", {"person": None, "venue": "any"})]
     assert await _load_replayed_keys(db_session, keys) == set()
@@ -341,7 +341,7 @@ async def test_replay_batch_empty_store_returns_no_hits(db_session):
 @pytest.mark.parametrize("public", [True, False])
 async def test_malformed_category_does_not_rollback_valid_stored_rule(procedural_host, db_session, caplog, public):
     from dataclasses import asdict
-    from kai_memory.procedural import rule_capture
+    from recoleva.procedural import rule_capture
 
     host = procedural_host
     private_text = "recognizable-private-malformed-category"
@@ -424,7 +424,7 @@ async def test_reinforced_wording_survives_retirement_and_restart(procedural_hos
     teaching = variants[0]
     if legacy:
         from dataclasses import asdict
-        from kai_memory.procedural.rule_capture import capture_rules
+        from recoleva.procedural.rule_capture import capture_rules
 
         decisions = []
         changed = await capture_rules(
@@ -447,7 +447,7 @@ async def test_reinforced_wording_survives_retirement_and_restart(procedural_hos
     original.invalidated_at = NOW + timedelta(seconds=2)
     await db_session.flush()
     db_session.expunge_all()
-    from kai_memory.procedural.rule_capture import _load_replayed_keys, _replay_key
+    from recoleva.procedural.rule_capture import _load_replayed_keys, _replay_key
 
     exact_key = _replay_key(str(teacher.id), teaching.rule, teaching.trigger, {"person": 10, "venue": "any"})
     string_actor = _replay_key(str(teacher.id), teaching.rule, teaching.trigger, {"person": "10", "venue": "any"})
@@ -502,7 +502,7 @@ async def test_reinforced_identity_rolls_back_and_retry_consumes_it(procedural_h
 async def test_saturated_public_history_rejects_without_mutating_borrowed_transaction(
     procedural_host, db_session, monkeypatch, operation
 ):
-    from kai_memory.storage.models.memory_entity import MemoryEntity
+    from recoleva.storage.models.memory_entity import MemoryEntity
 
     host = procedural_host
     assistant = Message(1, None, "example", "assistant", "Done", NOW + timedelta(seconds=1))

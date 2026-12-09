@@ -7,8 +7,8 @@ from dataclasses import dataclass
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from kai_memory import ports
-from kai_memory.storage.models.memory_entity import MemoryEntity
+from recoleva import ports
+from recoleva.storage.models.memory_entity import MemoryEntity
 
 AGENT_IDENTITY_DATA_KEY = "_agent_identity_id"
 

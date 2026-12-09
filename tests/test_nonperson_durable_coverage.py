@@ -14,9 +14,9 @@ from __future__ import annotations
 from datetime import UTC, datetime
 from types import SimpleNamespace
 
-from kai_memory.extraction.memory_extraction import EXTRACTION_PROMPT, _validate_and_default_fact_slots
-from kai_memory.artifacts.producers.entity_schema import _MIN_ATTRIBUTED_FIELDS
-from kai_memory.durable_schema import (
+from recoleva.extraction.memory_extraction import EXTRACTION_PROMPT, _validate_and_default_fact_slots
+from recoleva.artifacts.producers.entity_schema import _MIN_ATTRIBUTED_FIELDS
+from recoleva.durable_schema import (
     DURABLE_ANY_SUBJECT_SLOTS,
     DURABLE_ATTRIBUTE_SCHEMA,
     DURABLE_SINGLE_SLOTS,
@@ -27,7 +27,7 @@ from kai_memory.durable_schema import (
     render_schema_for_prompt,
     schema_keys,
 )
-from kai_memory.slot_profile import aggregate_slot_profile
+from recoleva.slot_profile import aggregate_slot_profile
 
 # ── new generic slot groups ───────────────────────────────────────────────────
 
@@ -81,7 +81,7 @@ def test_rubric_gains_generic_nonperson_durable_exemplars():
     assert "for the people it serves" in rubric
     assert "the user" not in rubric
     # generic — never personal names/examples
-    for personal in ("Misha", "Kai", "Corfu", "Examplecorp", "Katya"):
+    for personal in ("Misha", "Demo", "Corfu", "Examplecorp", "Katya"):
         assert personal not in rubric
 
 
@@ -304,7 +304,7 @@ def test_prompt_focus_covers_tracked_entities_not_just_people():
 
 def test_prompt_carries_no_personal_examples_in_new_text():
     focus_line = next(ln for ln in EXTRACTION_PROMPT.splitlines() if "tracked entities" in ln)
-    for personal in ("Misha", "Kai", "Corfu", "Examplecorp"):
+    for personal in ("Misha", "Demo", "Corfu", "Examplecorp"):
         assert personal not in focus_line
 
 

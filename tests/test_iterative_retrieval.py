@@ -16,9 +16,9 @@ from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
 
-from kai_memory.store import cognitive_config
-from kai_memory.retrieval import iterative_retrieval as ir
-from kai_memory.retrieval.iterative_retrieval import (
+from recoleva.store import cognitive_config
+from recoleva.retrieval import iterative_retrieval as ir
+from recoleva.retrieval.iterative_retrieval import (
     LIVE,
     OFF,
     RECALL_MARKER,
@@ -70,7 +70,7 @@ def test_flag_state_reads_live():
 def test_extract_window_excludes_assistant_and_tool_results():
     messages = [
         {"role": "user", "content": "first user"},
-        {"role": "assistant", "content": [{"text": "Kai reply"}]},
+        {"role": "assistant", "content": [{"text": "Demo reply"}]},
         {"role": "user", "content": [{"text": "second user"}]},
         # tool-result user message: content is toolResult blocks, no plain text
         {"role": "user", "content": [{"toolResult": {"toolUseId": "t1", "content": [{"json": {}}]}}]},
@@ -201,7 +201,7 @@ async def test_embed_cache_single_embed_per_content():
         calls["n"] += 1
         return [1.0, 0.0, 0.0]
 
-    with patch("kai_memory.store.embeddings.generate_embedding", side_effect=fake_embed):
+    with patch("recoleva.store.embeddings.generate_embedding", side_effect=fake_embed):
         a = await ir._embed_cached("same text")
         b = await ir._embed_cached("same text")
         c = await ir._embed_cached("other text")
@@ -212,7 +212,7 @@ async def test_embed_cache_single_embed_per_content():
 
 @pytest.mark.asyncio
 async def test_embed_cache_failure_returns_none():
-    with patch("kai_memory.store.embeddings.generate_embedding", side_effect=RuntimeError("boom")):
+    with patch("recoleva.store.embeddings.generate_embedding", side_effect=RuntimeError("boom")):
         assert await ir._embed_cached("x") is None
 
 
@@ -233,7 +233,7 @@ async def test_reprime_novelty_gate_returns_none_for_skipped_gate():
     """Thinking too similar to the cue set (cosine >= 0.85) returns None (novelty gate) —
     distinct from [] (retrieved-but-nothing) so collect() can log skipped_gate vs noop."""
     r = _make_reprise(cue_embeddings=[[1.0, 0.0, 0.0]])
-    with patch("kai_memory.store.embeddings.generate_embedding", AsyncMock(return_value=[1.0, 0.0, 0.0])):
+    with patch("recoleva.store.embeddings.generate_embedding", AsyncMock(return_value=[1.0, 0.0, 0.0])):
         out = await r._reprime("thinking identical to cue")
     assert out is None  # novelty gate — collect() maps None → skipped_gate
 
@@ -286,9 +286,9 @@ async def test_reprime_is_read_only_record_access_false():
     cm.__aenter__ = AsyncMock(return_value=MagicMock())
     cm.__aexit__ = AsyncMock(return_value=False)
     with (
-        patch("kai_memory.store.embeddings.generate_embedding", AsyncMock(return_value=[0.0, 1.0, 0.0])),
-        patch("kai_memory.ports.session_scope", return_value=cm),
-        patch("kai_memory.retrieval.memory_priming.MemoryPrimingService", return_value=fake_svc),
+        patch("recoleva.store.embeddings.generate_embedding", AsyncMock(return_value=[0.0, 1.0, 0.0])),
+        patch("recoleva.ports.session_scope", return_value=cm),
+        patch("recoleva.retrieval.memory_priming.MemoryPrimingService", return_value=fake_svc),
     ):
         out = await r._reprime("novel thinking about a deadline")
     assert len(out) == 1
@@ -314,9 +314,9 @@ async def test_reprime_dedups_already_primed_and_floors_weak():
     cm.__aenter__ = AsyncMock(return_value=MagicMock())
     cm.__aexit__ = AsyncMock(return_value=False)
     with (
-        patch("kai_memory.store.embeddings.generate_embedding", AsyncMock(return_value=[0.0, 1.0, 0.0])),
-        patch("kai_memory.ports.session_scope", return_value=cm),
-        patch("kai_memory.retrieval.memory_priming.MemoryPrimingService", return_value=fake_svc),
+        patch("recoleva.store.embeddings.generate_embedding", AsyncMock(return_value=[0.0, 1.0, 0.0])),
+        patch("recoleva.ports.session_scope", return_value=cm),
+        patch("recoleva.retrieval.memory_priming.MemoryPrimingService", return_value=fake_svc),
     ):
         out = await r._reprime("novel thinking")
     assert [line for _t, line, _r in out] == [ir._one_line(_trace("strong new"))]
@@ -505,9 +505,9 @@ def test_persisted_injection_is_invisible_to_conversation_text():
 
 def test_l2_marker_skip_strips_recalled_lines():
     """Defense-in-depth: if a marker line ever reaches msg.text, L2 strips it."""
-    from kai_memory.extraction.memory_extraction import _strip_recalled_lines
+    from recoleva.extraction.memory_extraction import _strip_recalled_lines
 
-    text = f"real user line\n- {RECALL_MARKER} [fact] Kai association\nanother real line"
+    text = f"real user line\n- {RECALL_MARKER} [fact] Demo association\nanother real line"
     stripped = _strip_recalled_lines(text)
     assert RECALL_MARKER not in stripped
     assert "real user line" in stripped
@@ -620,9 +620,9 @@ async def test_c2_attributes_only_the_revision_that_survives_sanitizing(revision
     session = AsyncMock()
     session.__aenter__.return_value = MagicMock()
     with (
-        patch("kai_memory.store.embeddings.generate_embedding", AsyncMock(return_value=[0.0, 1.0, 0.0])),
-        patch("kai_memory.ports.session_scope", return_value=session),
-        patch("kai_memory.retrieval.memory_priming.MemoryPrimingService", return_value=priming),
+        patch("recoleva.store.embeddings.generate_embedding", AsyncMock(return_value=[0.0, 1.0, 0.0])),
+        patch("recoleva.ports.session_scope", return_value=session),
+        patch("recoleva.retrieval.memory_priming.MemoryPrimingService", return_value=priming),
     ):
         result = await r.maybe_revise(
             provider=provider,
@@ -747,7 +747,7 @@ def _ctx():
 async def test_build_window_cues_none_when_both_flags_off():
     cognitive_config.set_for_testing("priming_context_cues", 0.0)
     cognitive_config.set_for_testing("priming_thinking_cues", 0.0)
-    with patch("kai_memory.store.embeddings.generate_embedding", AsyncMock()) as emb:
+    with patch("recoleva.store.embeddings.generate_embedding", AsyncMock()) as emb:
         cues = await ir.build_window_cues([{"role": "user", "content": "hi"}], _ctx())
     assert cues is None
     emb.assert_not_awaited()  # byte-identical: no embeds when both off
@@ -757,7 +757,7 @@ async def test_build_window_cues_none_when_both_flags_off():
 async def test_build_window_cues_single_message_not_windowed():
     """Single-message turn ⇒ is_windowed=False, one weight-1.0 cue (byte-identical path)."""
     cognitive_config.set_for_testing("priming_context_cues", 2.0)  # even LIVE
-    with patch("kai_memory.store.embeddings.generate_embedding", AsyncMock(return_value=[1.0, 0.0])):
+    with patch("recoleva.store.embeddings.generate_embedding", AsyncMock(return_value=[1.0, 0.0])):
         cues = await ir.build_window_cues([{"role": "user", "content": "one message only"}], _ctx())
     assert cues is not None
     assert cues.is_windowed is False
@@ -768,11 +768,11 @@ async def test_build_window_cues_single_message_not_windowed():
 @pytest.mark.asyncio
 async def test_build_window_cues_multi_message_windowed():
     cognitive_config.set_for_testing("priming_context_cues", 1.0)  # shadow
-    with patch("kai_memory.store.embeddings.generate_embedding", AsyncMock(return_value=[1.0, 0.0])):
+    with patch("recoleva.store.embeddings.generate_embedding", AsyncMock(return_value=[1.0, 0.0])):
         cues = await ir.build_window_cues(
             [
                 {"role": "user", "content": "older question about the deadline"},
-                {"role": "assistant", "content": [{"text": "Kai reply"}]},
+                {"role": "assistant", "content": [{"text": "Demo reply"}]},
                 {"role": "user", "content": "and what about the budget?"},
             ],
             _ctx(),
@@ -826,8 +826,8 @@ async def test_stage_a_shadow_counterfactual_runs_full_windowed_prime(caplog):
         is_windowed=True,
     )
     with (
-        patch("kai_memory.ports.session_scope", scope),
-        patch("kai_memory.retrieval.memory_priming.MemoryPrimingService", return_value=prime_svc),
+        patch("recoleva.ports.session_scope", scope),
+        patch("recoleva.retrieval.memory_priming.MemoryPrimingService", return_value=prime_svc),
         caplog.at_level("INFO"),
     ):
         await ir.build_reprise_state(cues, "and what about the budget?", _ctx(), [live_id])
@@ -861,7 +861,7 @@ async def test_stage_c_disabled_when_no_cue_embeddings():
 
 
 def _priming_svc():
-    from kai_memory.retrieval.memory_priming import MemoryPrimingService
+    from recoleva.retrieval.memory_priming import MemoryPrimingService
 
     svc = MemoryPrimingService(MagicMock())
     svc.memory_svc = MagicMock()
@@ -899,7 +899,7 @@ async def test_windowed_path1_weighted_max_semantic():
 async def test_windowed_path1_caps_search_count():
     """Path 1 bounds the per-segment pgvector queries to the highest-weight segments
     (CR: worst-case latency on the 2 GB ARM hot path)."""
-    from kai_memory.retrieval import memory_priming as mp
+    from recoleva.retrieval import memory_priming as mp
 
     svc = _priming_svc()
     svc.memory_svc.search_traces_by_vector = AsyncMock(return_value=[])
@@ -978,7 +978,7 @@ def test_primed_set_churn_first_turn_is_none_then_computes():
 @pytest.mark.asyncio
 async def test_windowed_path1_spends_one_total_budget(monkeypatch):
     """Deterministic slow searches consume 3 s each; the second gets only 1 s."""
-    from kai_memory.retrieval import memory_priming as mp
+    from recoleva.retrieval import memory_priming as mp
 
     svc = _priming_svc()
     svc._recover_session = AsyncMock()
@@ -1022,7 +1022,7 @@ async def test_windowed_path1_spends_one_total_budget(monkeypatch):
 
 @pytest.mark.asyncio
 async def test_windowed_path1_exhausted_budget_never_starts_a_search(monkeypatch):
-    from kai_memory.retrieval import memory_priming as mp
+    from recoleva.retrieval import memory_priming as mp
 
     svc = _priming_svc()
     svc.memory_svc.search_traces_by_vector = AsyncMock(return_value=[])
@@ -1039,5 +1039,5 @@ async def test_windowed_path1_exhausted_budget_never_starts_a_search(monkeypatch
 @pytest.fixture(autouse=True)
 def _synthetic_generation_boundary(monkeypatch):
     # The memory mechanism receives a host-owned response/telemetry adapter.
-    monkeypatch.setattr("kai_memory.ports.record_generation_provenance", record_generation_provenance)
-    monkeypatch.setattr("kai_memory.ports.MODEL_METADATA_KEY", "model_metadata")
+    monkeypatch.setattr("recoleva.ports.record_generation_provenance", record_generation_provenance)
+    monkeypatch.setattr("recoleva.ports.MODEL_METADATA_KEY", "model_metadata")

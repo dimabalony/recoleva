@@ -2,7 +2,7 @@
 """Tests for AgentMemory model."""
 
 
-from kai_memory.storage.models.agent_memory import AgentMemory
+from recoleva.storage.models.agent_memory import AgentMemory
 
 
 class TestAgentMemoryModel:

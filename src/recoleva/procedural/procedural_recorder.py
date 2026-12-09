@@ -21,13 +21,13 @@ from typing import TYPE_CHECKING, Any
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from kai_memory.storage.models.execution_trace import ExecutionTrace
-from kai_memory.store import cognitive_config
-from kai_memory.host_calls import redact_urls_for_trace, scrub_secrets, strip_msg_meta_envelope
-from kai_memory.store.cognitive_memory import CognitiveMemoryService
+from recoleva.storage.models.execution_trace import ExecutionTrace
+from recoleva.store import cognitive_config
+from recoleva.host_calls import redact_urls_for_trace, scrub_secrets, strip_msg_meta_envelope
+from recoleva.store.cognitive_memory import CognitiveMemoryService
 
 if TYPE_CHECKING:
-    from kai_memory.ports import ChatContext
+    from recoleva.ports import ChatContext
 
 # Pinned to the pre-DB-842 module path: CloudWatch queries, feature-watch criteria and
 # log filters match the logger name, which must not follow the module's move.

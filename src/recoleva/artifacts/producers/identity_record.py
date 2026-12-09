@@ -18,9 +18,9 @@ allow two active records for the same dimension).
 
 from __future__ import annotations
 
-from kai_memory.host_calls import get_model_roles
+from recoleva.host_calls import get_model_roles
 
-from kai_memory.identity import resolve_agent_identity
+from recoleva.identity import resolve_agent_identity
 
 import json
 import logging
@@ -32,22 +32,22 @@ from typing import Any
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from kai_memory.host_calls import (
+from recoleva.host_calls import (
     call_llm_text,
     get_provider_for_model,
     get_settings,
     start_generation_span,
     utc_now,
 )
-from kai_memory.storage.models.memory_trace import MemoryTrace
-from kai_memory.store import cognitive_config
-from kai_memory.artifact_schemas import IdentityRecordPayload
-from kai_memory.artifacts._dimension_normalizer import (
+from recoleva.storage.models.memory_trace import MemoryTrace
+from recoleva.store import cognitive_config
+from recoleva.artifact_schemas import IdentityRecordPayload
+from recoleva.artifacts._dimension_normalizer import (
     canonical_list_for_prompt,
     normalize as normalize_dimension,
 )
-from kai_memory.artifacts.producer import BaseProducer, ProducerSubject
-from kai_memory.artifacts.types import ArtifactType, ProducedArtifact
+from recoleva.artifacts.producer import BaseProducer, ProducerSubject
+from recoleva.artifacts.types import ArtifactType, ProducedArtifact
 
 logger = logging.getLogger("app.services.memory.artifacts.producers.identity_record")
 

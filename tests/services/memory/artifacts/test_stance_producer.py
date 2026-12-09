@@ -13,14 +13,14 @@ from unittest.mock import AsyncMock, MagicMock
 
 import pytest
 
-from kai_memory.store import cognitive_config
-from kai_memory.artifacts.producer import ProducerSubject
-from kai_memory.artifacts.producers.stance_producer import (
+from recoleva.store import cognitive_config
+from recoleva.artifacts.producer import ProducerSubject
+from recoleva.artifacts.producers.stance_producer import (
     StanceProducer,
     _parse_stance_response,
     _split_events,
 )
-from kai_memory.artifacts.types import Artifact, ProducedArtifact
+from recoleva.artifacts.types import Artifact, ProducedArtifact
 
 
 # ── parser ─────────────────────────────────────────────────
@@ -85,7 +85,7 @@ def test_split_events_filters_invalid_kinds_and_traces() -> None:
 # ── produce() ──────────────────────────────────────────────
 
 
-async def test_produce_emits_stance_keyed_on_kai_self() -> None:
+async def test_produce_emits_stance_keyed_on_agent_self() -> None:
     producer = StanceProducer()
     agent_id = uuid.uuid4()
     valid = uuid.uuid4()
@@ -290,7 +290,7 @@ async def test_supersede_creates_when_no_prev() -> None:
 def test_stance_position_capped_at_300_chars() -> None:
     from pydantic import ValidationError
 
-    from kai_memory.artifact_schemas import StancePayload
+    from recoleva.artifact_schemas import StancePayload
 
     with pytest.raises(ValidationError):
         StancePayload(
@@ -305,7 +305,7 @@ def test_stance_position_capped_at_300_chars() -> None:
 def test_stance_reasoning_capped_at_600_chars() -> None:
     from pydantic import ValidationError
 
-    from kai_memory.artifact_schemas import StancePayload
+    from recoleva.artifact_schemas import StancePayload
 
     with pytest.raises(ValidationError):
         StancePayload(
@@ -326,7 +326,7 @@ async def test_call_sonnet_uses_8192_max_tokens() -> None:
     Bumped together with IdentityRecord and TraitProducer — all three
     used 2048 and showed 0-output on prod from silent JSON truncation.
     """
-    from kai_memory.artifacts.producers import stance_producer as sp_module
+    from recoleva.artifacts.producers import stance_producer as sp_module
 
     captured: dict[str, object] = {}
 
@@ -519,7 +519,7 @@ async def test_capacity_drop_logged_when_cap_blocks_new_candidates(
     async def _expire(*a, **kw):
         return 0
 
-    async def _kai_self(*a, **kw):
+    async def _agent_self(*a, **kw):
         return agent_id
 
     async def _topics(*a, **kw):
@@ -535,7 +535,7 @@ async def test_capacity_drop_logged_when_cap_blocks_new_candidates(
         return candidates
 
     producer._expire_stale_stances = _expire  # type: ignore[method-assign]
-    producer._get_kai_self_entity_id = _kai_self  # type: ignore[method-assign]
+    producer._get_agent_self_entity_id = _agent_self  # type: ignore[method-assign]
     producer._fetch_active_stance_topics = _topics  # type: ignore[method-assign]
     producer._fetch_recent_traces = _traces  # type: ignore[method-assign]
     producer._call_sonnet_stance_extraction = _sonnet  # type: ignore[method-assign]

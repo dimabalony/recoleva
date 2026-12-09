@@ -7,7 +7,7 @@ import pytest_asyncio
 from sqlalchemy import Column, Integer, MetaData, Table, event, text
 from sqlalchemy.ext.asyncio import create_async_engine
 
-from kai_memory.storage import UnsafeStorageError, bootstrap_disposable, compose_metadata, metadata
+from recoleva.storage import UnsafeStorageError, bootstrap_disposable, compose_metadata, metadata
 
 pytestmark = pytest.mark.asyncio(loop_scope="session")
 

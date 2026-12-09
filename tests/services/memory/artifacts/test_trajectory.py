@@ -7,7 +7,7 @@ from datetime import UTC, datetime
 from unittest.mock import AsyncMock, MagicMock
 
 
-from kai_memory.artifacts.producers.trajectory import (
+from recoleva.artifacts.producers.trajectory import (
     TrajectoryProducer,
     _fallback_summary,
 )
@@ -75,7 +75,7 @@ async def test_summarise_events_makes_naive_timestamps_aware() -> None:
 async def test_call_sonnet_summaries_returns_empty_on_provider_failure() -> None:
     producer = TrajectoryProducer()
     # Patch get_provider_for_model to raise — simulates upstream outage.
-    import kai_memory.artifacts.producers.trajectory as tmod
+    import recoleva.artifacts.producers.trajectory as tmod
 
     real = tmod.get_provider_for_model
     tmod.get_provider_for_model = MagicMock(side_effect=RuntimeError("boom"))
@@ -87,7 +87,7 @@ async def test_call_sonnet_summaries_returns_empty_on_provider_failure() -> None
 
 
 async def test_call_sonnet_summaries_uses_module_parser_seam(monkeypatch) -> None:
-    import kai_memory.artifacts.producers.trajectory as tmod
+    import recoleva.artifacts.producers.trajectory as tmod
 
     trace_id = str(uuid.uuid4())
     parser = MagicMock(return_value=[{"trace_id": trace_id, "summary": "Changed plans"}])
@@ -112,7 +112,7 @@ async def test_call_sonnet_summaries_uses_8192_max_tokens() -> None:
     fallback-only events for the JSON tail. Asserting the kwarg keeps the
     regression observable.
     """
-    import kai_memory.artifacts.producers.trajectory as tmod
+    import recoleva.artifacts.producers.trajectory as tmod
 
     producer = TrajectoryProducer()
 

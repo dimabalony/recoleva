@@ -2,8 +2,8 @@
 
 from __future__ import annotations
 
-from kai_memory.host_calls import get_model_roles
-from kai_memory.identity import identity_merge_survivor
+from recoleva.host_calls import get_model_roles
+from recoleva.identity import identity_merge_survivor
 
 import asyncio
 import hashlib
@@ -20,7 +20,7 @@ from typing import Any, Literal, cast
 from sqlalchemy import func, or_, select, text, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from kai_memory.host_calls import (
+from recoleva.host_calls import (
     call_llm_text,
     get_provider_for_model,
     get_settings,
@@ -29,23 +29,23 @@ from kai_memory.host_calls import (
     start_generation_span,
     utc_now,
 )
-from kai_memory.storage.models.consolidation_run import ConsolidationRun
-from kai_memory.storage.models.entity_merge_candidate import EntityMergeCandidate
-from kai_memory.storage.models.entity_relationship import EntityRelationship
-from kai_memory.storage.models.memory_entity import MemoryEntity
-from kai_memory.storage.models.memory_trace import MemoryTrace
-from kai_memory.storage.models.social_context import SocialContext, SocialExperience
-from kai_memory.ownership import current_owner
-from kai_memory.store import cognitive_config
-from kai_memory.store.cognitive_memory import CognitiveMemoryService
-from kai_memory.store.cognitive_memory_constants import (  # noqa: F401 — MEMORY_TYPES imported for type validation visibility
+from recoleva.storage.models.consolidation_run import ConsolidationRun
+from recoleva.storage.models.entity_merge_candidate import EntityMergeCandidate
+from recoleva.storage.models.entity_relationship import EntityRelationship
+from recoleva.storage.models.memory_entity import MemoryEntity
+from recoleva.storage.models.memory_trace import MemoryTrace
+from recoleva.storage.models.social_context import SocialContext, SocialExperience
+from recoleva.ownership import current_owner
+from recoleva.store import cognitive_config
+from recoleva.store.cognitive_memory import CognitiveMemoryService
+from recoleva.store.cognitive_memory_constants import (  # noqa: F401 — MEMORY_TYPES imported for type validation visibility
     MEMORY_TYPES,
     ConflictAction,
     MergeCandidateStatus,
 )
-from kai_memory.store.embeddings import EmbeddingError, generate_embeddings_batch
-from kai_memory.artifact_pipeline import ArtifactPipeline
-from kai_memory.artifacts.producers import (
+from recoleva.store.embeddings import EmbeddingError, generate_embeddings_batch
+from recoleva.artifact_pipeline import ArtifactPipeline
+from recoleva.artifacts.producers import (
     CueMappingProducer,
     EntitySchemaProducer,
     IdentityRecordProducer,
@@ -54,10 +54,10 @@ from kai_memory.artifacts.producers import (
     TraitProducer,
     TrajectoryProducer,
 )
-from kai_memory.durable_schema import DURABLE_SINGLE_SLOTS
-from kai_memory.entity_resolution_tier3 import run_tier3_resolution
-from kai_memory.procedural_liveness import assert_rule_liveness
-from kai_memory.procedural_reinforcement import run_reinforcement
+from recoleva.durable_schema import DURABLE_SINGLE_SLOTS
+from recoleva.entity_resolution_tier3 import run_tier3_resolution
+from recoleva.procedural_liveness import assert_rule_liveness
+from recoleva.procedural_reinforcement import run_reinforcement
 
 # Pinned to the pre-DB-842 module path: CloudWatch queries, feature-watch criteria and
 # log filters match the logger name, which must not follow the module's move.
@@ -173,7 +173,7 @@ async def consolidate() -> dict[str, Any]:
             result_meta = {**stats, "failures": failures}
             await _complete_run(session, run.id, result_meta)
 
-            from kai_memory.ports import invalidate_prompt_cache
+            from recoleva.ports import invalidate_prompt_cache
 
             invalidate_prompt_cache()
 

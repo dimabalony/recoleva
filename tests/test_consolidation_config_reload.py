@@ -17,8 +17,8 @@ from unittest.mock import AsyncMock, MagicMock
 
 import pytest
 
-from kai_memory.store import cognitive_config
-from kai_memory.consolidation import consolidation
+from recoleva.store import cognitive_config
+from recoleva.consolidation import consolidation
 
 pytestmark = pytest.mark.asyncio
 

@@ -15,15 +15,15 @@ from sqlalchemy import ARRAY, String, bindparam, func, or_, select, text, update
 from sqlalchemy.dialects.postgresql import insert as pg_insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from kai_memory.host_calls import scrub_secrets, utc_now, validate_skill_content
-from kai_memory.identity import AGENT_IDENTITY_DATA_KEY
-from kai_memory.ownership import owned_state
-from kai_memory.storage.models.memory_entity import MemoryEntity
-from kai_memory.storage.models.memory_entity_link import MemoryEntityLink
-from kai_memory.storage.models.memory_trace import MemoryTrace
-from kai_memory.storage.models.retrieval_config import RetrievalConfig
-from kai_memory.store import cognitive_config
-from kai_memory.store.cognitive_memory_constants import (
+from recoleva.host_calls import scrub_secrets, utc_now, validate_skill_content
+from recoleva.identity import AGENT_IDENTITY_DATA_KEY
+from recoleva.ownership import owned_state
+from recoleva.storage.models.memory_entity import MemoryEntity
+from recoleva.storage.models.memory_entity_link import MemoryEntityLink
+from recoleva.storage.models.memory_trace import MemoryTrace
+from recoleva.storage.models.retrieval_config import RetrievalConfig
+from recoleva.store import cognitive_config
+from recoleva.store.cognitive_memory_constants import (
     SERVABLE_MEMORY_TYPES,
     DEFAULT_RETRIEVAL_WEIGHTS,
     EntityType,
@@ -31,9 +31,9 @@ from kai_memory.store.cognitive_memory_constants import (
     MemoryType,
     SourceType,
 )
-from kai_memory.store.embeddings import generate_embedding, is_zero_vector
-from kai_memory.canonicalization import translit_key
-from kai_memory.romanization import candidate_aliases
+from recoleva.store.embeddings import generate_embedding, is_zero_vector
+from recoleva.canonicalization import translit_key
+from recoleva.romanization import candidate_aliases
 
 # Pinned to the pre-DB-842 module path: CloudWatch queries, feature-watch criteria and
 # log filters match the logger name, which must not follow the module's move.
@@ -83,7 +83,7 @@ class _AliasesLowerProbe:
         self.warned = False
 
 
-#: Kai's database. A memory client probes its own store (``ownership``, DB-854).
+#: The host's database. A memory client probes its own store (``ownership``, DB-854).
 _ALIASES_LOWER_STATE = _AliasesLowerProbe()
 
 
@@ -1060,7 +1060,7 @@ class CognitiveMemoryService:
             LIMIT :result_limit
         """)
 
-        from kai_memory.store import cognitive_config
+        from recoleva.store import cognitive_config
 
         result = await self.session.execute(
             cte_sql,

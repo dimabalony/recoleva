@@ -3,7 +3,7 @@
 The real `_prime_memories`, `track_retrieved_traces` and
 `CognitiveMemoryService.record_access_batch` run. The fakes sit at the boundaries
 only: L1 retrieval (`MemoryPrimingService`, which needs embeddings and the DB),
-rule serving (a DB read), and the database session behind `kai_memory.ports.session_scope`.
+rule serving (a DB read), and the database session behind `recoleva.ports.session_scope`.
 """
 
 from __future__ import annotations
@@ -15,12 +15,12 @@ from contextlib import asynccontextmanager
 
 import pytest
 
-from kai_memory.consolidation import consolidation_trigger
-from kai_memory.procedural import procedural_serving
-from kai_memory.retrieval import memory_priming
+from recoleva.consolidation import consolidation_trigger
+from recoleva.procedural import procedural_serving
+from recoleva.retrieval import memory_priming
 from memory_test_support import ChatContext
-from kai_memory import recognition
-from kai_memory.recognition import PrimedTurn, StagedRecognition, drain_pending_access, recognize
+from recoleva import recognition
+from recoleva.recognition import PrimedTurn, StagedRecognition, drain_pending_access, recognize
 
 
 class _Retrieval:
@@ -96,7 +96,7 @@ def db(monkeypatch):
         session.scopes_opened += 1
         yield session
 
-    import kai_memory.ports as memory_ports
+    import recoleva.ports as memory_ports
 
     monkeypatch.setattr(memory_ports, "session_scope", _scope)
     return session

@@ -12,10 +12,10 @@ import pytest
 
 from memory_test_support import ChatContext
 from memory_test_parsing import parse_json_array_response
-from kai_memory.extraction.memory_extraction import (
+from recoleva.extraction.memory_extraction import (
     ExtractionService,
 )
-from kai_memory.storage.models.social_context import SocialContext
+from recoleva.storage.models.social_context import SocialContext
 
 
 # ── JSON parsing tests ────────────────────────────────────
@@ -150,7 +150,7 @@ async def test_extract_stores_traces():
         patch.object(svc.memory_svc, "find_entities_by_names", return_value=[]),
         patch.object(svc.memory_svc, "link_trace_to_entity", return_value=mock_link),
         patch.object(svc, "_ensure_social_context"),
-        patch("kai_memory.extraction.memory_extraction.generate_embeddings_batch", return_value=[[0.1] * 1536]),
+        patch("recoleva.extraction.memory_extraction.generate_embeddings_batch", return_value=[[0.1] * 1536]),
     ):
         stats = await svc.extract_from_conversation(ctx, datetime.now(UTC))
 
@@ -260,7 +260,7 @@ async def test_native_reasoning_summary_is_labeled_and_not_a_user_statement():
 @pytest.mark.asyncio
 @pytest.mark.parametrize("metadata_key", ["reasoning_summaries", "thinking_blocks"])
 async def test_thinking_context_keeps_newest_within_extraction_budget(metadata_key):
-    from kai_memory.extraction.memory_extraction import MAX_CONVERSATION_CHARS
+    from recoleva.extraction.memory_extraction import MAX_CONVERSATION_CHARS
 
     svc = ExtractionService(AsyncMock())
     messages = [
@@ -311,9 +311,9 @@ async def test_extraction_prompt_includes_participants():
         ChatContext(chat_id=123, topic_id=1, is_group=True)
     )
     with (
-        patch("kai_memory.extraction.memory_extraction.get_provider_for_model", return_value=MagicMock()),
+        patch("recoleva.extraction.memory_extraction.get_provider_for_model", return_value=MagicMock()),
         patch(
-            "kai_memory.extraction.memory_extraction.call_llm_text", return_value='{"memories":[],"social_experiences":[]}'
+            "recoleva.extraction.memory_extraction.call_llm_text", return_value='{"memories":[],"social_experiences":[]}'
         ) as call_mock,
     ):
         await svc._call_haiku(
@@ -377,7 +377,7 @@ async def test_extract_binds_matched_participant_key():
         patch.object(svc.memory_svc, "find_entities_by_names", return_value=[]),
         patch.object(svc.memory_svc, "link_trace_to_entity"),
         patch.object(svc, "_ensure_social_context"),
-        patch("kai_memory.extraction.memory_extraction.generate_embeddings_batch", return_value=[[0.1] * 1536]),
+        patch("recoleva.extraction.memory_extraction.generate_embeddings_batch", return_value=[[0.1] * 1536]),
     ):
         await svc.extract_from_conversation(ctx, datetime.now(UTC))
 
@@ -429,7 +429,7 @@ async def test_l2_extraction_does_not_bind_ungrounded_to_tg_grounded():
         patch.object(svc.memory_svc, "find_entities_by_names", return_value=[]) as batch_find_mock,
         patch.object(svc.memory_svc, "find_or_create_entity", return_value=ungrounded_pavel) as find_or_create_mock,
         patch.object(svc.memory_svc, "link_trace_to_entity") as link_mock,
-        patch("kai_memory.extraction.memory_extraction.generate_embeddings_batch", return_value=[[0.1] * 1536]),
+        patch("recoleva.extraction.memory_extraction.generate_embeddings_batch", return_value=[[0.1] * 1536]),
     ):
         await svc.extract_from_conversation(ctx, datetime.now(UTC))
 
@@ -541,7 +541,7 @@ async def test_extract_contradiction_invalidates_old():
         patch.object(svc.memory_svc, "find_entities_by_names", return_value=[]),
         patch.object(svc.memory_svc, "link_trace_to_entity", return_value=mock_link),
         patch.object(svc, "_ensure_social_context"),
-        patch("kai_memory.extraction.memory_extraction.generate_embeddings_batch", return_value=[[0.1] * 1536]),
+        patch("recoleva.extraction.memory_extraction.generate_embeddings_batch", return_value=[[0.1] * 1536]),
     ):
         stats = await svc.extract_from_conversation(ctx, datetime.now(UTC))
 
@@ -696,9 +696,9 @@ async def test_call_haiku_without_completion_fails(completion):
     """Missing inference output is a failure, not evidence of no memories."""
     svc = ExtractionService(AsyncMock(), llm_text_fn=AsyncMock(return_value=completion))
     with (
-        patch("kai_memory.extraction.memory_extraction.get_settings", return_value=object()),
-        patch("kai_memory.extraction.memory_extraction.get_provider_for_model", return_value=object()),
-        patch("kai_memory.extraction.memory_extraction.start_generation_span", return_value=None),
+        patch("recoleva.extraction.memory_extraction.get_settings", return_value=object()),
+        patch("recoleva.extraction.memory_extraction.get_provider_for_model", return_value=object()),
+        patch("recoleva.extraction.memory_extraction.start_generation_span", return_value=None),
         pytest.raises(RuntimeError, match=r"^memory extraction returned no completion$"),
     ):
         await svc._call_haiku("synthetic conversation", "", "")
@@ -742,7 +742,7 @@ async def test_extract_store_item_failure_continues():
         patch.object(svc.memory_svc, "find_entities_by_names", return_value=[]),
         patch.object(svc, "_ensure_social_context"),
         patch(
-            "kai_memory.extraction.memory_extraction.generate_embeddings_batch",
+            "recoleva.extraction.memory_extraction.generate_embeddings_batch",
             return_value=[[0.1] * 1536, [0.1] * 1536],
         ),
     ):
@@ -868,7 +868,7 @@ async def test_ensure_social_context_freshness_short_circuit():
     svc = ExtractionService(session)
 
     ctx = ChatContext(chat_id=123, topic_id=None, is_group=True, chat_title="Family Group")
-    with patch("kai_memory.extraction.memory_extraction.utc_now", return_value=now):
+    with patch("recoleva.extraction.memory_extraction.utc_now", return_value=now):
         await svc._ensure_social_context(ctx)
         await svc._ensure_social_context(ctx)
 
@@ -1047,7 +1047,7 @@ async def test_store_social_experiences_invalid_signal_type():
 
 def test_valid_entity_types_has_ten_values():
     """v2a §5.1 (+ Sub-design C INC 1): EntityType 5 → 9 → 10 (added `agent`)."""
-    from kai_memory.store.cognitive_memory_constants import VALID_ENTITY_TYPES
+    from recoleva.store.cognitive_memory_constants import VALID_ENTITY_TYPES
 
     assert VALID_ENTITY_TYPES == {
         "person",
@@ -1065,7 +1065,7 @@ def test_valid_entity_types_has_ten_values():
 
 def test_extraction_prompt_lists_ten_entity_types():
     """v2a §5.3 (+ Sub-design C INC 1): prompt enumerates all 10 entity types."""
-    from kai_memory.extraction.memory_extraction import EXTRACTION_PROMPT
+    from recoleva.extraction.memory_extraction import EXTRACTION_PROMPT
 
     for t in (
         "person",
@@ -1084,7 +1084,7 @@ def test_extraction_prompt_lists_ten_entity_types():
 
 def test_extraction_prompt_lists_eleven_memory_types_with_rubric():
     """v2a §5.8: 11-value MemoryType rubric with definitions appears in prompt."""
-    from kai_memory.extraction.memory_extraction import EXTRACTION_PROMPT
+    from recoleva.extraction.memory_extraction import EXTRACTION_PROMPT
 
     for t in (
         "fact",
@@ -1106,7 +1106,7 @@ def test_extraction_prompt_lists_eleven_memory_types_with_rubric():
 
 def test_memory_type_normalizer_maps_observed_drift():
     """v2a §5.8: normalizer dict maps Haiku drift to canonical types."""
-    from kai_memory.extraction.memory_extraction import _MEMORY_TYPE_NORMALIZER
+    from recoleva.extraction.memory_extraction import _MEMORY_TYPE_NORMALIZER
 
     # Required mappings per design §5.8
     assert _MEMORY_TYPE_NORMALIZER["estimate"] == "fact"
@@ -1403,14 +1403,14 @@ async def test_store_item_passes_entity_data_to_find_or_create():
 
 def test_extraction_prompt_has_current_timestamp_placeholder():
     """v2a §6.1: prompt template carries a {current_timestamp} slot."""
-    from kai_memory.extraction.memory_extraction import EXTRACTION_PROMPT
+    from recoleva.extraction.memory_extraction import EXTRACTION_PROMPT
 
     assert "{current_timestamp}" in EXTRACTION_PROMPT
 
 
 def test_extraction_prompt_explains_per_message_timestamps():
     """v2a §6.1: prompt instructs model to use per-message ISO-8601 prefixes."""
-    from kai_memory.extraction.memory_extraction import EXTRACTION_PROMPT
+    from recoleva.extraction.memory_extraction import EXTRACTION_PROMPT
 
     lower = EXTRACTION_PROMPT.lower()
     assert "iso-8601" in lower or "iso 8601" in lower or "[2026-" in EXTRACTION_PROMPT
@@ -1435,15 +1435,15 @@ async def test_call_haiku_passes_current_timestamp_and_message_prefixes():
     ctx = ChatContext(chat_id=123, topic_id=None)
     with (
         patch.object(svc.conv_manager, "get_messages_since", return_value=msgs),
-        patch("kai_memory.extraction.memory_extraction.get_provider_for_model", return_value=MagicMock()),
+        patch("recoleva.extraction.memory_extraction.get_provider_for_model", return_value=MagicMock()),
         patch(
-            "kai_memory.extraction.memory_extraction.call_llm_text",
+            "recoleva.extraction.memory_extraction.call_llm_text",
             return_value='{"memories":[],"social_experiences":[]}',
         ) as call_mock,
         patch.object(svc, "_ensure_social_context"),
         patch.object(svc, "_load_existing_context", return_value="(none)"),
-        patch("kai_memory.extraction.memory_extraction.generate_embeddings_batch", return_value=[]),
-        patch("kai_memory.extraction.memory_extraction.utc_now", return_value=fixed_now),
+        patch("recoleva.extraction.memory_extraction.generate_embeddings_batch", return_value=[]),
+        patch("recoleva.extraction.memory_extraction.utc_now", return_value=fixed_now),
     ):
         await svc.extract_from_conversation(ctx, datetime.now(UTC))
 
@@ -1560,14 +1560,14 @@ async def test_matched_participant_without_type_keeps_person_binding():
 
 def test_schema_version_is_3():
     """TYPED_METADATA_SCHEMA_VERSION must be 3 (INC 3)."""
-    from kai_memory.extraction.memory_extraction import TYPED_METADATA_SCHEMA_VERSION
+    from recoleva.extraction.memory_extraction import TYPED_METADATA_SCHEMA_VERSION
 
     assert TYPED_METADATA_SCHEMA_VERSION == 3
 
 
 def test_build_typed_metadata_schema_version_3():
     """_build_typed_metadata must include schema_version == 3."""
-    from kai_memory.extraction.memory_extraction import _build_typed_metadata
+    from recoleva.extraction.memory_extraction import _build_typed_metadata
 
     result = _build_typed_metadata({"content": "x", "significance": 3, "entities": [], "facts": []})
     assert result["schema_version"] == 3
@@ -1575,7 +1575,7 @@ def test_build_typed_metadata_schema_version_3():
 
 def test_render_schema_for_prompt_includes_person_slots():
     """render_schema_for_prompt must list the person-type durable slots."""
-    from kai_memory.durable_schema import render_schema_for_prompt
+    from recoleva.durable_schema import render_schema_for_prompt
 
     catalog = render_schema_for_prompt()
     assert "person:" in catalog
@@ -1589,7 +1589,7 @@ def test_render_schema_for_prompt_omits_fieldless_types():
     project/agent moved OUT of this set on 2026-07-02 (non-person coverage —
     they carry generic slot groups now); topic/object/event/group stay fieldless.
     """
-    from kai_memory.durable_schema import render_schema_for_prompt
+    from recoleva.durable_schema import render_schema_for_prompt
 
     catalog = render_schema_for_prompt()
     for fieldless in ("topic:", "object:", "event:", "group:"):
@@ -1598,14 +1598,14 @@ def test_render_schema_for_prompt_omits_fieldless_types():
 
 def test_extraction_prompt_contains_schema_catalog_placeholder():
     """EXTRACTION_PROMPT must have the {schema_catalog} placeholder for the slot list."""
-    from kai_memory.extraction.memory_extraction import EXTRACTION_PROMPT
+    from recoleva.extraction.memory_extraction import EXTRACTION_PROMPT
 
     assert "{schema_catalog}" in EXTRACTION_PROMPT
 
 
 def test_extraction_prompt_mentions_slot_and_durability():
     """EXTRACTION_PROMPT must instruct Haiku to emit 'slot' and 'durability'."""
-    from kai_memory.extraction.memory_extraction import EXTRACTION_PROMPT
+    from recoleva.extraction.memory_extraction import EXTRACTION_PROMPT
 
     assert '"slot"' in EXTRACTION_PROMPT or "slot:" in EXTRACTION_PROMPT
     assert '"durability"' in EXTRACTION_PROMPT or "durability:" in EXTRACTION_PROMPT
@@ -1616,7 +1616,7 @@ def test_extraction_prompt_mentions_slot_and_durability():
 
 def test_validate_defaults_missing_slot_and_durability():
     """Missing slot and durability fields default to 'off_schema' and 'transient'."""
-    from kai_memory.extraction.memory_extraction import _validate_and_default_fact_slots
+    from recoleva.extraction.memory_extraction import _validate_and_default_fact_slots
 
     facts = [{"subject": "Misha", "field": "something", "value": "x", "polarity": "is"}]
     _validate_and_default_fact_slots(facts, [])
@@ -1626,7 +1626,7 @@ def test_validate_defaults_missing_slot_and_durability():
 
 def test_validate_defaults_invalid_durability_to_transient():
     """An invalid durability value (e.g. 'unknown') defaults to 'transient'."""
-    from kai_memory.extraction.memory_extraction import _validate_and_default_fact_slots
+    from recoleva.extraction.memory_extraction import _validate_and_default_fact_slots
 
     facts = [
         {
@@ -1646,7 +1646,7 @@ def test_validate_off_schema_durability_computed_transient():
     """Hardening D-1: code-stamped durability is COMPUTED from the resolved slot, not
     trusted from Haiku. An off_schema fact is transient even when Haiku says
     'operational'. R-1: the raw tri-state opinion is preserved as claimed_durability."""
-    from kai_memory.extraction.memory_extraction import _validate_and_default_fact_slots
+    from recoleva.extraction.memory_extraction import _validate_and_default_fact_slots
 
     facts = [
         {
@@ -1666,7 +1666,7 @@ def test_validate_off_schema_durability_computed_transient():
 
 def test_validate_valid_person_slot_with_resolved_subject_id():
     """A valid schema slot for a person entity with a resolved subject_id passes through."""
-    from kai_memory.extraction.memory_extraction import _validate_and_default_fact_slots
+    from recoleva.extraction.memory_extraction import _validate_and_default_fact_slots
 
     person_id = uuid.uuid4()
     entity = MagicMock()
@@ -1692,7 +1692,7 @@ def test_validate_valid_person_slot_with_resolved_subject_id():
 
 def test_validate_real_slot_without_subject_id_degrades():
     """A non-off_schema slot without a resolved subject_id must be degraded to 'off_schema'."""
-    from kai_memory.extraction.memory_extraction import _validate_and_default_fact_slots
+    from recoleva.extraction.memory_extraction import _validate_and_default_fact_slots
 
     facts = [
         {
@@ -1711,7 +1711,7 @@ def test_validate_real_slot_without_subject_id_degrades():
 
 def test_validate_bogus_slot_for_entity_type_degrades():
     """A slot name that is not valid for the subject's entity type must be degraded."""
-    from kai_memory.extraction.memory_extraction import _validate_and_default_fact_slots
+    from recoleva.extraction.memory_extraction import _validate_and_default_fact_slots
 
     org_id = uuid.uuid4()
     entity = MagicMock()
@@ -1735,7 +1735,7 @@ def test_validate_bogus_slot_for_entity_type_degrades():
 
 def test_validate_real_slot_with_unmappable_subject_id_degrades():
     """Precision-first: a subject_id that maps to no known entity type degrades the slot."""
-    from kai_memory.extraction.memory_extraction import _validate_and_default_fact_slots
+    from recoleva.extraction.memory_extraction import _validate_and_default_fact_slots
 
     # subject_id points at an entity not present in resolved_entities → type unknown.
     facts = [
@@ -1756,7 +1756,7 @@ def test_validate_real_slot_with_unmappable_subject_id_degrades():
 def test_validate_off_schema_fact_is_transient_under_d1():
     """An operational fact (e.g. exit_code) maps to off_schema and, under D-1, transient
     (code-stamped durability computed from slot). R-1: raw tag kept as claimed_durability."""
-    from kai_memory.extraction.memory_extraction import _validate_and_default_fact_slots
+    from recoleva.extraction.memory_extraction import _validate_and_default_fact_slots
 
     facts = [
         {
@@ -1777,7 +1777,7 @@ def test_validate_off_schema_fact_is_transient_under_d1():
 
 def test_validate_handles_non_dict_facts_gracefully():
     """Non-dict entries in the facts list must be skipped without raising."""
-    from kai_memory.extraction.memory_extraction import _validate_and_default_fact_slots
+    from recoleva.extraction.memory_extraction import _validate_and_default_fact_slots
 
     facts = [None, "garbage", 42, {"subject": "x", "field": "f", "value": "v", "polarity": "is"}]
     _validate_and_default_fact_slots(facts, [])  # must not raise
@@ -1790,7 +1790,7 @@ def test_validate_normalizes_slot_case_when_valid_for_entity_type():
     """A mixed-case slot key ('Citizenship') must be normalized to lower-case and
     preserved when subject_id resolves to a compatible entity type — not lost to
     'off_schema' over a casing mismatch with the lower_snake_case schema keys."""
-    from kai_memory.extraction.memory_extraction import _validate_and_default_fact_slots
+    from recoleva.extraction.memory_extraction import _validate_and_default_fact_slots
 
     person_id = uuid.uuid4()
     entity = MagicMock()
@@ -1827,7 +1827,7 @@ def _person(entity_id, tg=None):
 def test_d1_any_subject_slot_is_durable_regardless_of_haiku():
     """A fact resolving to an any-subject durable slot is durable even when Haiku
     emitted 'transient' — durability is computed from the slot."""
-    from kai_memory.extraction.memory_extraction import _validate_and_default_fact_slots
+    from recoleva.extraction.memory_extraction import _validate_and_default_fact_slots
 
     pid = uuid.uuid4()
     facts = [
@@ -1848,7 +1848,7 @@ def test_d1_any_subject_slot_is_durable_regardless_of_haiku():
 
 def test_d1_off_schema_is_transient_even_if_haiku_said_durable():
     """A hallucinated 'durable' on a fact that resolves to off_schema cannot floor it."""
-    from kai_memory.extraction.memory_extraction import _validate_and_default_fact_slots
+    from recoleva.extraction.memory_extraction import _validate_and_default_fact_slots
 
     facts = [
         {"subject": "P", "field": "mood", "value": "great", "polarity": "is", "slot": "vibe", "durability": "durable"}
@@ -1861,8 +1861,8 @@ def test_d1_off_schema_is_transient_even_if_haiku_said_durable():
 
 def test_p1_family_health_transient_without_first_party():
     """P-1: family/health slots are NOT floored (transient) when the subject is not a
-    first-party entity — the default the write path passes today (Kai is ownerless)."""
-    from kai_memory.extraction.memory_extraction import _validate_and_default_fact_slots
+    first-party entity — the default the write path passes today (the host is ownerless)."""
+    from recoleva.extraction.memory_extraction import _validate_and_default_fact_slots
 
     pid = uuid.uuid4()
     facts = [
@@ -1884,7 +1884,7 @@ def test_p1_family_health_transient_without_first_party():
 def test_p1_family_health_durable_for_first_party_subject():
     """P-1 gate mechanism: when the subject IS a first-party entity, family/health is
     durable. Guards the wiring so a confirmed first-party predicate flips it on."""
-    from kai_memory.extraction.memory_extraction import _validate_and_default_fact_slots
+    from recoleva.extraction.memory_extraction import _validate_and_default_fact_slots
 
     pid = uuid.uuid4()
     facts = [
@@ -1906,8 +1906,8 @@ def test_p1_third_party_health_captured_but_transient():
     """Refinement 1 (fact-level gate): 'my friend's mom is sick' → the chronic-health
     fact is CAPTURED but stamped transient for a non-first-party subject, so the trace
     earns NO durable marker and the floor never fires for a third party's health."""
-    from kai_memory.extraction.memory_extraction import _validate_and_default_fact_slots
-    from kai_memory.store.cognitive_memory import _has_durable_fact
+    from recoleva.extraction.memory_extraction import _validate_and_default_fact_slots
+    from recoleva.store.cognitive_memory import _has_durable_fact
 
     pid = uuid.uuid4()
     facts = [
@@ -1931,7 +1931,7 @@ def test_p1_third_party_health_captured_but_transient():
 def test_first_party_subject_ids_from_admin_entities(monkeypatch):
     """P-1 (confirmed): first-party = subject entity whose telegram_user_id is a
     configured admin (the existing trust boundary). Multi-admin ⇒ all are first-party."""
-    from kai_memory.extraction import memory_extraction as me
+    from recoleva.extraction import memory_extraction as me
 
     monkeypatch.setattr(me, "get_settings", lambda: SimpleNamespace(telegram_admin_user_ids="123,456"))
     admin = _person(uuid.uuid4(), tg=123)
@@ -1943,7 +1943,7 @@ def test_first_party_subject_ids_from_admin_entities(monkeypatch):
 def test_first_party_subject_ids_empty_when_no_admin_config(monkeypatch):
     """Fail-closed: with no admin config, no subject is first-party (family/health stay
     transient) — mirrors is_admin_user's fail-closed empty behavior."""
-    from kai_memory.extraction import memory_extraction as me
+    from recoleva.extraction import memory_extraction as me
 
     monkeypatch.setattr(me, "get_settings", lambda: SimpleNamespace(telegram_admin_user_ids=""))
     assert me.ExtractionService._first_party_subject_ids([_person(uuid.uuid4(), tg=123)]) == frozenset()
@@ -1956,7 +1956,7 @@ def test_first_party_subject_ids_empty_when_no_admin_config(monkeypatch):
 async def test_store_item_writes_slot_and_durability_in_typed_metadata():
     """_store_item must call _build_typed_metadata after validation so slot/durability
     appear in the stored typed_metadata blob."""
-    from kai_memory.extraction.memory_extraction import ExtractionService
+    from recoleva.extraction.memory_extraction import ExtractionService
 
     session = AsyncMock()
     svc = ExtractionService(session)
@@ -2017,7 +2017,7 @@ async def test_store_item_writes_slot_and_durability_in_typed_metadata():
 async def test_store_item_counts_third_party_family_transient():
     """P-1 telemetry (refinement 2): a third-party family fact is captured, stamped
     transient, and counted in stats['third_party_family_transient']."""
-    from kai_memory.extraction.memory_extraction import ExtractionService
+    from recoleva.extraction.memory_extraction import ExtractionService
 
     session = AsyncMock()
     svc = ExtractionService(session)
@@ -2076,7 +2076,7 @@ async def test_store_item_counts_third_party_family_transient():
 @pytest.mark.asyncio
 async def test_store_item_degrades_slot_when_subject_id_unresolved():
     """When the subject entity cannot be resolved, a real slot must be degraded to off_schema."""
-    from kai_memory.extraction.memory_extraction import ExtractionService
+    from recoleva.extraction.memory_extraction import ExtractionService
 
     session = AsyncMock()
     svc = ExtractionService(session)
@@ -2135,7 +2135,7 @@ async def test_store_item_degrades_slot_when_subject_id_unresolved():
 @pytest.mark.asyncio
 async def test_store_item_preserves_existing_fields_alongside_slot():
     """field/value/polarity/subject must still be present when slot/durability are added."""
-    from kai_memory.extraction.memory_extraction import ExtractionService
+    from recoleva.extraction.memory_extraction import ExtractionService
 
     session = AsyncMock()
     svc = ExtractionService(session)
@@ -2217,7 +2217,7 @@ async def test_extract_malformed_items_preserves_valid_neighbors(malformed):
         patch.object(svc.memory_svc, "find_entities_by_names", return_value=[]),
         patch.object(svc.memory_svc, "store_trace", return_value=SimpleNamespace(id=uuid.uuid4())) as store,
         patch(
-            "kai_memory.extraction.memory_extraction.generate_embeddings_batch",
+            "recoleva.extraction.memory_extraction.generate_embeddings_batch",
             return_value=[[0.1] * 1536, [0.2] * 1536],
         ) as embed,
     ):
@@ -2265,7 +2265,7 @@ async def test_extract_significance_normalizes_before_storage(raw, expected):
         patch.object(svc, "_load_participant_context", return_value=("", {})),
         patch.object(svc.memory_svc, "find_entities_by_names", return_value=[]),
         patch.object(svc.memory_svc, "store_trace", return_value=SimpleNamespace(id=uuid.uuid4())) as store,
-        patch("kai_memory.extraction.memory_extraction.generate_embeddings_batch", return_value=[[0.1] * 1536]),
+        patch("recoleva.extraction.memory_extraction.generate_embeddings_batch", return_value=[[0.1] * 1536]),
     ):
         stats = await svc.extract_from_conversation(ChatContext(chat_id=123), datetime.now(UTC))
     assert stats["store_failures"] == 0 and stats["traces_created"] == 1
@@ -2308,7 +2308,7 @@ async def test_extract_normalizes_item_fields_before_batch_prepass(field, raw, e
         patch.object(svc.memory_svc, "find_entities_by_names", return_value=[]),
         patch.object(svc.memory_svc, "find_or_create_entity") as create_entity,
         patch.object(svc.memory_svc, "store_trace", return_value=SimpleNamespace(id=uuid.uuid4())) as store,
-        patch("kai_memory.extraction.memory_extraction.generate_embeddings_batch", return_value=embeddings) as embed,
+        patch("recoleva.extraction.memory_extraction.generate_embeddings_batch", return_value=embeddings) as embed,
     ):
         stats = await svc.extract_from_conversation(ChatContext(chat_id=123), datetime.now(UTC))
     assert stats["malformed_items"] == stats["store_failures"] == stats["entities_found"] == 0
@@ -2398,7 +2398,7 @@ async def test_extract_nested_entity_shapes_preserve_links_and_attribution(raw, 
         patch.object(svc.memory_svc, "link_trace_to_entity") as link,
         patch.object(svc.memory_svc, "store_trace", side_effect=traces) as store,
         patch(
-            "kai_memory.extraction.memory_extraction.generate_embeddings_batch",
+            "recoleva.extraction.memory_extraction.generate_embeddings_batch",
             return_value=[[0.1] * 1536, [0.2] * 1536],
         ),
     ):

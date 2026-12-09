@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from kai_memory.host_calls import get_model_roles
+from recoleva.host_calls import get_model_roles
 
 import json
 import logging
@@ -16,7 +16,7 @@ from sqlalchemy import select, text
 from sqlalchemy.dialects.postgresql import insert as pg_insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from kai_memory.host_calls import (
+from recoleva.host_calls import (
     call_llm_text,
     get_provider_for_model,
     get_settings,
@@ -24,12 +24,12 @@ from kai_memory.host_calls import (
     start_generation_span,
     utc_now,
 )
-from kai_memory import ports
-from kai_memory.identity import AGENT_IDENTITY_DATA_KEY, ensure_agent_identity, get_agent_identity
-from kai_memory.store import cognitive_config
-from kai_memory.storage.models.social_context import SocialContext, SocialExperience
-from kai_memory.retrieval.iterative_retrieval import RECALL_MARKER
-from kai_memory.procedural.procedural_scope import (
+from recoleva import ports
+from recoleva.identity import AGENT_IDENTITY_DATA_KEY, ensure_agent_identity, get_agent_identity
+from recoleva.store import cognitive_config
+from recoleva.storage.models.social_context import SocialContext, SocialExperience
+from recoleva.retrieval.iterative_retrieval import RECALL_MARKER
+from recoleva.procedural.procedural_scope import (
     ALL_VERDICTS,
     LEDGER_VERDICTS,
     MessageAnchor,
@@ -39,28 +39,28 @@ from kai_memory.procedural.procedural_scope import (
     VERDICT_NOT_APPLICABLE,
     VERDICT_VIOLATED,
 )
-from kai_memory.store.cognitive_memory import CognitiveMemoryService
-from kai_memory.store.cognitive_memory_constants import MEMORY_TYPES, VALID_ENTITY_TYPES, EntityType
-from kai_memory.store.embeddings import generate_embeddings_batch
-from kai_memory.ephemeral_probe import is_ephemeral_probe_chat
-from kai_memory.extraction_cursor import (
+from recoleva.store.cognitive_memory import CognitiveMemoryService
+from recoleva.store.cognitive_memory_constants import MEMORY_TYPES, VALID_ENTITY_TYPES, EntityType
+from recoleva.store.embeddings import generate_embeddings_batch
+from recoleva.ephemeral_probe import is_ephemeral_probe_chat
+from recoleva.extraction_cursor import (
     MAX_PAGES_PER_RUN,
     PAGE_SIZE,
     ExtractionCursor,
     page_key,
     read_messages_page,
 )
-from kai_memory.durable_schema import (
+from recoleva.durable_schema import (
     DURABLE_ANY_SUBJECT_SLOTS,
     FIRST_PARTY_DURABLE_SLOTS,
     SLOT_DURABILITY_RUBRIC,
     render_schema_for_prompt,
     schema_keys,
 )
-from kai_memory.subject_attribution import attribute_fact_subjects
+from recoleva.subject_attribution import attribute_fact_subjects
 
 if TYPE_CHECKING:
-    from kai_memory.ports import ChatContext
+    from recoleva.ports import ChatContext
 
 # Pinned to the pre-DB-842 module path: CloudWatch queries, feature-watch criteria and
 # log filters match the logger name, which must not follow the module's move.
@@ -72,11 +72,11 @@ def _strip_recalled_lines(text: str | None) -> str:
     """Drop any line carrying the ``[recalled while thinking]`` marker.
 
     L1.5 Stage C — defense-in-depth marker-skip (design §Containment #5). Any line
-    carrying this marker is a re-primed "recalled while thinking" association Kai saw
+    carrying this marker is a re-primed "recalled while thinking" association the host saw
     mid-turn, NOT user-spoken conversation. The primary containment is placement
     (injected INSIDE toolResult.content → invisible to ConversationMessage.text), so
     in practice these lines never reach msg.text; this strip is the belt for any future
-    placement drift, so Kai's own associations can never be re-extracted as
+    placement drift, so the host's own associations can never be re-extracted as
     user-attributed facts (the write-path echo chamber).
     """
     if not text:
@@ -459,7 +459,7 @@ def _durability_for_slot(slot: str, subject_id: Any, first_party_subject_ids: fr
     that resolves to a curated durable-identity slot is ``durable``; everything else
     is ``transient``. The first-party subset (family/health, P-1) is durable ONLY
     when the subject is a first-party entity — a third party's family/health is
-    captured but stays transient (Kai is universal, ownerless memory). Any
+    captured but stays transient (the host is universal, ownerless memory). Any
     Haiku-emitted ``durability`` is ignored: a hallucinated tag can never floor junk.
     """
     if slot in DURABLE_ANY_SUBJECT_SLOTS:
@@ -893,7 +893,7 @@ class ExtractionService:
             return
 
         if procedural_enabled:
-            from kai_memory.procedural.rule_capture import lock_procedural_capture
+            from recoleva.procedural.rule_capture import lock_procedural_capture
 
             # Acquire before memory/social/outcome writes, not only at later rule capture.
             await lock_procedural_capture(self.session)
@@ -1005,9 +1005,9 @@ class ExtractionService:
             if turn_outcomes and turn_map:
                 await self._apply_turn_outcomes(turn_outcomes, turn_map, messages, chat_ctx)
             if behavior_rules:
-                from kai_memory.procedural.rule_capture import capture_rules
+                from recoleva.procedural.rule_capture import capture_rules
 
-                from kai_memory.host_calls import get_host_policy
+                from recoleva.host_calls import get_host_policy
 
                 admin_ids = getattr(get_settings(), "telegram_admin_user_ids", "")
                 await capture_rules(
@@ -1083,7 +1083,7 @@ class ExtractionService:
         if not rule_ids:
             return "", {}, {}
         try:
-            from kai_memory.procedural.procedural_serving import (
+            from recoleva.procedural.procedural_serving import (
                 SERVE_MAX_RULES,
                 load_rules_by_id,
                 render_rule_legend,
@@ -1139,9 +1139,9 @@ class ExtractionService:
         try:
             from sqlalchemy import select
 
-            from kai_memory.storage.models.execution_trace import ExecutionTrace
-            from kai_memory.procedural.rule_capture import _norm
-            from kai_memory.ports import is_admin_user
+            from recoleva.storage.models.execution_trace import ExecutionTrace
+            from recoleva.procedural.rule_capture import _norm
+            from recoleva.ports import is_admin_user
 
             outcome_field = {"success": "success", "failure_redo": "failure", "failure_corrected": "failure"}
             admin_ids = getattr(get_settings(), "telegram_admin_user_ids", "")
@@ -1234,7 +1234,7 @@ class ExtractionService:
         reads ``expected_tools`` against each trace's own steps, not this verdict."""
         trace_anchors: dict[str, str] = {}
         msg_anchors: dict[str, MessageAnchor] = {}
-        from kai_memory.procedural_api import is_user_trigger
+        from recoleva.procedural_api import is_user_trigger
 
         last_user_id: int | None = None
         for msg in window_messages:
@@ -1309,7 +1309,7 @@ class ExtractionService:
         every turn whether or not its situation arose. Silence for an inapplicable rule
         is the correct ledger outcome: it is neither a success nor a failure."""
         try:
-            from kai_memory.storage.models.execution_trace import ExecutionTrace
+            from recoleva.storage.models.execution_trace import ExecutionTrace
 
             served_map, msg_anchors = self._served_anchors(window_messages)
             if not served_map and not msg_anchors:
@@ -1425,7 +1425,7 @@ class ExtractionService:
                             len(trace_verdicts),
                         )
                 if msg_updates:
-                    from kai_memory.procedural.rule_capture import record_message_anchored_compliance
+                    from recoleva.procedural.rule_capture import record_message_anchored_compliance
 
                     await record_message_anchored_compliance(
                         self.session, msg_updates, getattr(get_settings(), "telegram_admin_user_ids", "")
@@ -1440,7 +1440,7 @@ class ExtractionService:
 
         Anchors through ``_anchorable_text`` so the SAME firewall as capture applies:
         forwarded rows and reply-quote spans can never supply outcome evidence."""
-        from kai_memory.procedural_api import resolve_evidence_speaker
+        from recoleva.procedural_api import resolve_evidence_speaker
 
         return resolve_evidence_speaker(evidence, window_messages)
 
@@ -1654,14 +1654,14 @@ class ExtractionService:
 
         P-1 (operator-confirmed 2026-07-20): first-party = a subject entity whose
         ``telegram_user_id`` is a configured admin — the EXISTING trust boundary
-        (``is_admin_user``). Kai invents no owner concept and stays universal;
+        (``is_admin_user``). The host invents no owner concept and stays universal;
         multi-admin ⇒ all admins are first-party (bounded, few, already the trust gate).
         Durable family/health facts (key_relationships, chronic_health_conditions,
         allergies) are floored ONLY for these subjects; a third party's family/health is
         captured but stays transient. Config-read lives HERE (the call-site seam), so the
         pure validator gets only the derived id set.
         """
-        from kai_memory.ports import is_admin_user  # local import: avoid circular import
+        from recoleva.ports import is_admin_user  # local import: avoid circular import
 
         admin_str = getattr(get_settings(), "telegram_admin_user_ids", "")
         return frozenset(
@@ -1775,7 +1775,7 @@ class ExtractionService:
         # "off_schema" without dropping the fact) and COMPUTE durability from the final
         # slot. ``first_party_subject_ids`` gates the P-1 family/health subset: floored
         # only when the subject is a first-party (admin) entity — a third party's
-        # family/health is captured but stays transient (Kai is universal, ownerless).
+        # family/health is captured but stays transient (the host is universal, ownerless).
         first_party_subject_ids = self._first_party_subject_ids(resolved_entities)
         _validate_and_default_fact_slots(
             item.get("facts", []), resolved_entities, first_party_subject_ids=first_party_subject_ids
@@ -1897,7 +1897,7 @@ class ExtractionService:
         ``invalidated_at IS NULL``, so obeying a wrong flag silently deletes a memory.
         The 2026-08-14 incident is the proof — a synthetic capture-probe statement
         ("my legal name is …") shared the ``full_name`` slot with the admin's real
-        legal-name trace, Haiku called it a contradiction, and Kai lost the fact.
+        legal-name trace, Haiku called it a contradiction, and the host lost the fact.
 
         Gate A (hard): an EPHEMERAL probe write may never invalidate anything. The
         probe harness owns only the rows it creates; mutating pre-existing memory is

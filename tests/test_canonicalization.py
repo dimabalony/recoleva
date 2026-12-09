@@ -13,7 +13,7 @@ carry false-merge risk, so they stay out of scope.
 
 from __future__ import annotations
 
-from kai_memory.canonicalization import (
+from recoleva.canonicalization import (
     same_canonical_entity,
     translit_key,
 )
@@ -82,8 +82,8 @@ class TestSameCanonicalEntity:
         assert same_canonical_entity("Катя", "Katya") is True
 
     def test_type_mismatch_blocks_merge(self):
-        # agent-Kai must NEVER merge into person-Kai (entity-typing cluster).
-        assert same_canonical_entity("Kai", "Kai", "agent", "person") is False
+        # agent-Demo must NEVER merge into person-Demo (entity-typing cluster).
+        assert same_canonical_entity("Demo", "Demo", "agent", "person") is False
 
     def test_distinct_people_never_merge(self):
         assert same_canonical_entity("Миша", "Ольга", "person", "person") is False

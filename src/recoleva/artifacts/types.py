@@ -2,10 +2,10 @@
 
 Layered on top of the M1 pieces that already exist:
 - ``Artifact`` (frozen dataclass) and ``ArtifactType`` Literal — defined in
-  ``kai_memory.types`` and re-exported here so producers don't reach
+  ``recoleva.types`` and re-exported here so producers don't reach
   into the parent package.
 - Pydantic payload models (``EntitySchemaPayload``, ``ContrastiveMapPayload``,
-  …) — defined in ``kai_memory.artifact_schemas`` and re-exported here.
+  …) — defined in ``recoleva.artifact_schemas`` and re-exported here.
 
 Wave-1-new types in this module:
 - ``ArtifactStatus`` Literal mirroring the DB CHECK constraint
@@ -26,8 +26,8 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from typing import Any, Literal
 
-# Re-export so ``from kai_memory.artifacts import Artifact`` works.
-from kai_memory.artifact_schemas import (
+# Re-export so ``from recoleva.artifacts import Artifact`` works.
+from recoleva.artifact_schemas import (
     AnchorPayload,
     ChallengeEvent,
     ContrastiveMapMember,
@@ -44,7 +44,7 @@ from kai_memory.artifact_schemas import (
     TrajectoryEvent,
     TrajectoryPayload,
 )
-from kai_memory.types import Artifact, ArtifactId, ArtifactType, EntityId
+from recoleva.types import Artifact, ArtifactId, ArtifactType, EntityId
 
 # ── DB-aligned status enum ────────────────────────────────
 # Mirrors the ``ck_memory_artifacts_status`` CHECK constraint

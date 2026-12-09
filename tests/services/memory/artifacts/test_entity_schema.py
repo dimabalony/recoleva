@@ -14,13 +14,13 @@ from unittest.mock import AsyncMock, MagicMock
 
 import pytest
 
-from kai_memory.identity import AGENT_IDENTITY_DATA_KEY
+from recoleva.identity import AGENT_IDENTITY_DATA_KEY
 
-from kai_memory.storage.models.entity_relationship import EntityRelationship
-from kai_memory.store import cognitive_config
-from kai_memory.artifacts.producer import ProducerSubject
-from kai_memory.artifacts.producers import entity_schema as entity_schema_module
-from kai_memory.artifacts.producers.entity_schema import (
+from recoleva.storage.models.entity_relationship import EntityRelationship
+from recoleva.store import cognitive_config
+from recoleva.artifacts.producer import ProducerSubject
+from recoleva.artifacts.producers import entity_schema as entity_schema_module
+from recoleva.artifacts.producers.entity_schema import (
     EntitySchemaProducer,
 )
 

@@ -46,8 +46,8 @@ from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from typing import Any
 
-from kai_memory.canonicalization import translit_key
-from kai_memory.durable_schema import Cardinality, slots_for
+from recoleva.canonicalization import translit_key
+from recoleva.durable_schema import Cardinality, slots_for
 
 # Static, audited predicate→slot fold (design §3.4). Targets durable_schema slot
 # keys; a pair whose slot is not valid for the aggregated entity's type is skipped.

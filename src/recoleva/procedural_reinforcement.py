@@ -40,11 +40,11 @@ from typing import Any
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from kai_memory.host_calls import get_settings, utc_now
-from kai_memory.storage.models.execution_trace import ExecutionTrace
-from kai_memory.storage.models.memory_trace import MemoryTrace
-from kai_memory.store import cognitive_config
-from kai_memory.procedural.procedural_scope import (
+from recoleva.host_calls import get_settings, utc_now
+from recoleva.storage.models.execution_trace import ExecutionTrace
+from recoleva.storage.models.memory_trace import MemoryTrace
+from recoleva.store import cognitive_config
+from recoleva.procedural.procedural_scope import (
     LEDGER_VERDICTS,
     PROC_KINDS,
     PROC_STATUS_ACTIVE,
@@ -764,7 +764,7 @@ async def run_reinforcement(session: AsyncSession) -> dict[str, int]:
 
         retired = False
         if _suspended_too_long(proc, now):
-            from kai_memory.store.cognitive_memory import CognitiveMemoryService
+            from recoleva.store.cognitive_memory import CognitiveMemoryService
 
             await CognitiveMemoryService(session).invalidate_trace(row.id, invalidation_source="procedural_retire")
             retired = True

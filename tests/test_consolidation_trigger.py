@@ -8,7 +8,7 @@ from unittest.mock import AsyncMock, MagicMock, patch
 import pytest
 
 from memory_test_support import ChatContext
-from kai_memory.consolidation.consolidation_trigger import (
+from recoleva.consolidation.consolidation_trigger import (
     _pending_timers,
     cancel_all_timers,
     get_pending_timer_count,
@@ -29,7 +29,7 @@ def _cleanup_timers():
 
 @pytest.mark.asyncio
 async def test_schedule_creates_timer():
-    with patch("kai_memory.consolidation.consolidation_trigger.CONSOLIDATION_DELAY_SECONDS", 3600):
+    with patch("recoleva.consolidation.consolidation_trigger.CONSOLIDATION_DELAY_SECONDS", 3600):
         schedule_consolidation(ChatContext(chat_id=123, topic_id=None))
     assert ("telegram", 123, None) in _pending_timers
     assert not _pending_timers[("telegram", 123, None)].done()
@@ -39,7 +39,7 @@ async def test_schedule_creates_timer():
 @pytest.mark.asyncio
 async def test_schedule_resets_on_new_message():
     """Scheduling again should cancel the old timer and create a new one."""
-    with patch("kai_memory.consolidation.consolidation_trigger.CONSOLIDATION_DELAY_SECONDS", 3600):
+    with patch("recoleva.consolidation.consolidation_trigger.CONSOLIDATION_DELAY_SECONDS", 3600):
         schedule_consolidation(ChatContext(chat_id=123, topic_id=None))
         old_task = _pending_timers[("telegram", 123, None)]
 
@@ -57,7 +57,7 @@ async def test_schedule_resets_on_new_message():
 @pytest.mark.asyncio
 async def test_concurrent_chats_independent():
     """Different (venue, chat_id, topic_id) tuples should have independent timers."""
-    with patch("kai_memory.consolidation.consolidation_trigger.CONSOLIDATION_DELAY_SECONDS", 3600):
+    with patch("recoleva.consolidation.consolidation_trigger.CONSOLIDATION_DELAY_SECONDS", 3600):
         schedule_consolidation(ChatContext(chat_id=123, topic_id=None))
         schedule_consolidation(ChatContext(chat_id=456, topic_id=None))
         schedule_consolidation(ChatContext(chat_id=123, topic_id=789))
@@ -71,7 +71,7 @@ async def test_concurrent_chats_independent():
 @pytest.mark.asyncio
 async def test_venues_independent_for_same_chat_topic():
     """Same (chat_id, topic_id) across different venues must NOT collide."""
-    with patch("kai_memory.consolidation.consolidation_trigger.CONSOLIDATION_DELAY_SECONDS", 3600):
+    with patch("recoleva.consolidation.consolidation_trigger.CONSOLIDATION_DELAY_SECONDS", 3600):
         schedule_consolidation(ChatContext(chat_id=123, topic_id=2, venue="telegram"))
         schedule_consolidation(ChatContext.for_event())
         schedule_consolidation(ChatContext.for_heartbeat())
@@ -88,7 +88,7 @@ async def test_venues_independent_for_same_chat_topic():
 
 @pytest.mark.asyncio
 async def test_cancel_all_timers():
-    with patch("kai_memory.consolidation.consolidation_trigger.CONSOLIDATION_DELAY_SECONDS", 3600):
+    with patch("recoleva.consolidation.consolidation_trigger.CONSOLIDATION_DELAY_SECONDS", 3600):
         schedule_consolidation(ChatContext(chat_id=123, topic_id=None))
         schedule_consolidation(ChatContext(chat_id=456, topic_id=None))
 
@@ -104,8 +104,8 @@ async def test_timer_fires_extraction():
     """After delay, extraction should run."""
     ctx = ChatContext(chat_id=123, topic_id=None, is_group=False)
     with (
-        patch("kai_memory.consolidation.consolidation_trigger.CONSOLIDATION_DELAY_SECONDS", 0.01),
-        patch("kai_memory.consolidation.consolidation_trigger._run_extraction") as mock_run,
+        patch("recoleva.consolidation.consolidation_trigger.CONSOLIDATION_DELAY_SECONDS", 0.01),
+        patch("recoleva.consolidation.consolidation_trigger._run_extraction") as mock_run,
     ):
         mock_run.return_value = None
         schedule_consolidation(ctx)
@@ -121,8 +121,8 @@ async def test_timer_fires_extraction():
 async def test_timer_cancelled_does_not_fire():
     """Cancelling a timer should prevent extraction."""
     with (
-        patch("kai_memory.consolidation.consolidation_trigger.CONSOLIDATION_DELAY_SECONDS", 0.05),
-        patch("kai_memory.consolidation.consolidation_trigger._run_extraction") as mock_run,
+        patch("recoleva.consolidation.consolidation_trigger.CONSOLIDATION_DELAY_SECONDS", 0.05),
+        patch("recoleva.consolidation.consolidation_trigger._run_extraction") as mock_run,
     ):
         schedule_consolidation(ChatContext(chat_id=123, topic_id=None))
         _pending_timers[("telegram", 123, None)].cancel()
@@ -147,7 +147,7 @@ def _savepoint() -> MagicMock:
 @pytest.mark.asyncio
 async def test_run_extraction_creates_consolidation_run():
     """_run_extraction should create a consolidation_run record."""
-    from kai_memory.consolidation.consolidation_trigger import _run_extraction
+    from recoleva.consolidation.consolidation_trigger import _run_extraction
 
     mock_session = AsyncMock()
 
@@ -162,8 +162,8 @@ async def test_run_extraction_creates_consolidation_run():
     ctx = ChatContext(chat_id=123, topic_id=None, is_group=False)
 
     with (
-        patch("kai_memory.consolidation.consolidation_trigger.session_scope") as mock_scope,
-        patch("kai_memory.extraction.memory_extraction.ExtractionService") as mock_svc_cls,
+        patch("recoleva.consolidation.consolidation_trigger.session_scope") as mock_scope,
+        patch("recoleva.extraction.memory_extraction.ExtractionService") as mock_svc_cls,
     ):
         mock_scope.return_value.__aenter__ = AsyncMock(return_value=mock_session)
         mock_scope.return_value.__aexit__ = AsyncMock(return_value=False)
@@ -183,7 +183,7 @@ async def test_run_extraction_creates_consolidation_run():
 @pytest.mark.asyncio
 async def test_run_extraction_skips_if_running():
     """Should skip if another L2 consolidation is already running."""
-    from kai_memory.consolidation.consolidation_trigger import _run_extraction
+    from recoleva.consolidation.consolidation_trigger import _run_extraction
 
     mock_session = AsyncMock()
 
@@ -199,7 +199,7 @@ async def test_run_extraction_skips_if_running():
     ctx = ChatContext(chat_id=123, topic_id=None, is_group=False)
 
     with (
-        patch("kai_memory.consolidation.consolidation_trigger.session_scope") as mock_scope,
+        patch("recoleva.consolidation.consolidation_trigger.session_scope") as mock_scope,
     ):
         mock_scope.return_value.__aenter__ = AsyncMock(return_value=mock_session)
         mock_scope.return_value.__aexit__ = AsyncMock(return_value=False)
@@ -213,7 +213,7 @@ async def test_run_extraction_skips_if_running():
 @pytest.mark.asyncio
 async def test_run_extraction_failure_sets_status_failed():
     """Extraction failure should mark the run as failed, not crash."""
-    from kai_memory.consolidation.consolidation_trigger import _run_extraction
+    from recoleva.consolidation.consolidation_trigger import _run_extraction
 
     mock_session = AsyncMock()
     mock_result = MagicMock()
@@ -226,8 +226,8 @@ async def test_run_extraction_failure_sets_status_failed():
     ctx = ChatContext(chat_id=123, topic_id=None, is_group=False)
 
     with (
-        patch("kai_memory.consolidation.consolidation_trigger.session_scope") as mock_scope,
-        patch("kai_memory.extraction.memory_extraction.ExtractionService") as mock_svc_cls,
+        patch("recoleva.consolidation.consolidation_trigger.session_scope") as mock_scope,
+        patch("recoleva.extraction.memory_extraction.ExtractionService") as mock_svc_cls,
     ):
         mock_scope.return_value.__aenter__ = AsyncMock(return_value=mock_session)
         mock_scope.return_value.__aexit__ = AsyncMock(return_value=False)
@@ -250,11 +250,11 @@ async def test_busy_extraction_defers_without_spending_failure_budget_or_priorit
     from contextlib import asynccontextmanager
     from datetime import datetime, UTC
     from uuid import uuid4
-    from kai_memory.consolidation import consolidation_trigger as trigger
-    from kai_memory.extraction.memory_extraction import ExtractionService
-    from kai_memory.extraction_cursor import ExtractionCursor
-    from kai_memory.procedural.rule_capture import ProceduralCaptureBusy
-    from kai_memory.store.cognitive_memory_constants import VALID_RUN_STATUSES
+    from recoleva.consolidation import consolidation_trigger as trigger
+    from recoleva.extraction.memory_extraction import ExtractionService
+    from recoleva.extraction_cursor import ExtractionCursor
+    from recoleva.procedural.rule_capture import ProceduralCaptureBusy
+    from recoleva.store.cognitive_memory_constants import VALID_RUN_STATUSES
 
     ctx = ChatContext(chat_id=991191, venue="telegram")
     key = (ctx.venue, ctx.chat_id, ctx.topic_id)

@@ -13,9 +13,9 @@ from datetime import UTC, datetime
 
 import pytest
 
-from kai_memory import Chat, HostAdapters, MemoryClient, MemorySettings, Message, NoopTelemetry, ports
-from kai_memory.host_calls import utc_now
-from kai_memory.ownership import current_owner
+from recoleva import Chat, HostAdapters, MemoryClient, MemorySettings, Message, NoopTelemetry, ports
+from recoleva.host_calls import utc_now
+from recoleva.ownership import current_owner
 
 FIXED = datetime(2030, 1, 2, 3, 4, tzinfo=UTC)
 
@@ -116,7 +116,7 @@ def test_clients_are_independent_and_tasks_keep_their_owners_adapters():
 def test_the_process_default_host_still_binds_after_import_while_a_client_is_open():
     client = MemoryClient(_adapters())
     ports.bind(clock=lambda: datetime(2040, 1, 1, tzinfo=UTC))
-    assert utc_now().year == 2040  # Kai's path: no owner, the late process binding applies
+    assert utc_now().year == 2040  # the host's path: no owner, the late process binding applies
     assert client.run_owned(utc_now) == FIXED  # the client's own clock inside its work
     asyncio.run(client.close())
 
@@ -218,7 +218,7 @@ def test_close_fences_before_it_first_awaits():
 
 
 def test_close_discards_recognitions_still_unsettled():
-    from kai_memory.recognition import PrimedTurn, StagedRecognition
+    from recoleva.recognition import PrimedTurn, StagedRecognition
 
     async def main():
         client = MemoryClient(_adapters())
@@ -235,8 +235,8 @@ def test_close_discards_recognitions_still_unsettled():
 
 
 def test_clients_never_share_an_embedding_or_primed_baseline_entry():
-    """The same text or chat under two clients' embedders keeps two entries, and Kai's none."""
-    from kai_memory.retrieval import iterative_retrieval
+    """The same text or chat under two clients' embedders keeps two entries, and the host's none."""
+    from recoleva.retrieval import iterative_retrieval
 
     class Constant:
         def __init__(self, value: float) -> None:
@@ -271,7 +271,7 @@ def test_each_client_reads_and_caches_its_own_stores_retrieval_weights():
     """Same chat, two stores with different weights: each client scores with, and caches, its own."""
     from types import SimpleNamespace
 
-    from kai_memory.retrieval import memory_priming
+    from recoleva.retrieval import memory_priming
 
     def store(semantic: float):
         config = SimpleNamespace(
@@ -307,7 +307,7 @@ def test_each_client_reads_and_caches_its_own_stores_retrieval_weights():
         ]
         assert used == [0.1, 0.9, 0.1]
         assert (session_a.reads, session_b.reads) == (1, 1)  # A's second read came from A's cache
-        assert memory_priming._WEIGHTS_CACHE is None  # Kai's process cache untouched
+        assert memory_priming._WEIGHTS_CACHE is None  # the host's process cache untouched
         await first.close()
         await second.close()
 
@@ -318,23 +318,23 @@ def test_each_client_reads_and_caches_its_own_stores_retrieval_weights():
 def test_reconsolidation_candidates_stay_with_the_client_that_committed_them():
     import uuid
 
-    from kai_memory.consolidation import consolidation_trigger
+    from recoleva.consolidation import consolidation_trigger
 
     chat, trace = Chat(chat_id=7), uuid.uuid4()
     first, second = MemoryClient(_adapters()), MemoryClient(_adapters())
     first.run_owned(lambda: consolidation_trigger.track_retrieved_traces(chat, [trace]))
     assert second.run_owned(lambda: consolidation_trigger.pop_priority_candidates(chat)) is None
-    assert consolidation_trigger.pop_priority_candidates(chat) is None  # nor Kai's registry
+    assert consolidation_trigger.pop_priority_candidates(chat) is None  # nor the host's registry
     assert first.run_owned(lambda: consolidation_trigger.pop_priority_candidates(chat)) == [trace]
     asyncio.run(first.close())
     asyncio.run(second.close())
 
 
 def test_each_client_keeps_its_own_cognitive_config_while_another_loads_different_rows():
-    """Codex's repro: A loads flag=1, B loads flag=0 mid-run, A must still read 1 (and Kai's cache neither)."""
+    """Codex's repro: A loads flag=1, B loads flag=0 mid-run, A must still read 1 (and the host's cache neither)."""
     from types import SimpleNamespace
 
-    from kai_memory.store import cognitive_config
+    from recoleva.store import cognitive_config
 
     def session(value: float):
         rows = [SimpleNamespace(key="procedural_rule_extraction_enabled", value=value)]
@@ -374,7 +374,7 @@ def test_each_client_probes_its_own_store_for_the_aliases_helper():
     """A positive probe on one store must not send another client's store down the indexed path."""
     from types import SimpleNamespace
 
-    from kai_memory.store import cognitive_memory
+    from recoleva.store import cognitive_memory
 
     def store(has_helper: bool):
         class Session:  # the database boundary: to_regprocedure on this store
@@ -400,7 +400,7 @@ def test_each_client_probes_its_own_store_for_the_aliases_helper():
         ]
         assert seen == [True, False, True]
         assert (with_helper.probes, without.probes) == (1, 1)  # first's positive answer is first's own
-        assert not cognitive_memory._ALIASES_LOWER_STATE.available  # nor Kai's
+        assert not cognitive_memory._ALIASES_LOWER_STATE.available  # nor the host's
         await first.close()
         await second.close()
 
@@ -409,20 +409,20 @@ def test_each_client_probes_its_own_store_for_the_aliases_helper():
 
 
 def test_each_client_gates_its_own_consolidation_llm_calls():
-    from kai_memory.consolidation import consolidation
+    from recoleva.consolidation import consolidation
 
     first, second = MemoryClient(_adapters()), MemoryClient(_adapters())
     gate_first = first.run_owned(consolidation._get_sonnet_semaphore)
     assert first.run_owned(consolidation._get_sonnet_semaphore) is gate_first
     assert second.run_owned(consolidation._get_sonnet_semaphore) is not gate_first
-    assert consolidation._get_sonnet_semaphore() is not gate_first  # Kai's process gate
+    assert consolidation._get_sonnet_semaphore() is not gate_first  # the host's process gate
     asyncio.run(first.close())
     asyncio.run(second.close())
 
 
 def _parent_that_adopts(child_work):
     """An owned task that starts an owned child and finishes first (a retry, a sub-write)."""
-    from kai_memory.ownership import adopt_if_owned
+    from recoleva.ownership import adopt_if_owned
 
     async def parent():
         child = asyncio.create_task(child_work())
@@ -485,14 +485,14 @@ def test_a_task_adopted_after_close_starts_is_cancelled_and_awaited():
 
 
 def test_an_owned_timer_does_not_reschedule_once_its_client_is_closing():
-    from kai_memory.consolidation import consolidation_trigger
+    from recoleva.consolidation import consolidation_trigger
 
     async def main():
         client = MemoryClient(_adapters())
         chat = Chat(chat_id=11)
         client.run_owned(lambda: consolidation_trigger.schedule_consolidation(chat))
         (timer,) = client.caches["pending_timers"].values()
-        assert consolidation_trigger._pending_timers == {}  # never Kai's registry
+        assert consolidation_trigger._pending_timers == {}  # never the host's registry
         closing = asyncio.create_task(client.close(timeout=0.1))
         await asyncio.sleep(0)
         client.run_owned(lambda: consolidation_trigger.schedule_consolidation(chat))  # a retry while closing
@@ -545,10 +545,10 @@ def test_close_is_bounded_by_its_timeout_even_with_an_operation_stuck_in_flight(
     asyncio.run(main())
 
 
-def test_the_sdk_conversation_reader_reads_after_since_with_a_limit_like_kais():
+def test_the_sdk_conversation_reader_reads_after_since_with_a_limit():
     from datetime import timedelta
 
-    from kai_memory.sdk import _HistoryConversations
+    from recoleva.sdk import _HistoryConversations
 
     start = datetime(2030, 1, 1, tzinfo=UTC)
 
@@ -603,7 +603,7 @@ def test_the_sdk_conversation_reader_reads_after_since_with_a_limit_like_kais():
 
 
 def test_close_returns_at_deadline_and_retains_cancellation_cleanup_until_it_finishes():
-    from kai_memory.recognition import PrimedTurn, StagedRecognition
+    from recoleva.recognition import PrimedTurn, StagedRecognition
 
     async def main():
         client = MemoryClient(_adapters())
@@ -721,8 +721,8 @@ def test_stage_a_shadow_is_retained_and_settled_by_client(monkeypatch, caplog, r
     import gc
     import weakref
     from unittest.mock import AsyncMock
-    from kai_memory.retrieval import iterative_retrieval as ir
-    from kai_memory.retrieval.memory_priming import MemoryPrimingService
+    from recoleva.retrieval import iterative_retrieval as ir
+    from recoleva.retrieval.memory_priming import MemoryPrimingService
 
     async def main():
         client = MemoryClient(_adapters(session_factory=lambda: AsyncMock()))

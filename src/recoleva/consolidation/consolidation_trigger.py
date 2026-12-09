@@ -10,13 +10,13 @@ from typing import TYPE_CHECKING, Any
 
 from sqlalchemy import select, update
 
-from kai_memory.host_calls import session_scope, utc_now
-from kai_memory.storage.models.consolidation_run import ConsolidationRun
-from kai_memory.extraction_cursor import ExtractionCursor, chat_filter, failure_streak, restore_cursor
-from kai_memory.ownership import adopt_if_owned, current_owner, owned_state
+from recoleva.host_calls import session_scope, utc_now
+from recoleva.storage.models.consolidation_run import ConsolidationRun
+from recoleva.extraction_cursor import ExtractionCursor, chat_filter, failure_streak, restore_cursor
+from recoleva.ownership import adopt_if_owned, current_owner, owned_state
 
 if TYPE_CHECKING:
-    from kai_memory.ports import ChatContext
+    from recoleva.ports import ChatContext
 
 # Pinned to the pre-DB-842 module path: CloudWatch queries, feature-watch criteria and
 # log filters match the logger name, which must not follow the module's move.
@@ -64,17 +64,17 @@ def track_retrieved_traces(
 
 
 def _priming_registry() -> dict[tuple[str, int | None, int | None], list[uuid.UUID]]:
-    """The current memory client's reconsolidation candidates, or the process registry (Kai)."""
+    """The current memory client's reconsolidation candidates, or the process registry."""
     return owned_state("retrieved_during_priming", dict, _retrieved_during_priming)
 
 
 def _timers() -> dict[tuple[str, int | None, int | None], asyncio.Task]:  # type: ignore[type-arg]
-    """The current memory client's pending timers, or the process registry (Kai)."""
+    """The current memory client's pending timers, or the process registry."""
     return owned_state("pending_timers", dict, _pending_timers)
 
 
 def _cursors() -> dict[tuple[str, int | None, int | None], ExtractionCursor]:
-    """The current memory client's cursor cache, or the process cache (Kai)."""
+    """The current memory client's cursor cache, or the process cache."""
     return owned_state("last_extraction", dict, _last_extraction)
 
 
@@ -158,7 +158,7 @@ async def extract_now(chat_ctx: ChatContext) -> dict[str, Any] | None:
     """One L2 run for the chat now, leaving no timer behind (``MemoryClient.extract``).
 
     The cursor is restored from, and committed with, the chat's consolidation runs, as
-    on Kai's timer path. Returns the run's stats, or None when another run was in
+    on the host's timer path. Returns the run's stats, or None when another run was in
     progress, capture contention deferred it without advancing its cursor, or it
     failed (recorded failed and logged).
     """
@@ -174,7 +174,7 @@ async def _run_extraction(
 
     Returns completed stats, or None when skipped, deferred by capture contention,
     or failed. Deferrals preserve the cursor and failure budget. ``reschedule``
-    schedules the retry or backlog timer; Kai's timer path keeps it on.
+    schedules the retry or backlog timer; the host's timer path keeps it on.
     """
     _prune_last_extraction()
     chat_id = chat_ctx.chat_id
@@ -230,8 +230,8 @@ async def _run_extraction(
         session.add(run)
         await session.flush()
 
-        from kai_memory.extraction.memory_extraction import ExtractionService, ExtractionStoreFailure
-        from kai_memory.procedural.rule_capture import ProceduralCaptureBusy
+        from recoleva.extraction.memory_extraction import ExtractionService, ExtractionStoreFailure
+        from recoleva.procedural.rule_capture import ProceduralCaptureBusy
 
         try:
             priority_candidates = pop_priority_candidates(chat_ctx)

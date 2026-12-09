@@ -1,9 +1,9 @@
 """StanceProducer — Sub-design D Wave 2 §3.4.
 
-Kai's own positions / opinions / takes. Sourced from agent
+The host's own positions / opinions / takes. Sourced from agent
 self-reflection traces (which include thinking-block self-corrections
 ingested at L2) and contradiction signals. All Stances key on
-``subject_entity_id = kai_self_entity_id`` so the partial unique index
+``subject_entity_id = agent_self_entity_id`` so the partial unique index
 ``idx_artifacts_one_active`` enforces per-(subject, topic) uniqueness
 without bumping into Postgres' NULL-distinct semantics — the same
 reason IdentityRecord uses a non-NULL subject (M2 §4.1 invariant).
@@ -42,9 +42,9 @@ challenge majority" path is not implemented. Filed as a follow-up.
 
 from __future__ import annotations
 
-from kai_memory.host_calls import get_model_roles
+from recoleva.host_calls import get_model_roles
 
-from kai_memory.identity import resolve_agent_identity
+from recoleva.identity import resolve_agent_identity
 
 import json
 import logging
@@ -56,27 +56,27 @@ from typing import Any
 from sqlalchemy import select, text, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from kai_memory.host_calls import (
+from recoleva.host_calls import (
     call_llm_text,
     get_provider_for_model,
     get_settings,
     start_generation_span,
     utc_now,
 )
-from kai_memory.storage.models.memory_artifact import MemoryArtifact
-from kai_memory.storage.models.memory_trace import MemoryTrace
-from kai_memory.store import cognitive_config
-from kai_memory.artifact_schemas import (
+from recoleva.storage.models.memory_artifact import MemoryArtifact
+from recoleva.storage.models.memory_trace import MemoryTrace
+from recoleva.store import cognitive_config
+from recoleva.artifact_schemas import (
     ChallengeEvent,
     ReinforcementEvent,
     StancePayload,
 )
-from kai_memory.artifacts.producer import (
+from recoleva.artifacts.producer import (
     BaseProducer,
     ProducerSubject,
     compute_content_hash,
 )
-from kai_memory.artifacts.types import (
+from recoleva.artifacts.types import (
     Artifact,
     ArtifactType,
     ChangesMadeEntry,
@@ -142,9 +142,9 @@ class StanceProducer(BaseProducer):
     artifact_type: ArtifactType = "Stance"
 
     async def discover_subjects(self, session: AsyncSession, run_id: _uuid.UUID) -> list[ProducerSubject]:
-        agent_self_id = await self._get_kai_self_entity_id(session)
+        agent_self_id = await self._get_agent_self_entity_id(session)
         if agent_self_id is None:
-            logger.debug("StanceProducer skipped: no kai-self entity in memory_entities")
+            logger.debug("StanceProducer skipped: no agent-self entity in memory_entities")
             return []
 
         # Step 0 — expire stale stances before capacity is computed. Mirrors
@@ -384,7 +384,7 @@ class StanceProducer(BaseProducer):
 
     # ── helpers ───────────────────────────────────────────
 
-    async def _get_kai_self_entity_id(self, session: AsyncSession) -> _uuid.UUID | None:
+    async def _get_agent_self_entity_id(self, session: AsyncSession) -> _uuid.UUID | None:
         entity = await resolve_agent_identity(session)
         return entity.id if entity else None
 

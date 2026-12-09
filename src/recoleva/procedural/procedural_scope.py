@@ -139,6 +139,6 @@ def trusted_actor(source_user_id: int | None, scope_person: int | None, admin_id
     (order-dependent). Keeping it inside the call is what lets this module stay importable
     from anywhere, which is the whole point of ``procedural_scope``.
     """
-    from kai_memory.ports import is_admin_user
+    from recoleva.ports import is_admin_user
 
     return is_admin_user(source_user_id, admin_ids) or (scope_person is not None and source_user_id == scope_person)

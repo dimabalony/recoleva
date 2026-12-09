@@ -7,7 +7,7 @@ from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
 
-from kai_memory import durable_backfill as bf
+from recoleva import durable_backfill as bf
 
 pytestmark = pytest.mark.asyncio
 
@@ -139,7 +139,7 @@ async def test_classify_preserves_field_value_subject():
 
 
 async def test_classifier_prompt_embeds_catalog_and_durability_rubric():
-    from kai_memory.durable_schema import render_schema_for_prompt
+    from recoleva.durable_schema import render_schema_for_prompt
 
     assert "{schema_catalog}" in bf._CLASSIFIER_PROMPT
     assert "durability" in bf._CLASSIFIER_PROMPT
@@ -161,7 +161,7 @@ async def test_haiku_slot_classifier_parses_slot_and_durability(monkeypatch):
             '{"field":"exit_code","value":"0","slot":"off_schema","durability":"operational"}]'
         )
 
-    monkeypatch.setattr("kai_memory.ports.call_llm_text", fake_call)
+    monkeypatch.setattr("recoleva.ports.call_llm_text", fake_call)
     out = await bf.haiku_slot_classifier("Misha is Canadian", facts, [misha], provider=object())
     assert out == [
         {"slot": "citizenship", "durability": "durable"},
@@ -175,7 +175,7 @@ async def test_haiku_slot_classifier_guards_malformed_items(monkeypatch):
     async def fake_call(*a, **k):
         return '["garbage"]'
 
-    monkeypatch.setattr("kai_memory.ports.call_llm_text", fake_call)
+    monkeypatch.setattr("recoleva.ports.call_llm_text", fake_call)
     out = await bf.haiku_slot_classifier("x", facts, [], provider=object())
     assert out == [{"slot": None, "durability": None}]  # malformed → empty signal, validator defaults later
 
@@ -293,8 +293,8 @@ async def test_run_backfill_uses_sync_classifier_injection():
 async def test_slot_durability_rubric_shared_with_forward_prompt():
     """The backfill classifier and the forward EXTRACTION_PROMPT must embed the
     SAME durability rubric constant — single source of truth, no drift."""
-    from kai_memory.extraction.memory_extraction import EXTRACTION_PROMPT
-    from kai_memory.durable_schema import SLOT_DURABILITY_RUBRIC, render_schema_for_prompt
+    from recoleva.extraction.memory_extraction import EXTRACTION_PROMPT
+    from recoleva.durable_schema import SLOT_DURABILITY_RUBRIC, render_schema_for_prompt
 
     forward = EXTRACTION_PROMPT.format(
         agent_display_name="Agent",
@@ -322,8 +322,8 @@ async def test_slot_durability_rubric_shared_with_forward_prompt():
 async def test_grounding_rubric_clauses_present():
     """Increment 2: the shared rubric carries the possession-vs-discussion grounding
     clause + the operational/lifestyle sharpenings, rendered in BOTH prompts."""
-    from kai_memory.extraction.memory_extraction import EXTRACTION_PROMPT
-    from kai_memory.durable_schema import SLOT_DURABILITY_RUBRIC, render_schema_for_prompt
+    from recoleva.extraction.memory_extraction import EXTRACTION_PROMPT
+    from recoleva.durable_schema import SLOT_DURABILITY_RUBRIC, render_schema_for_prompt
 
     rubric = SLOT_DURABILITY_RUBRIC
     # (a) possession-vs-discussion grounding (Li Auto / H1B fix)

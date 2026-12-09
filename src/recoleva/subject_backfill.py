@@ -1,7 +1,7 @@
 """INC 3 A3 — one-time subject-attribution BACKFILL tool (BUILD; run later).
 
-Kai CLI: ``python -m app.services.memory.subject_backfill --help``.
-Use the Kai namespace to install its host bindings before running this tool.
+For command-line help, run ``python -m recoleva.subject_backfill --help``.
+To run a backfill, initialize the required host bindings in the calling process.
 
 Re-attributes subjects on the existing fact-bearing traces (their facts predate
 A3 and carry no subject). It does NOT change field/value/polarity — it only adds
@@ -26,7 +26,7 @@ run against prod here.
 
 from __future__ import annotations
 
-from kai_memory.host_calls import get_model_roles
+from recoleva.host_calls import get_model_roles
 
 import argparse
 import asyncio
@@ -37,7 +37,7 @@ from typing import Any
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from kai_memory.subject_attribution import candidates_from_entities, resolve_subject_id
+from recoleva.subject_attribution import candidates_from_entities, resolve_subject_id
 
 # A per-fact subject assigner: (trace_content, facts) -> list[str|None] aligned
 # to facts. Injected (real impl = the §14 Haiku call); None ⇒ skip multi-link
@@ -77,8 +77,8 @@ async def haiku_subject_assigner(
     The caller resolves names → canonical ids via ``resolve_subject_id`` (which
     keeps the precision-first >1-match-or-null semantics), so this only NAMES.
     """
-    from kai_memory.ports import get_settings
-    from kai_memory.ports import call_llm_text, parse_json_array_response, get_provider_for_model
+    from recoleva.ports import get_settings
+    from recoleva.ports import call_llm_text, parse_json_array_response, get_provider_for_model
 
     cand_lines = (
         "\n".join(f"- {getattr(c, 'name', None)} ({getattr(c, 'entity_type', None)})" for c in candidates) or "(none)"
@@ -283,7 +283,7 @@ def print_report(report: dict[str, Any]) -> None:
 
 
 async def _amain(apply: bool, sample_size: int) -> None:
-    from kai_memory import ports
+    from recoleva import ports
 
     if ports.SessionLocal is None:
         ports.init_engine()

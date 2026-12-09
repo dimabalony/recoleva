@@ -12,8 +12,8 @@ from sqlalchemy.engine import make_url
 from sqlalchemy.ext.asyncio import create_async_engine
 from sqlalchemy.pool import NullPool
 
-from kai_memory.storage import bootstrap_disposable
-from kai_memory.storage.disposable import check_url_is_local
+from recoleva.storage import bootstrap_disposable
+from recoleva.storage.disposable import check_url_is_local
 
 
 @pytest_asyncio.fixture(loop_scope="session")

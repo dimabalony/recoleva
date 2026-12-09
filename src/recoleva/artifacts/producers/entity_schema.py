@@ -17,7 +17,7 @@ Cap: ``cognitive_config.entity_schema_max_per_run`` (default 50).
 
 from __future__ import annotations
 
-from kai_memory.host_calls import get_model_roles
+from recoleva.host_calls import get_model_roles
 
 import hashlib
 import json
@@ -28,26 +28,26 @@ from functools import cache
 from sqlalchemy import or_, select, text
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from kai_memory.host_calls import (
+from recoleva.host_calls import (
     call_llm_text,
     get_provider_for_model,
     get_settings,
     start_generation_span,
     utc_now,
 )
-from kai_memory.identity import AGENT_IDENTITY_DATA_KEY
-from kai_memory.storage.models.entity_relationship import EntityRelationship
-from kai_memory.storage.models.memory_entity import MemoryEntity
-from kai_memory.store import cognitive_config
-from kai_memory.artifact_schemas import EntitySchemaPayload, RelationshipRef
-from kai_memory.slot_profile import PREDICATE_SLOT_MAP, SlotProfile, aggregate_slot_profile
-from kai_memory.slot_summarizer import curate_profile
-from kai_memory.artifacts.producer import (
+from recoleva.identity import AGENT_IDENTITY_DATA_KEY
+from recoleva.storage.models.entity_relationship import EntityRelationship
+from recoleva.storage.models.memory_entity import MemoryEntity
+from recoleva.store import cognitive_config
+from recoleva.artifact_schemas import EntitySchemaPayload, RelationshipRef
+from recoleva.slot_profile import PREDICATE_SLOT_MAP, SlotProfile, aggregate_slot_profile
+from recoleva.slot_summarizer import curate_profile
+from recoleva.artifacts.producer import (
     BaseProducer,
     ProducerSubject,
     compute_content_hash,
 )
-from kai_memory.artifacts.types import ArtifactType, ProducedArtifact
+from recoleva.artifacts.types import ArtifactType, ProducedArtifact
 
 logger = logging.getLogger("app.services.memory.artifacts.producers.entity_schema")
 
@@ -85,7 +85,7 @@ Observations:
 @cache
 def _symmetric_relationship_types() -> frozenset[str]:
     # Lazy import avoids the consolidation -> producers -> entity_schema cycle.
-    from kai_memory.consolidation.consolidation import get_symmetric_relationship_predicates
+    from recoleva.consolidation.consolidation import get_symmetric_relationship_predicates
 
     return get_symmetric_relationship_predicates()
 

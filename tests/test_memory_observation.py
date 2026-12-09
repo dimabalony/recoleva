@@ -6,7 +6,7 @@ from uuid import UUID
 
 import pytest
 
-from kai_memory.retrieval import memory_observation as telemetry
+from recoleva.retrieval import memory_observation as telemetry
 
 
 def _events(caplog, name):

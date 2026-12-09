@@ -22,9 +22,9 @@ from unittest.mock import AsyncMock, MagicMock
 
 import pytest
 
-from kai_memory.store import cognitive_config
-from kai_memory.artifacts.producer import ProducerSubject, compute_content_hash
-from kai_memory.artifacts.producers.pattern_producer import (
+from recoleva.store import cognitive_config
+from recoleva.artifacts.producer import ProducerSubject, compute_content_hash
+from recoleva.artifacts.producers.pattern_producer import (
     PatternProducer,
     _parse_pattern_response,
 )
@@ -290,14 +290,14 @@ async def test_maybe_promote_returns_zero_below_threshold() -> None:
     session.execute.assert_not_called()
 
 
-async def test_maybe_promote_skips_when_no_kai_self_entity() -> None:
-    """Without a kai-self entity row, promotion silently skips."""
+async def test_maybe_promote_skips_when_no_agent_self_entity() -> None:
+    """Without a agent-self entity row, promotion silently skips."""
     producer = PatternProducer()
 
     async def _no_self(session):
         return None
 
-    producer._get_kai_self_entity_id = _no_self  # type: ignore[method-assign]
+    producer._get_agent_self_entity_id = _no_self  # type: ignore[method-assign]
     session = MagicMock()
     session.execute = AsyncMock()
     promoted = await producer._maybe_promote_to_trait(
@@ -319,7 +319,7 @@ async def test_maybe_promote_skips_when_trait_already_exists() -> None:
     async def _self(session):
         return agent_id
 
-    producer._get_kai_self_entity_id = _self  # type: ignore[method-assign]
+    producer._get_agent_self_entity_id = _self  # type: ignore[method-assign]
     session = MagicMock()
 
     # First execute: existence check returns one row → trait already exists
@@ -347,7 +347,7 @@ def test_pattern_observation_capped_at_250_chars() -> None:
     """Schema-level lint: PatternPayload.observation is bounded."""
     from pydantic import ValidationError
 
-    from kai_memory.artifact_schemas import PatternPayload
+    from recoleva.artifact_schemas import PatternPayload
 
     # max_length=250 is the assertion; build a payload above limit.
     with pytest.raises(ValidationError):
@@ -371,7 +371,7 @@ async def test_call_sonnet_uses_8192_max_tokens_and_disables_thinking() -> None:
     Adaptive thinking ate the 8192 budget on ~33% of runs after that fix.
     Locking BOTH the budget AND thinking_mode here so neither regresses.
     """
-    from kai_memory.artifacts.producers import pattern_producer as pp_module
+    from recoleva.artifacts.producers import pattern_producer as pp_module
 
     captured: dict[str, object] = {}
 

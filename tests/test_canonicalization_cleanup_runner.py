@@ -14,7 +14,7 @@ from unittest.mock import AsyncMock, MagicMock
 
 import pytest
 
-from kai_memory import canonicalization_cleanup_runner as runner
+from recoleva import canonicalization_cleanup_runner as runner
 
 pytestmark = pytest.mark.asyncio
 
@@ -67,9 +67,9 @@ async def test_execute_plan_merges_each_entry_and_reports_names_and_footprint(mo
     sid = str(uuid.uuid4())
     aid = str(uuid.uuid4())
     survivor = MagicMock(name="survivor")
-    survivor.name = "Kai"
+    survivor.name = "Demo"
     absorbed = MagicMock()
-    absorbed.name = "Kai (person)"
+    absorbed.name = "Demo (person)"
     by_id = {uuid.UUID(sid): survivor, uuid.UUID(aid): absorbed}
 
     session = AsyncMock()
@@ -84,8 +84,8 @@ async def test_execute_plan_merges_each_entry_and_reports_names_and_footprint(mo
     report = await runner.execute_plan(session, plan, dry_run=True)
 
     m = report["merges"][0]
-    assert m["survivor_name"] == "Kai"
-    assert m["absorbed"][0]["name"] == "Kai (person)"
+    assert m["survivor_name"] == "Demo"
+    assert m["absorbed"][0]["name"] == "Demo (person)"
     assert m["absorbed"][0]["active_rels"] == 4
     assert m["absorbed"][0]["links"] == 134
     merge.assert_awaited_once()
@@ -119,11 +119,11 @@ async def test_execute_plan_closes_each_edge(monkeypatch):
 
 
 async def test_amain_uses_live_session_factory_after_init(monkeypatch):
-    """Regression: _amain must read kai_memory.ports.SessionLocal (set by init_engine at
-    runtime), NOT a name bound to None at import time. `from kai_memory.ports import
+    """Regression: _amain must read recoleva.ports.SessionLocal (set by init_engine at
+    runtime), NOT a name bound to None at import time. `from recoleva.ports import
     SessionLocal` captures None; after init_engine() the local stays None and
     `SessionLocal()` blows up. The fix reads the module attribute."""
-    import kai_memory.ports as app_db
+    import recoleva.ports as app_db
 
     fake_session = AsyncMock()
     monkeypatch.setattr(app_db, "SessionLocal", None)
@@ -141,7 +141,7 @@ async def test_amain_uses_live_session_factory_after_init(monkeypatch):
 
 async def test_amain_apply_refuses_wrong_database(monkeypatch):
     """--apply must abort if current_database() != 'ai_workforce' (safety gate)."""
-    import kai_memory.ports as app_db
+    import recoleva.ports as app_db
 
     fake_session = AsyncMock()
     fake_session.execute = AsyncMock(return_value=MagicMock(scalar_one=MagicMock(return_value="staging_db")))

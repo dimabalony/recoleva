@@ -51,10 +51,10 @@ from typing import NamedTuple
 from sqlalchemy import String, cast, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from kai_memory.storage.models.entity_merge_candidate import EntityMergeCandidate
-from kai_memory.storage.models.memory_entity import MemoryEntity
-from kai_memory.store import cognitive_config
-from kai_memory.store.cognitive_memory_constants import MergeCandidateStatus
+from recoleva.storage.models.entity_merge_candidate import EntityMergeCandidate
+from recoleva.storage.models.memory_entity import MemoryEntity
+from recoleva.store import cognitive_config
+from recoleva.store.cognitive_memory_constants import MergeCandidateStatus
 
 logger = logging.getLogger("app.services.memory.entity_resolution_tier3")
 

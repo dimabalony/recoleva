@@ -9,11 +9,11 @@ from contextlib import AbstractAsyncContextManager
 from dataclasses import dataclass
 from typing import Any, Literal
 
-from kai_memory import ports
-from kai_memory.ownership import Owner
-from kai_memory.recognition import StagedRecognition, recognize
-from kai_memory.retrieval.iterative_retrieval import RepriseState, build_reprise_state, build_window_cues
-from kai_memory.retrieval.memory_observation import MemoryObservation
+from recoleva import ports
+from recoleva.ownership import Owner
+from recoleva.recognition import StagedRecognition, recognize
+from recoleva.retrieval.iterative_retrieval import RepriseState, build_reprise_state, build_window_cues
+from recoleva.retrieval.memory_observation import MemoryObservation
 
 
 _RECEIPT_ID = re.compile(r"[A-Za-z0-9_.:-]{1,128}\Z")

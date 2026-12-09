@@ -6,8 +6,8 @@ import asyncio
 
 import pytest
 
-from kai_memory import sdk
-from kai_memory.sdk import HostAdapters, MemoryClient
+from recoleva import sdk
+from recoleva.sdk import HostAdapters, MemoryClient
 
 
 def _client():

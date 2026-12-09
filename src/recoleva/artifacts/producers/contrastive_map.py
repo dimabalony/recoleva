@@ -20,8 +20,8 @@ import uuid as _uuid
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from kai_memory.artifacts.producer import BaseProducer, ProducerSubject
-from kai_memory.artifacts.types import ArtifactType, ProducedArtifact
+from recoleva.artifacts.producer import BaseProducer, ProducerSubject
+from recoleva.artifacts.types import ArtifactType, ProducedArtifact
 
 logger = logging.getLogger("app.services.memory.artifacts.producers.contrastive_map")
 

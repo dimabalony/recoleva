@@ -1,6 +1,6 @@
 """In-process cache for cognitive_config values.
 
-Kai's calls (no memory client) share the process cache ``_CACHE``. Under a
+The host's calls (no memory client) share the process cache ``_CACHE``. Under a
 ``MemoryClient`` the cache and its loaded flag are that client's own
 (held on the client, ``ownership``): a client reads its own store's rows, and another
 client loading different rows mid-run cannot change them (DB-854).
@@ -13,8 +13,8 @@ import logging
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from kai_memory.storage.models.cognitive_config import CognitiveConfig
-from kai_memory.ownership import current_owner
+from recoleva.storage.models.cognitive_config import CognitiveConfig
+from recoleva.ownership import current_owner
 
 # Pinned to the pre-DB-842 module path: CloudWatch queries, feature-watch criteria and
 # log filters match the logger name, which must not follow the module's move.
