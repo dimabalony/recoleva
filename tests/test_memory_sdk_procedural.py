@@ -575,7 +575,8 @@ async def test_public_failure_diagnostic_contains_only_event_and_exception_type(
 @pytest.mark.parametrize("person,venue", [(None, "any"), (10, "wake"), (10, None)])
 def test_replay_scope_uses_typed_jsonb_identity_and_ignores_group_safe(person, venue):
     from sqlalchemy import select
-    from sqlalchemy.dialects.postgresql import JSONB, dialect
+    from sqlalchemy.dialects.postgresql import JSONB
+    from sqlalchemy.dialects.postgresql.asyncpg import dialect
     from sqlalchemy.sql.elements import BindParameter
     from sqlalchemy.sql.visitors import iterate
     from kai_memory.storage.models.memory_trace import MemoryTrace
