@@ -21,6 +21,8 @@ jobs:
           --health-interval 5s --health-timeout 5s --health-retries 12
     steps:
       - uses: actions/checkout@v4
+      - name: Check public names in tracked files
+        run: python3 scripts/check_public_names.py
       - uses: actions/setup-python@v5
         with:
           python-version: '3.13'
@@ -47,8 +49,8 @@ jobs:
           sha256sum rehearsal/dist/*.whl > rehearsal/reports/wheel-sha256.txt
           python -I - <<'PYCODE' > rehearsal/reports/installed-location.txt
           from pathlib import Path
-          import kai_memory
-          location = Path(kai_memory.__file__).resolve()
+          import recoleva
+          location = Path(recoleva.__file__).resolve()
           assert "site-packages" in location.parts, location
           print(location)
           PYCODE
@@ -60,7 +62,7 @@ jobs:
         env:
           POSTGRES_CONTAINER: ${{ job.services.postgres.id }}
         run: |
-          for db in lifecycle recovery_retention owner_a owner_b atlas kai storage_upgrade; do
+          for db in lifecycle recovery_retention owner_a owner_b atlas demo storage_upgrade; do
             docker exec "$POSTGRES_CONTAINER" createdb -U postgres "$db"
           done
           docker inspect "$POSTGRES_CONTAINER" > rehearsal/reports/database-image.json
@@ -76,7 +78,7 @@ jobs:
           python -I examples/standalone_host.py ownership \
             --db-url "$DB/owner_a" --db-url-b "$DB/owner_b" > "$REPORTS/ownership.json"
           python -I examples/standalone_host.py configured-hosts \
-            --db-url "$DB/atlas" --db-url-b "$DB/kai" > "$REPORTS/configured-hosts.json"
+            --db-url "$DB/atlas" --db-url-b "$DB/demo" > "$REPORTS/configured-hosts.json"
           python -I examples/storage_upgrade.py --database-url "$DB/storage_upgrade" \
             --disposable --report "$REPORTS/storage-upgrade.json"
           MEMORY_SDK_TEST_DATABASE_URL="$DB/postgres" python -I -m pytest tests/postgres \

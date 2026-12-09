@@ -16,7 +16,7 @@ from __future__ import annotations
 import ast
 import inspect
 
-from kai_memory.consolidation import consolidation
+from recoleva.consolidation import consolidation
 
 
 def _registered_producers() -> list[str]:

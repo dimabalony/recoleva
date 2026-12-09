@@ -16,9 +16,9 @@ from unittest.mock import AsyncMock, MagicMock
 
 import pytest
 
-from kai_memory.storage.models.entity_relationship import EntityRelationship
-from kai_memory.storage.models.memory_entity import MemoryEntity
-from kai_memory import canonicalization_cleanup as cc
+from recoleva.storage.models.entity_relationship import EntityRelationship
+from recoleva.storage.models.memory_entity import MemoryEntity
+from recoleva import canonicalization_cleanup as cc
 
 pytestmark = pytest.mark.asyncio
 
@@ -54,8 +54,8 @@ async def test_force_survivor_keeps_designated_survivor_even_with_fewer_mentions
     transfer = AsyncMock()
     monkeypatch.setattr(cc, "_dedup_and_transfer_relationships", transfer)
 
-    survivor = _entity("Kai", entity_type="agent", mention_count=2)
-    absorbed = _entity("Kai", entity_type="person", mention_count=20)
+    survivor = _entity("Demo", entity_type="agent", mention_count=2)
+    absorbed = _entity("Demo", entity_type="person", mention_count=20)
     session = _session_with([survivor, absorbed])
 
     result = await cc.merge_into_survivor(session, survivor.id, [absorbed.id], reason="cleanup")
@@ -149,7 +149,7 @@ async def test_close_relationship_sets_valid_until_and_does_not_delete():
 
 
 async def test_close_relationship_noop_when_already_closed():
-    from kai_memory.storage.models.base import utc_now
+    from recoleva.storage.models.base import utc_now
 
     already = utc_now()
     rel = EntityRelationship(
@@ -196,7 +196,7 @@ async def test_backfill_sets_translit_key_skips_empty_leaves_keyed_untouched():
 
 
 async def test_operator_merge_preflights_all_absorbed_identity_bindings(monkeypatch):
-    from kai_memory.identity import AGENT_IDENTITY_DATA_KEY
+    from recoleva.identity import AGENT_IDENTITY_DATA_KEY
 
     survivor = _entity("Requested survivor")
     earlier = _entity("Ordinary fork")
@@ -219,7 +219,7 @@ async def test_operator_merge_preflights_all_absorbed_identity_bindings(monkeypa
 
 @pytest.mark.parametrize("binding", ["host-agent", "other-agent"])
 async def test_operator_merge_rejects_two_bound_uuids(monkeypatch, binding):
-    from kai_memory.identity import AGENT_IDENTITY_DATA_KEY
+    from recoleva.identity import AGENT_IDENTITY_DATA_KEY
 
     survivor = _entity("Atlas", entity_type="agent")
     survivor.data = {AGENT_IDENTITY_DATA_KEY: "host-agent"}
@@ -240,7 +240,7 @@ async def test_operator_merge_rejects_two_bound_uuids(monkeypatch, binding):
 
 
 async def test_operator_merge_keeps_designated_bound_survivor(monkeypatch):
-    from kai_memory.identity import AGENT_IDENTITY_DATA_KEY
+    from recoleva.identity import AGENT_IDENTITY_DATA_KEY
 
     survivor = _entity("Atlas", entity_type="agent", mention_count=1)
     survivor.data = {AGENT_IDENTITY_DATA_KEY: "host-agent"}
@@ -259,7 +259,7 @@ async def test_operator_merge_keeps_designated_bound_survivor(monkeypatch):
 
 @pytest.mark.parametrize("telegram_user_id", [0, 42])
 async def test_operator_merge_rejects_bound_agent_and_verified_human(monkeypatch, telegram_user_id):
-    from kai_memory.identity import AGENT_IDENTITY_DATA_KEY
+    from recoleva.identity import AGENT_IDENTITY_DATA_KEY
 
     survivor = _entity("Atlas", entity_type="agent")
     survivor.data = {AGENT_IDENTITY_DATA_KEY: "host-agent"}

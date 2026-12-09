@@ -8,10 +8,10 @@ from unittest.mock import AsyncMock, MagicMock, patch
 import pytest
 from sqlalchemy.dialects import postgresql
 
-from kai_memory.storage.models.memory_entity import MemoryEntity
-from kai_memory.store import cognitive_config
-from kai_memory.store.cognitive_memory import DURABLE_INITIAL_SALIENCE, CognitiveMemoryService, _has_durable_fact
-from kai_memory.store.embeddings import EMBEDDING_DIMENSIONS
+from recoleva.storage.models.memory_entity import MemoryEntity
+from recoleva.store import cognitive_config
+from recoleva.store.cognitive_memory import DURABLE_INITIAL_SALIENCE, CognitiveMemoryService, _has_durable_fact
+from recoleva.store.embeddings import EMBEDDING_DIMENSIONS
 
 
 # ── Durable-fact detection (write-path fact-loss fix) ─────────────────────────
@@ -47,7 +47,7 @@ async def test_store_memory_trace():
     session = AsyncMock()
     session.flush = AsyncMock()
 
-    with patch("kai_memory.store.cognitive_memory.generate_embedding", return_value=[0.1] * 1536):
+    with patch("recoleva.store.cognitive_memory.generate_embedding", return_value=[0.1] * 1536):
         svc = CognitiveMemoryService(session)
         trace = await svc.store_trace(
             content="Misha works at Examplecorp",
@@ -71,7 +71,7 @@ async def test_store_trace_sets_initial_salience_from_significance():
     session = AsyncMock()
     session.flush = AsyncMock()
 
-    with patch("kai_memory.store.cognitive_memory.generate_embedding", return_value=[0.1] * 1536):
+    with patch("recoleva.store.cognitive_memory.generate_embedding", return_value=[0.1] * 1536):
         svc = CognitiveMemoryService(session)
         trace = await svc.store_trace(
             content="Critical allergy info",
@@ -88,7 +88,7 @@ async def test_store_trace_with_emotion():
     session = AsyncMock()
     session.flush = AsyncMock()
 
-    with patch("kai_memory.store.cognitive_memory.generate_embedding", return_value=[0.1] * 1536):
+    with patch("recoleva.store.cognitive_memory.generate_embedding", return_value=[0.1] * 1536):
         svc = CognitiveMemoryService(session)
         trace = await svc.store_trace(
             content="Intense deadline conversation",
@@ -107,7 +107,7 @@ async def test_store_trace_embedding_failure_still_saves():
     session = AsyncMock()
     session.flush = AsyncMock()
 
-    with patch("kai_memory.store.cognitive_memory.generate_embedding", side_effect=RuntimeError("API down")):
+    with patch("recoleva.store.cognitive_memory.generate_embedding", side_effect=RuntimeError("API down")):
         svc = CognitiveMemoryService(session)
         trace = await svc.store_trace(
             content="Some memory",
@@ -148,7 +148,7 @@ async def test_store_trace_all_memory_types():
     session = AsyncMock()
     session.flush = AsyncMock()
 
-    with patch("kai_memory.store.cognitive_memory.generate_embedding", return_value=[0.1] * 1536):
+    with patch("recoleva.store.cognitive_memory.generate_embedding", return_value=[0.1] * 1536):
         svc = CognitiveMemoryService(session)
         for mtype in ["fact", "episode", "impression", "preference", "plan", "intention"]:
             trace = await svc.store_trace(
@@ -170,7 +170,7 @@ async def test_search_traces_by_embedding():
     mock_result.all.return_value = []
     session.execute = AsyncMock(return_value=mock_result)
 
-    with patch("kai_memory.store.cognitive_memory.generate_embedding", return_value=[0.1] * 1536):
+    with patch("recoleva.store.cognitive_memory.generate_embedding", return_value=[0.1] * 1536):
         svc = CognitiveMemoryService(session)
         results = await svc.search_traces("Misha work", limit=5)
     assert isinstance(results, list)
@@ -181,7 +181,7 @@ async def test_search_traces_by_embedding():
 async def test_search_traces_embedding_failure_returns_empty():
     session = AsyncMock()
 
-    with patch("kai_memory.store.cognitive_memory.generate_embedding", side_effect=RuntimeError("fail")):
+    with patch("recoleva.store.cognitive_memory.generate_embedding", side_effect=RuntimeError("fail")):
         svc = CognitiveMemoryService(session)
         results = await svc.search_traces("anything")
     assert results == []
@@ -192,13 +192,13 @@ async def test_search_traces_raw_embedding_failure_returns_empty():
     """Retrieval path: when query embedding raises (key down), the semantic
     component degrades to empty results — no crash, no write — so the
     non-semantic priming paths (entity-linked, graph, intentions) still run."""
-    from kai_memory.store.embeddings import EmbeddingError
+    from recoleva.store.embeddings import EmbeddingError
 
     session = AsyncMock()
     session.execute = AsyncMock(side_effect=AssertionError("must not query DB when embedding fails"))
 
     with patch(
-        "kai_memory.store.cognitive_memory.generate_embedding",
+        "recoleva.store.cognitive_memory.generate_embedding",
         side_effect=EmbeddingError("key down"),
     ):
         svc = CognitiveMemoryService(session)
@@ -214,7 +214,7 @@ async def test_search_traces_with_memory_type_filter():
     mock_result.all.return_value = []
     session.execute = AsyncMock(return_value=mock_result)
 
-    with patch("kai_memory.store.cognitive_memory.generate_embedding", return_value=[0.1] * 1536):
+    with patch("recoleva.store.cognitive_memory.generate_embedding", return_value=[0.1] * 1536):
         svc = CognitiveMemoryService(session)
         results = await svc.search_traces("test", memory_types=["fact", "episode"])
     assert isinstance(results, list)
@@ -227,7 +227,7 @@ async def test_search_memories_excludes_merged_entities():
     mock_result.all.return_value = []
     session.execute = AsyncMock(return_value=mock_result)
 
-    with patch("kai_memory.store.cognitive_memory.generate_embedding", return_value=[0.1] * 1536):
+    with patch("recoleva.store.cognitive_memory.generate_embedding", return_value=[0.1] * 1536):
         svc = CognitiveMemoryService(session)
         await svc.search_traces("test")
 
@@ -258,7 +258,7 @@ async def test_search_reranks_by_salience_and_arousal():
     ]
     session.execute = AsyncMock(return_value=mock_result)
 
-    with patch("kai_memory.store.cognitive_memory.generate_embedding", return_value=[0.1] * 1536):
+    with patch("recoleva.store.cognitive_memory.generate_embedding", return_value=[0.1] * 1536):
         svc = CognitiveMemoryService(session)
         results = await svc.search_traces("test", limit=10)
 

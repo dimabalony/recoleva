@@ -6,7 +6,7 @@ import asyncio
 import gc
 import weakref
 
-from kai_memory.sdk import Chat, HostAdapters, MemoryClient
+from recoleva.sdk import Chat, HostAdapters, MemoryClient
 
 
 class _History:

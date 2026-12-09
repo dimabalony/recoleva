@@ -1,4 +1,4 @@
-"""Synthetic consumer of an installed kai-memory wheel; no application imports.
+"""Synthetic consumer of an installed Recoleva wheel; no application imports.
 
 Run with Python isolated mode outside the source checkout. The distribution
 checker builds/installs the wheel, copies this file, and supplies disposable DBs.
@@ -58,7 +58,7 @@ from datetime import UTC, datetime, timedelta  # noqa: E402
 from typing import Any  # noqa: E402
 
 # The public API is the host's only door into memory. Importing it imports memory.
-from kai_memory import Chat, HostAdapters, MemoryClient, MemorySettings, Message  # noqa: E402
+from recoleva import Chat, HostAdapters, MemoryClient, MemorySettings, Message  # noqa: E402
 
 # ── Host adapters ───────────────────────────────────────────────────────────────
 
@@ -173,10 +173,10 @@ def _blocker_works() -> bool:
 
 
 def _load_every_memory_module() -> tuple[int, list[str]]:
-    import kai_memory as memory_pkg
+    import recoleva as memory_pkg
 
     imported, failed = 0, []
-    for info in pkgutil.walk_packages(memory_pkg.__path__, prefix="kai_memory."):
+    for info in pkgutil.walk_packages(memory_pkg.__path__, prefix="recoleva."):
         try:
             module = importlib.import_module(info.name)
             assert Path(sys.prefix).resolve() in Path(module.__file__).resolve().parents
@@ -280,7 +280,7 @@ EXPECTED_MEMORY_TABLES = frozenset(
 async def _create_memory_tables(engine: Any) -> tuple[list[str], list[str]]:
     """Initialize and inspect only the SDK-owned disposable storage."""
     from sqlalchemy import text
-    from kai_memory.storage import bootstrap_disposable
+    from recoleva.storage import bootstrap_disposable
 
     await bootstrap_disposable(engine)
     async with engine.connect() as conn:
@@ -717,7 +717,7 @@ async def _ownership(url_a: str, url_b: str) -> dict[str, Any]:
 
 # Logger names retain host compatibility; strings do not import the host.
 _EXPECTED_WARNING = re.compile(
-    r"^(?:kai_memory|app\.services\.memory)\.artifacts\.producers\.entity_schema: EntitySchemaProducer"
+    r"^(?:recoleva|app\.services\.memory)\.artifacts\.producers\.entity_schema: EntitySchemaProducer"
 )
 
 
@@ -825,11 +825,11 @@ def validate_ownership(report):
     assert config["runs_cleaned"] == [0, 1] and config["success"] == [True, True]
 
     assert [
-        w.replace("app.services.memory.", "kai_memory.", 1)
+        w.replace("app.services.memory.", "recoleva.", 1)
         for w in report["warnings"]
         if not _EXPECTED_WARNING.match(w)
     ] == [
-        "kai_memory.sdk: MemoryClient.close: cancelling 1 task(s) still running",
+        "recoleva.sdk: MemoryClient.close: cancelling 1 task(s) still running",
     ]
 
 
@@ -854,7 +854,7 @@ async def _configured_host(url, name, stable_id):
     from uuid import UUID
     from sqlalchemy import text
     from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
-    from kai_memory import AgentIdentity, ModelRoles, ExecutionEvidence, RuleCandidate, ToolEvidence
+    from recoleva import AgentIdentity, ModelRoles, ExecutionEvidence, RuleCandidate, ToolEvidence
 
     engine = create_async_engine(url)
     await _create_memory_tables(engine)
@@ -889,7 +889,7 @@ async def _configured_host(url, name, stable_id):
                 history=history,
                 session_factory=async_sessionmaker(engine, expire_on_commit=False),
                 identity=AgentIdentity(
-                    stable_id, display, aliases=(name,), legacy_names=("Kai",) if stable_id == "kai" else ()
+                    stable_id, display, aliases=(name,), legacy_names=("Demo",) if stable_id == "demo" else ()
                 ),
                 models=roles,
                 policy=SyntheticAuthority(),
@@ -917,7 +917,7 @@ async def _configured_host(url, name, stable_id):
     assert accepted.trace_ids and turn.accept_input("accepted")
     # Disposable fixture setup through public metadata: a new trace after initial
     # preparation deterministically remains unseen until the summary cue arrives.
-    from kai_memory.storage import metadata
+    from recoleva.storage import metadata
 
     summary_cue = "Synthetic observatory calibration target is Vega"
     async with engine.begin() as conn:
@@ -1059,12 +1059,12 @@ async def _configured_host(url, name, stable_id):
 
 
 async def _configured_hosts(url_a, url_b):
-    atlas, kai = await asyncio.gather(
-        _configured_host(url_a, "Atlas", "example-assistant"), _configured_host(url_b, "Kai", "kai")
+    atlas, demo = await asyncio.gather(
+        _configured_host(url_a, "Atlas", "example-assistant"), _configured_host(url_b, "Demo", "demo")
     )
-    assert atlas["identity"] != kai["identity"]
+    assert atlas["identity"] != demo["identity"]
     assert _blocked_loaded() == [] and _BLOCKER.attempts == []
-    return {"hosts": [atlas, kai], "blocked_loaded": _blocked_loaded(), "blocked_attempts": _BLOCKER.attempts}
+    return {"hosts": [atlas, demo], "blocked_loaded": _blocked_loaded(), "blocked_attempts": _BLOCKER.attempts}
 
 
 async def _recovery_retention(url: str) -> dict[str, Any]:
@@ -1073,7 +1073,7 @@ async def _recovery_retention(url: str) -> dict[str, Any]:
     from uuid import UUID
     from sqlalchemy import event, text
     from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
-    from kai_memory import RuleCandidate
+    from recoleva import RuleCandidate
 
     engine = create_async_engine(url)
     borrowed = 0

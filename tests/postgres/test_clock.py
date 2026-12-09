@@ -10,24 +10,24 @@ import pytest_asyncio
 from sqlalchemy import select, text
 from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
 
-from kai_memory.storage.models.cognitive_config import CognitiveConfig
+from recoleva.storage.models.cognitive_config import CognitiveConfig
 
-from kai_memory.storage.models.consolidation_run import ConsolidationRun
-from kai_memory.storage.models.entity_relationship import EntityRelationship
-from kai_memory.storage.models.memory_artifact import MemoryArtifact
-from kai_memory.storage.models.memory_entity import MemoryEntity
-from kai_memory.storage.models.memory_entity_link import MemoryEntityLink
-from kai_memory.storage.models.memory_trace import MemoryTrace
-from kai_memory.artifacts.producer import ProducerSubject
-from kai_memory.artifacts.producers.entity_schema import EntitySchemaProducer
-from kai_memory.artifacts.producers.pattern_producer import PatternProducer
-from kai_memory.artifacts.producers.trait_producer import TraitProducer
-from kai_memory.artifacts.producers.trajectory import TrajectoryProducer
-from kai_memory import Chat
-from kai_memory.consolidation import consolidation
-from kai_memory.persona_composer import PersonaComposer
-from kai_memory.sdk import HostAdapters, MemoryClient
-from kai_memory.store import cognitive_config
+from recoleva.storage.models.consolidation_run import ConsolidationRun
+from recoleva.storage.models.entity_relationship import EntityRelationship
+from recoleva.storage.models.memory_artifact import MemoryArtifact
+from recoleva.storage.models.memory_entity import MemoryEntity
+from recoleva.storage.models.memory_entity_link import MemoryEntityLink
+from recoleva.storage.models.memory_trace import MemoryTrace
+from recoleva.artifacts.producer import ProducerSubject
+from recoleva.artifacts.producers.entity_schema import EntitySchemaProducer
+from recoleva.artifacts.producers.pattern_producer import PatternProducer
+from recoleva.artifacts.producers.trait_producer import TraitProducer
+from recoleva.artifacts.producers.trajectory import TrajectoryProducer
+from recoleva import Chat
+from recoleva.consolidation import consolidation
+from recoleva.persona_composer import PersonaComposer
+from recoleva.sdk import HostAdapters, MemoryClient
+from recoleva.store import cognitive_config
 
 pytestmark = pytest.mark.asyncio(loop_scope="session")
 NOW = datetime(2040, 6, 2, 0, 1, tzinfo=UTC)

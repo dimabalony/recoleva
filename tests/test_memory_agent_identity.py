@@ -7,8 +7,8 @@ from uuid import UUID
 import pytest
 from sqlalchemy.dialects import postgresql
 
-from kai_memory import ports
-from kai_memory.identity import AGENT_IDENTITY_DATA_KEY, AgentIdentity, ensure_agent_identity, resolve_agent_identity
+from recoleva import ports
+from recoleva.identity import AGENT_IDENTITY_DATA_KEY, AgentIdentity, ensure_agent_identity, resolve_agent_identity
 
 
 @pytest.fixture
@@ -68,18 +68,18 @@ async def test_lookup_does_not_create_and_filters_tombstones(identity):
 @pytest.mark.asyncio
 async def test_explicit_legacy_adoption_keeps_uuid(monkeypatch):
     identity = AgentIdentity(
-        "kai",
-        "Kai",
+        "demo",
+        "Demo",
         legacy_names=(
-            "Kai",
+            "Demo",
             "Older",
         ),
     )
     monkeypatch.setitem(ports.__dict__, "get_agent_identity", lambda: identity)
-    survivor = row("Kai", data={"human_authored": "keep"})
+    survivor = row("Demo", data={"human_authored": "keep"})
     session = session_with(result(), result(rows=[survivor]))
     assert await resolve_agent_identity(session) is survivor
-    assert survivor.data == {"human_authored": "keep", AGENT_IDENTITY_DATA_KEY: "kai"}
+    assert survivor.data == {"human_authored": "keep", AGENT_IDENTITY_DATA_KEY: "demo"}
     session.add.assert_not_called()
 
 
@@ -124,12 +124,12 @@ async def test_initialization_does_not_adopt_names_implicitly(identity):
 
 def test_synthetic_prompt_template_bytes_and_configured_identity_preserved():
     import hashlib
-    from kai_memory.extraction.memory_extraction import EXTRACTION_PROMPT
+    from recoleva.extraction.memory_extraction import EXTRACTION_PROMPT
 
-    compatible = EXTRACTION_PROMPT.replace("{agent_display_name}", "Kai")
+    compatible = EXTRACTION_PROMPT.replace("{agent_display_name}", "Demo")
     assert (
         hashlib.sha256(compatible.encode()).hexdigest()
-        == "331f10873fe39d40fdfe21d642a4ff94204109d4640fd79f83e6eec681d08539"
+        == "503a680c214faf395fd72449f66f0a474d3b89ae28825125af2718335d663cfc"
     )
     other = EXTRACTION_PROMPT.replace("{agent_display_name}", "Atlas")
     assert 'agent (e.g. "Atlas", this assistant itself)' in other
@@ -138,7 +138,7 @@ def test_synthetic_prompt_template_bytes_and_configured_identity_preserved():
 
 @pytest.mark.asyncio
 async def test_extraction_reuses_configured_alias_and_preserves_human(identity, monkeypatch):
-    from kai_memory.extraction import memory_extraction as extraction
+    from recoleva.extraction import memory_extraction as extraction
 
     survivor = row("Previous", data={AGENT_IDENTITY_DATA_KEY: identity.stable_id})
     survivor.entity_type = "agent"
@@ -177,7 +177,7 @@ async def test_extraction_reuses_configured_alias_and_preserves_human(identity, 
 
 @pytest.mark.asyncio
 async def test_extraction_cannot_supply_host_binding_to_other_entity(identity, monkeypatch):
-    from kai_memory.extraction import memory_extraction as extraction
+    from recoleva.extraction import memory_extraction as extraction
 
     entity = row("Other")
     entity.entity_type = "agent"
@@ -218,7 +218,7 @@ async def test_extraction_cannot_supply_host_binding_to_other_entity(identity, m
 
 @pytest.mark.parametrize("lookup", ["name", "alias", "telegram"])
 async def test_generic_entity_merge_preserves_host_binding_and_caller_data(identity, lookup):
-    from kai_memory.store.cognitive_memory import CognitiveMemoryService
+    from recoleva.store.cognitive_memory import CognitiveMemoryService
 
     survivor = row("Atlas", data={AGENT_IDENTITY_DATA_KEY: identity.stable_id, "profile": {"kept": "yes"}})
     survivor.aliases = ["A"]
@@ -247,8 +247,8 @@ async def test_generic_entity_merge_preserves_host_binding_and_caller_data(ident
 @pytest.mark.parametrize("collision", [False, True])
 @pytest.mark.parametrize("public_fields", [False, True])
 async def test_generic_entity_insert_cannot_forge_host_binding(identity, monkeypatch, collision, public_fields):
-    from kai_memory.store import cognitive_config
-    from kai_memory.store.cognitive_memory import CognitiveMemoryService
+    from recoleva.store import cognitive_config
+    from recoleva.store.cognitive_memory import CognitiveMemoryService
 
     monkeypatch.setattr(cognitive_config, "get_bool", lambda _name: False)
     existing = row("Atlas")
@@ -276,7 +276,7 @@ async def test_generic_entity_insert_cannot_forge_host_binding(identity, monkeyp
 def test_synthetic_extraction_examples_keep_structured_retention_and_script_contract():
     import json
     from string import Formatter
-    from kai_memory.extraction.memory_extraction import EXTRACTION_PROMPT
+    from recoleva.extraction.memory_extraction import EXTRACTION_PROMPT
 
     # Replacing example identities must preserve every runtime insertion point.
     names = {name for _, name, _, _ in Formatter().parse(EXTRACTION_PROMPT) if name is not None}

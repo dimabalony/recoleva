@@ -11,12 +11,12 @@ import pytest
 from sqlalchemy import inspect, select
 from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
 
-from kai_memory import AgentIdentity, Chat, HostAdapters, MemoryClient
+from recoleva import AgentIdentity, Chat, HostAdapters, MemoryClient
 from memory_test_host import FixedEmbedder
-from kai_memory.procedural_api import RuleCandidate
-from kai_memory.storage.models.cognitive_config import CognitiveConfig
-from kai_memory.storage.models.memory_entity import MemoryEntity
-from kai_memory.storage.models.memory_trace import MemoryTrace
+from recoleva.procedural_api import RuleCandidate
+from recoleva.storage.models.cognitive_config import CognitiveConfig
+from recoleva.storage.models.memory_entity import MemoryEntity
+from recoleva.storage.models.memory_trace import MemoryTrace
 
 pytestmark = pytest.mark.asyncio(loop_scope="session")
 NOW = datetime(2026, 10, 31, tzinfo=UTC)
@@ -196,7 +196,7 @@ async def test_public_extract_mixed_script_has_one_persisted_subject(host, sdk_d
 
 
 async def test_public_persona_composes_persisted_layers_without_inference(host, sdk_db_url, loopback_only):
-    from kai_memory.storage.models.memory_artifact import MemoryArtifact
+    from recoleva.storage.models.memory_artifact import MemoryArtifact
 
     engine = create_async_engine(sdk_db_url)
     factory = async_sessionmaker(engine, expire_on_commit=False)
@@ -265,8 +265,8 @@ async def test_public_persona_composes_persisted_layers_without_inference(host, 
 async def test_priming_completed_rows_survive_real_recovery(
     host, sdk_db_url, loopback_only, monkeypatch, windowed, failure
 ):
-    from kai_memory.retrieval import memory_priming as mp
-    from kai_memory.retrieval.iterative_retrieval import SegmentCue, WindowCues
+    from recoleva.retrieval import memory_priming as mp
+    from recoleva.retrieval.iterative_retrieval import SegmentCue, WindowCues
 
     engine = create_async_engine(sdk_db_url)
     factory = async_sessionmaker(engine, expire_on_commit=False)

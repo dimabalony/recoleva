@@ -8,8 +8,8 @@ from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
 
-from kai_memory.retrieval import memory_priming as _mp
-from kai_memory.retrieval.memory_priming import (
+from recoleva.retrieval import memory_priming as _mp
+from recoleva.retrieval.memory_priming import (
     MemoryPrimingService,
     _compute_access_score,
     _compute_recency_score,
@@ -1018,7 +1018,7 @@ async def test_lowercase_fallback_skipped_when_capitalized_present():
 
 def test_format_trace_entry_recent_no_label():
     """v2a §6.2: recent traces (within min_days) get no relative label."""
-    from kai_memory.retrieval.memory_priming import _format_trace_entry
+    from recoleva.retrieval.memory_priming import _format_trace_entry
 
     now = datetime(2026, 5, 1, 12, 0, tzinfo=UTC)
     trace = _make_trace(content="dog vaccinated")
@@ -1031,7 +1031,7 @@ def test_format_trace_entry_recent_no_label():
 
 
 def test_format_trace_entry_yesterday_label():
-    from kai_memory.retrieval.memory_priming import _format_trace_entry
+    from recoleva.retrieval.memory_priming import _format_trace_entry
 
     now = datetime(2026, 5, 1, 12, 0, tzinfo=UTC)
     trace = _make_trace()
@@ -1042,7 +1042,7 @@ def test_format_trace_entry_yesterday_label():
 
 
 def test_format_trace_entry_days_label():
-    from kai_memory.retrieval.memory_priming import _format_trace_entry
+    from recoleva.retrieval.memory_priming import _format_trace_entry
 
     now = datetime(2026, 5, 1, 12, 0, tzinfo=UTC)
     trace = _make_trace()
@@ -1053,7 +1053,7 @@ def test_format_trace_entry_days_label():
 
 
 def test_format_trace_entry_weeks_label():
-    from kai_memory.retrieval.memory_priming import _format_trace_entry
+    from recoleva.retrieval.memory_priming import _format_trace_entry
 
     now = datetime(2026, 5, 1, 12, 0, tzinfo=UTC)
     trace = _make_trace()
@@ -1064,7 +1064,7 @@ def test_format_trace_entry_weeks_label():
 
 
 def test_format_trace_entry_months_label():
-    from kai_memory.retrieval.memory_priming import _format_trace_entry
+    from recoleva.retrieval.memory_priming import _format_trace_entry
 
     now = datetime(2026, 5, 1, 12, 0, tzinfo=UTC)
     trace = _make_trace()
@@ -1075,7 +1075,7 @@ def test_format_trace_entry_months_label():
 
 
 def test_format_trace_entry_years_label():
-    from kai_memory.retrieval.memory_priming import _format_trace_entry
+    from recoleva.retrieval.memory_priming import _format_trace_entry
 
     now = datetime(2026, 5, 1, 12, 0, tzinfo=UTC)
     trace = _make_trace()
@@ -1087,7 +1087,7 @@ def test_format_trace_entry_years_label():
 
 def test_format_trace_entry_future_no_label():
     """Future timestamps (clock skew) → no label, no crash."""
-    from kai_memory.retrieval.memory_priming import _format_trace_entry
+    from recoleva.retrieval.memory_priming import _format_trace_entry
 
     now = datetime(2026, 5, 1, 12, 0, tzinfo=UTC)
     trace = _make_trace()
@@ -1099,7 +1099,7 @@ def test_format_trace_entry_future_no_label():
 
 def test_format_trace_entry_naive_timestamp_treated_as_utc():
     """Naive timestamps treated as UTC, not crash."""
-    from kai_memory.retrieval.memory_priming import _format_trace_entry
+    from recoleva.retrieval.memory_priming import _format_trace_entry
 
     now = datetime(2026, 5, 1, 12, 0, tzinfo=UTC)
     trace = _make_trace()
@@ -1110,7 +1110,7 @@ def test_format_trace_entry_naive_timestamp_treated_as_utc():
 
 
 def test_format_trace_entry_intention_keeps_action_marker():
-    from kai_memory.retrieval.memory_priming import _format_trace_entry
+    from recoleva.retrieval.memory_priming import _format_trace_entry
 
     now = datetime(2026, 5, 1, 12, 0, tzinfo=UTC)
     trace = _make_trace()
@@ -1320,7 +1320,7 @@ def test_lowercase_tokens_filters_cyrillic_function_words():
     in romanization.py. Without reusing them, every Russian message
     triggers spurious DB lookups.
     """
-    from kai_memory.retrieval.memory_priming import _extract_lowercase_tokens
+    from recoleva.retrieval.memory_priming import _extract_lowercase_tokens
 
     msg = "она и он встретили его в парке или там"
     tokens = _extract_lowercase_tokens(msg)
@@ -1331,7 +1331,7 @@ def test_lowercase_tokens_filters_cyrillic_function_words():
 
 def test_lowercase_tokens_keeps_legit_content_words():
     """Sanity: stopword filtering doesn't drop genuine content."""
-    from kai_memory.retrieval.memory_priming import _extract_lowercase_tokens
+    from recoleva.retrieval.memory_priming import _extract_lowercase_tokens
 
     msg = "луна побежала за нора"
     tokens = _extract_lowercase_tokens(msg)
@@ -1347,7 +1347,7 @@ def test_finite_helper_coerces_non_finite_to_zero():
     """Pure helper test — keeps the contract local."""
     import math
 
-    from kai_memory.retrieval.memory_priming import _finite
+    from recoleva.retrieval.memory_priming import _finite
 
     assert _finite(0.84) == 0.84
     assert _finite(0) == 0.0
@@ -1497,7 +1497,7 @@ _LEGACY_5 = ("semantic", "graph", "recency", "access", "arousal")
 
 
 def test_default_retrieval_weights_salience_is_zero():
-    from kai_memory.store.cognitive_memory_constants import DEFAULT_RETRIEVAL_WEIGHTS
+    from recoleva.store.cognitive_memory_constants import DEFAULT_RETRIEVAL_WEIGHTS
 
     assert DEFAULT_RETRIEVAL_WEIGHTS["salience"] == 0.0
     # adding the 0.0 salience weight doesn't change the total (still ~1.0 over the 5)
@@ -1507,7 +1507,7 @@ def test_default_retrieval_weights_salience_is_zero():
 
 
 def test_weighted_component_score_salience_zero_is_bit_identical():
-    from kai_memory.retrieval.memory_priming import weighted_component_score
+    from recoleva.retrieval.memory_priming import weighted_component_score
 
     comps = {"semantic": 0.8, "graph": 0.4, "recency": 0.6, "access": 0.3, "arousal": 0.2, "salience": 0.9}
     weights = {"semantic": 0.35, "graph": 0.25, "recency": 0.15, "access": 0.15, "arousal": 0.10, "salience": 0.0}
@@ -1520,7 +1520,7 @@ def test_weighted_component_score_salience_zero_is_bit_identical():
 
 
 def test_weighted_component_score_salience_positive_adds_term():
-    from kai_memory.retrieval.memory_priming import weighted_component_score
+    from recoleva.retrieval.memory_priming import weighted_component_score
 
     comps = {"semantic": 0.8, "graph": 0.0, "recency": 0.0, "access": 0.0, "arousal": 0.0, "salience": 1.0}
     weights = {"semantic": 0.5, "graph": 0.0, "recency": 0.0, "access": 0.0, "arousal": 0.0, "salience": 0.5}
@@ -1528,7 +1528,7 @@ def test_weighted_component_score_salience_positive_adds_term():
 
 
 def test_compute_salience_score_clamps_and_coerces():
-    from kai_memory.retrieval.memory_priming import _compute_salience_score
+    from recoleva.retrieval.memory_priming import _compute_salience_score
 
     assert _compute_salience_score(_make_trace(salience=0.7)) == pytest.approx(0.7)
     assert _compute_salience_score(_make_trace(salience=1.9)) == 1.0  # clamped to [0,1]
@@ -1574,7 +1574,7 @@ def test_score_candidates_higher_salience_outscores_when_weighted():
 
 
 def _stubbed_priming_service(override=None):
-    with patch("kai_memory.retrieval.memory_priming.CognitiveMemoryService"):
+    with patch("recoleva.retrieval.memory_priming.CognitiveMemoryService"):
         if override is None:
             svc = MemoryPrimingService(AsyncMock())
         else:
@@ -1679,7 +1679,7 @@ async def test_gather_intention_preserves_earned_semantic_score():
 
 
 def test_default_intention_weight_is_sized_against_a_real_composite():
-    from kai_memory.store.cognitive_memory_constants import DEFAULT_RETRIEVAL_WEIGHTS
+    from recoleva.store.cognitive_memory_constants import DEFAULT_RETRIEVAL_WEIGHTS
 
     w = DEFAULT_RETRIEVAL_WEIGHTS["intention"]
     assert w > 0.0  # intentions must remain servable — do NOT zero them out
@@ -1693,7 +1693,7 @@ def test_default_intention_weight_is_sized_against_a_real_composite():
 
 
 def test_weighted_component_score_respects_intention_weight():
-    from kai_memory.retrieval.memory_priming import weighted_component_score
+    from recoleva.retrieval.memory_priming import weighted_component_score
 
     comps = {"semantic": 0.0, "graph": 0.0, "recency": 0.0, "access": 0.0, "arousal": 0.0, "intention": 1.0}
     weights = {"semantic": 0.35, "graph": 0.25, "recency": 0.15, "access": 0.15, "arousal": 0.10, "intention": 0.15}
@@ -1713,7 +1713,7 @@ def test_intention_no_longer_outranks_a_genuinely_answering_trace():
     Uses DEFAULT_RETRIEVAL_WEIGHTS deliberately: this pins the weight we ship,
     so retuning `intention` upward past the crowding-out point fails here.
     """
-    from kai_memory.store.cognitive_memory_constants import DEFAULT_RETRIEVAL_WEIGHTS
+    from recoleva.store.cognitive_memory_constants import DEFAULT_RETRIEVAL_WEIGHTS
 
     svc = MemoryPrimingService(AsyncMock())
     now = datetime.now(UTC)
@@ -1736,7 +1736,7 @@ def test_intention_still_surfaces_over_a_weak_match():
     still be servable — the fix must not amount to zeroing Path 4 out. A fresh
     relevant intention still beats a weak-but-sticky trace (the ~59% band at
     top_score ~0.34) at the shipped defaults."""
-    from kai_memory.store.cognitive_memory_constants import DEFAULT_RETRIEVAL_WEIGHTS
+    from recoleva.store.cognitive_memory_constants import DEFAULT_RETRIEVAL_WEIGHTS
 
     svc = MemoryPrimingService(AsyncMock())
     now = datetime.now(UTC)

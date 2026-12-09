@@ -13,7 +13,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from kai_memory.procedural import procedural_serving as ps
+from recoleva.procedural import procedural_serving as ps
 from memory_test_support import ChatContext
 
 
@@ -72,7 +72,7 @@ def test_group_serving_in_origin_conversation():
 
     Everyone in that conversation witnessed the correction, so re-surfacing it there
     discloses nothing. Before DB-436 this returned False and rule serving was dead:
-    every rule mints `group_safe: False` and Kai's traffic is ~all groups.
+    every rule mints `group_safe: False` and the host's traffic is ~all groups.
     """
     rule = _proc(scope={"person": None, "venue": "any", "group_safe": False}, source_chat_ids=["-100:7"])
     origin = _ctx(is_group=True, chat_id=-100, topic_id=7)

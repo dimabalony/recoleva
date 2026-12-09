@@ -23,12 +23,12 @@ from sqlalchemy import BigInteger
 from sqlalchemy.dialects import postgresql
 from sqlalchemy.dialects.postgresql import JSONB
 
-from kai_memory.storage.models.memory_trace import MemoryTrace
-from kai_memory.store import cognitive_config
+from recoleva.storage.models.memory_trace import MemoryTrace
+from recoleva.store import cognitive_config
 from memory_test_support import ChatContext
-from kai_memory.extraction.memory_extraction import ExtractionService
-from kai_memory.store.cognitive_memory import CognitiveMemoryService
-from kai_memory.store.cognitive_memory_constants import VALID_ENTITY_TYPES
+from recoleva.extraction.memory_extraction import ExtractionService
+from recoleva.store.cognitive_memory import CognitiveMemoryService
+from recoleva.store.cognitive_memory_constants import VALID_ENTITY_TYPES
 
 
 @pytest.fixture(autouse=True)
@@ -92,7 +92,7 @@ _TM = {
 
 async def _store(session, **kwargs):
     with patch(
-        "kai_memory.store.cognitive_memory.generate_embedding",
+        "recoleva.store.cognitive_memory.generate_embedding",
         return_value=[0.1] * 1536,
     ):
         svc = CognitiveMemoryService(session)
@@ -177,7 +177,7 @@ async def test_invalidate_trace_omits_source_when_flag_off():
 
 
 def test_agent_is_a_valid_entity_type():
-    """`agent` joins the EntityType set so Kai-the-assistant has a real type."""
+    """`agent` joins the EntityType set so Demo-the-assistant has a real type."""
     assert "agent" in VALID_ENTITY_TYPES
 
 
@@ -191,8 +191,8 @@ def test_entity_type_definitions_stay_in_sync():
     """
     import typing
 
-    from kai_memory.store.cognitive_memory_constants import EntityType as ConstType
-    from kai_memory.types import EntityType as ProducerType
+    from recoleva.store.cognitive_memory_constants import EntityType as ConstType
+    from recoleva.types import EntityType as ProducerType
 
     const_literal = set(typing.get_args(ConstType))
     producer_literal = set(typing.get_args(ProducerType))
@@ -206,7 +206,7 @@ def test_prompt_entity_type_list_includes_agent():
     'agent' because "the agent's memories" already appears in the prompt; this
     pins it to the comma-separated type list so Haiku is actually told to emit it.
     """
-    from kai_memory.extraction.memory_extraction import EXTRACTION_PROMPT
+    from recoleva.extraction.memory_extraction import EXTRACTION_PROMPT
 
     assert "group, agent" in EXTRACTION_PROMPT
 
@@ -218,8 +218,8 @@ async def test_store_item_agent_entity_passes_through_not_coerced():
     Configured self identity now has a separate resolver, tested in DB-869.
 
     Before INC 1, ``agent`` was unknown → coerced to 'topic' (memory_extraction
-    .py:615) / 'person' (:493), collapsing Kai-the-assistant into a person named
-    Kai. The resolver keys on (name.lower(), entity_type), so a real 'agent' type
+    .py:615) / 'person' (:493), collapsing Demo-the-assistant into a person named
+    Demo. The resolver keys on (name.lower(), entity_type), so a real 'agent' type
     keeps it distinct.
     """
     session = AsyncMock()
@@ -258,7 +258,7 @@ async def test_store_item_agent_entity_passes_through_not_coerced():
 
 def test_build_typed_metadata_full_shape():
     """Populated item → the full §1.1 reserved-key blob."""
-    from kai_memory.extraction.memory_extraction import _build_typed_metadata
+    from recoleva.extraction.memory_extraction import _build_typed_metadata
 
     item = {
         "facts": [{"field": "role", "value": "founder", "polarity": "is"}],
@@ -283,7 +283,7 @@ def test_build_typed_metadata_full_shape():
 
 def test_build_typed_metadata_graceful_on_empty_item():
     """Missing keys → empty defaults, never an error (R3)."""
-    from kai_memory.extraction.memory_extraction import _build_typed_metadata
+    from recoleva.extraction.memory_extraction import _build_typed_metadata
 
     tm = _build_typed_metadata({})
     assert tm["schema_version"] == 3
@@ -299,7 +299,7 @@ def test_build_typed_metadata_graceful_on_empty_item():
 
 def test_build_typed_metadata_credential_term_marked_ineligible():
     """is_entity_eligible=false survives (credential-term guard for A/INC 5)."""
-    from kai_memory.extraction.memory_extraction import _build_typed_metadata
+    from recoleva.extraction.memory_extraction import _build_typed_metadata
 
     assert _build_typed_metadata({"is_entity_eligible": False})["is_entity_eligible"] is False
 
@@ -310,7 +310,7 @@ def test_build_typed_metadata_coerces_string_false_eligibility():
     is_entity_eligible is the credential-term guard; mislabeling a secret token
     as eligible (false-negative) is the dangerous direction (codex/CR review).
     """
-    from kai_memory.extraction.memory_extraction import _build_typed_metadata
+    from recoleva.extraction.memory_extraction import _build_typed_metadata
 
     assert _build_typed_metadata({"is_entity_eligible": "false"})["is_entity_eligible"] is False
     assert _build_typed_metadata({"is_entity_eligible": "False"})["is_entity_eligible"] is False
@@ -327,7 +327,7 @@ def test_build_typed_metadata_coerces_non_list_slots():
     non-list (``facts="x"``, ``relationships={...}``) would persist a malformed
     blob that downstream deterministic aggregation cannot read.
     """
-    from kai_memory.extraction.memory_extraction import _build_typed_metadata
+    from recoleva.extraction.memory_extraction import _build_typed_metadata
 
     tm = _build_typed_metadata(
         {
@@ -345,7 +345,7 @@ def test_build_typed_metadata_coerces_non_list_slots():
 
 def test_build_typed_metadata_drops_none_entries_in_list():
     """None entries inside an otherwise-valid list-slot are dropped (normalize garbage)."""
-    from kai_memory.extraction.memory_extraction import _build_typed_metadata
+    from recoleva.extraction.memory_extraction import _build_typed_metadata
 
     tm = _build_typed_metadata({"facts": [{"field": "role"}, None, {"field": "city"}]})
     assert tm["facts"] == [{"field": "role"}, {"field": "city"}]
@@ -353,7 +353,7 @@ def test_build_typed_metadata_drops_none_entries_in_list():
 
 def test_build_typed_metadata_none_slots_still_empty_list():
     """Explicit null list-slots stay [] (the original `or []` contract holds)."""
-    from kai_memory.extraction.memory_extraction import _build_typed_metadata
+    from recoleva.extraction.memory_extraction import _build_typed_metadata
 
     tm = _build_typed_metadata({"facts": None, "entities": None, "relationships": None, "events": None})
     assert tm["facts"] == []
@@ -370,7 +370,7 @@ def test_build_typed_metadata_coerces_confidence_to_float_or_none():
     float clamped to [0,1]; non-numeric / bool / NaN → None. Both the top-level
     slot and quality.extraction_confidence carry the coerced value.
     """
-    from kai_memory.extraction.memory_extraction import _build_typed_metadata
+    from recoleva.extraction.memory_extraction import _build_typed_metadata
 
     assert _build_typed_metadata({"confidence": "0.85"})["confidence"] == 0.85
     assert _build_typed_metadata({"confidence": 0.5})["confidence"] == 0.5
@@ -387,7 +387,7 @@ def test_scrub_typed_metadata_redacts_nested_secrets():
     """Secrets in the typed_metadata blob are scrubbed before persistence, like
     content (CR 3356167732). Recurses dict/list values; keys and non-strings
     are left intact."""
-    from kai_memory.store.cognitive_memory import _scrub_typed_metadata
+    from recoleva.store.cognitive_memory import _scrub_typed_metadata
 
     blob = {
         "schema_version": 1,
@@ -466,7 +466,7 @@ async def test_store_item_stamps_l2_invalidation_source_on_contradiction():
 
 def test_prompt_requests_facts_relationships_and_eligibility():
     """The additive prompt asks Haiku for the new typed_metadata fields."""
-    from kai_memory.extraction.memory_extraction import EXTRACTION_PROMPT
+    from recoleva.extraction.memory_extraction import EXTRACTION_PROMPT
 
     assert "is_entity_eligible" in EXTRACTION_PROMPT
     assert "polarity" in EXTRACTION_PROMPT  # facts[] structure
@@ -479,7 +479,7 @@ def test_prompt_requests_facts_relationships_and_eligibility():
 @pytest.mark.asyncio
 async def test_self_reflect_stamps_l3_self_reflect_source_path():
     """L3 self-reflection traces carry source_path='l3_self_reflect' (empty blob)."""
-    from kai_memory.consolidation.consolidation import _self_reflect
+    from recoleva.consolidation.consolidation import _self_reflect
 
     session = AsyncMock()
     trace = MagicMock()
@@ -497,8 +497,8 @@ async def test_self_reflect_stamps_l3_self_reflect_source_path():
     mock_trace = MagicMock()
     mock_trace.id = uuid.uuid4()
     with (
-        patch("kai_memory.consolidation.consolidation._call_sonnet", return_value=reflection_items),
-        patch("kai_memory.consolidation.consolidation.CognitiveMemoryService") as mock_svc_cls,
+        patch("recoleva.consolidation.consolidation._call_sonnet", return_value=reflection_items),
+        patch("recoleva.consolidation.consolidation.CognitiveMemoryService") as mock_svc_cls,
     ):
         mock_svc = AsyncMock()
         mock_svc.store_trace = AsyncMock(return_value=mock_trace)
@@ -512,7 +512,7 @@ async def test_self_reflect_stamps_l3_self_reflect_source_path():
 @pytest.mark.asyncio
 async def test_detect_contradictions_stamps_l3_batch_invalidation_source():
     """L3-batch contradiction edges are stamped invalidation_source='l3_batch'."""
-    from kai_memory.consolidation.consolidation import _detect_contradictions
+    from recoleva.consolidation.consolidation import _detect_contradictions
 
     new_id, old_id = uuid.uuid4(), uuid.uuid4()
     new_trace = MagicMock()
@@ -532,11 +532,11 @@ async def test_detect_contradictions_stamps_l3_batch_invalidation_source():
     sonnet_item = [{"new_trace_id": str(new_id), "contradicts_trace_id": str(old_id), "confidence": 0.9}]
     with (
         patch(
-            "kai_memory.consolidation.consolidation.generate_embeddings_batch",
+            "recoleva.consolidation.consolidation.generate_embeddings_batch",
             AsyncMock(return_value=[[0.1] * 1536]),
         ),
-        patch("kai_memory.consolidation.consolidation._call_sonnet", return_value=sonnet_item),
-        patch("kai_memory.consolidation.consolidation.CognitiveMemoryService") as mock_svc_cls,
+        patch("recoleva.consolidation.consolidation._call_sonnet", return_value=sonnet_item),
+        patch("recoleva.consolidation.consolidation.CognitiveMemoryService") as mock_svc_cls,
     ):
         mock_svc = AsyncMock()
         mock_svc.search_traces_by_vector = AsyncMock(return_value=[(existing, 0.9)])
@@ -554,7 +554,7 @@ async def test_detect_contradictions_stamps_l3_batch_invalidation_source():
 
 def test_extraction_prompt_asks_for_subject_per_fact():
     """The facts spec must request a per-fact subject (entity the fact is about)."""
-    from kai_memory.extraction.memory_extraction import EXTRACTION_PROMPT
+    from recoleva.extraction.memory_extraction import EXTRACTION_PROMPT
 
     assert "ENTITY NAME the fact is" in EXTRACTION_PROMPT
     assert '"subject": "Misha", "field": "role"' in EXTRACTION_PROMPT  # example updated

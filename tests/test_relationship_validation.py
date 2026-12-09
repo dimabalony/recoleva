@@ -5,8 +5,8 @@ import uuid
 
 import pytest
 
-from kai_memory.storage.models.memory_entity import MemoryEntity
-from kai_memory.consolidation import consolidation
+from recoleva.storage.models.memory_entity import MemoryEntity
+from recoleva.consolidation import consolidation
 
 
 def _entity(entity_id: uuid.UUID, name: str, entity_type: str) -> MemoryEntity:

@@ -16,13 +16,13 @@ from unittest.mock import AsyncMock, MagicMock
 
 import pytest
 
-from kai_memory.store import cognitive_config
-from kai_memory.artifacts.producer import ProducerSubject, compute_content_hash
-from kai_memory.artifacts.producers.trait_producer import (
+from recoleva.store import cognitive_config
+from recoleva.artifacts.producer import ProducerSubject, compute_content_hash
+from recoleva.artifacts.producers.trait_producer import (
     TraitProducer,
     _parse_trait_response,
 )
-from kai_memory.artifacts.types import ProducedArtifact
+from recoleva.artifacts.types import ProducedArtifact
 
 
 # ── parser ─────────────────────────────────────────────────
@@ -167,15 +167,15 @@ async def test_produce_payload_validates_against_schema() -> None:
 # ── discover_subjects capacity logic ───────────────────────
 
 
-async def test_discover_subjects_skips_when_no_kai_self() -> None:
+async def test_discover_subjects_skips_when_no_agent_self() -> None:
     producer = TraitProducer()
 
     async def _no_self(session):
         return None
 
-    producer._get_kai_self_entity_id = _no_self  # type: ignore[method-assign]
-    # _demote_below_threshold runs first (before the kai-self lookup);
-    # _expire_stale_traits would run after but kai_self_id=None short-circuits.
+    producer._get_agent_self_entity_id = _no_self  # type: ignore[method-assign]
+    # _demote_below_threshold runs first (before the agent-self lookup);
+    # _expire_stale_traits would run after but agent_self_id=None short-circuits.
     # Mock execute to return rowcount 0 for the single decay UPDATE.
     session = MagicMock()
     decay_result = MagicMock()
@@ -193,7 +193,7 @@ async def test_discover_subjects_respects_cap_for_fresh_dimensions() -> None:
     async def _self(session):
         return agent_id
 
-    producer._get_kai_self_entity_id = _self  # type: ignore[method-assign]
+    producer._get_agent_self_entity_id = _self  # type: ignore[method-assign]
 
     # Decay UPDATE (rowcount 0)
     decay_result = MagicMock()
@@ -221,7 +221,7 @@ async def test_discover_subjects_respects_cap_for_fresh_dimensions() -> None:
     # Order in producer: decay → expire-stale → active_dims → patterns → traces.
     # discover_subjects executes (in order):
     #   1. _demote_below_threshold UPDATE         → decay_result
-    #   2. _get_kai_self_entity_id                → mocked to bypass execute
+    #   2. _get_agent_self_entity_id                → mocked to bypass execute
     #   3. _expire_stale_traits UPDATE..RETURNING → expire_result (0 rows)
     #   4. _fetch_active_patterns                 → patterns_result
     #   5. _fetch_recent_traces                   → traces_result
@@ -435,7 +435,7 @@ async def test_supersede_drift_uses_base_path() -> None:
 
     # If super().supersede is invoked, it'll hit the real machinery — but
     # we can detect it by patching the BaseProducer method.
-    from kai_memory.artifacts import producer as producer_module
+    from recoleva.artifacts import producer as producer_module
 
     called = {"flag": False}
 
@@ -443,7 +443,7 @@ async def test_supersede_drift_uses_base_path() -> None:
 
     async def fake_super(self, session, prev_arg, new_arg, run_id):
         called["flag"] = True
-        from kai_memory.artifacts.types import ChangesMadeEntry
+        from recoleva.artifacts.types import ChangesMadeEntry
 
         return ChangesMadeEntry(
             action="supersede",
@@ -485,7 +485,7 @@ async def test_capacity_drop_emits_info_log(caplog: pytest.LogCaptureFixture) ->
     async def _self(session):
         return agent_id
 
-    producer._get_kai_self_entity_id = _self  # type: ignore[method-assign]
+    producer._get_agent_self_entity_id = _self  # type: ignore[method-assign]
 
     decay_result = MagicMock()
     decay_result.rowcount = 0
@@ -555,7 +555,7 @@ async def test_call_sonnet_uses_8192_max_tokens() -> None:
     Bumped together with IdentityRecord and StanceProducer — all three
     used 2048 and showed 0-output on prod from silent JSON truncation.
     """
-    from kai_memory.artifacts.producers import trait_producer as tp_module
+    from recoleva.artifacts.producers import trait_producer as tp_module
 
     captured: dict[str, object] = {}
 

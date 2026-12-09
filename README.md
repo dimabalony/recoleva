@@ -21,14 +21,15 @@ the models, conversation history and access policy.
 ## Install
 
 Requires Python 3.13+, PostgreSQL with pgvector, and an embedder that returns
-1536-dimensional vectors. The demo below uses PostgreSQL 15.
+1536-dimensional vectors. The demo below uses PostgreSQL 15. From a source checkout, run:
 
 ```sh
-python -m pip install "recoleva @ https://github.com/dimabalony/recoleva/releases/download/v0.3.0/recoleva-0.3.0-py3-none-any.whl"
+python -m pip install .
 ```
 
-The [v0.3.0 release](https://github.com/dimabalony/recoleva/releases/tag/v0.3.0)
-includes the wheel, source distribution, checksums and verification receipts.
+Upgrading from 0.3.0 requires changing the top-level package in all SDK
+imports to `recoleva`. For example, use `from recoleva import MemoryClient`.
+The demo uses the SDK installed from the same checkout.
 
 ## Try it locally
 
@@ -45,7 +46,7 @@ git clone https://github.com/dimabalony/recoleva.git
 cd recoleva
 python3.13 -m venv .venv
 . .venv/bin/activate
-python -m pip install "recoleva @ https://github.com/dimabalony/recoleva/releases/download/v0.3.0/recoleva-0.3.0-py3-none-any.whl"
+python -m pip install .
 
 docker run --detach --rm --name recoleva-demo \
   -e POSTGRES_PASSWORD=demo \
@@ -98,7 +99,7 @@ Reuse one client per store. `record_message()` writes to your history adapter;
 context and settle it after your application delivers the answer:
 
 ```python
-from kai_memory import Chat, MemoryClient
+from recoleva import Chat, MemoryClient
 
 
 async def answer(memory: MemoryClient, chat: Chat, question: str, deliver):
@@ -120,7 +121,7 @@ work; your application manages its database engine and history lifecycle.
 
 ## Explore
 
-- [Public API and adapter contracts](src/kai_memory/sdk.py)
+- [Public API and adapter contracts](src/recoleva/sdk.py)
 - [Storage upgrade example](examples/storage_upgrade.py)
 - [Tests and verification](CONTRIBUTING.md) · [CI workflow](.github/workflows/test.yml)
 - [Changelog](CHANGELOG.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md)

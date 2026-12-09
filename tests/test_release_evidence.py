@@ -41,18 +41,18 @@ def test_receipt_counts_executed_cases_instead_of_summary_attributes(tmp_path):
 def test_installed_payload_inventory_refuses_byte_or_ownership_drift(
     tmp_path, monkeypatch, mutation
 ):
-    package = tmp_path / "site-packages/kai_memory"
+    package = tmp_path / "site-packages/recoleva"
     package.mkdir(parents=True)
     (package / "__init__.py").write_text("API=2\n")
     monkeypatch.setitem(
         sys.modules,
-        "kai_memory",
+        "recoleva",
         SimpleNamespace(__file__=str(package / "__init__.py")),
     )
     monkeypatch.setattr(sys, "prefix", str(tmp_path))
     wheel = tmp_path / "recoleva-0.3.0-py3-none-any.whl"
     with zipfile.ZipFile(wheel, "w") as archive:
-        archive.writestr("kai_memory/__init__.py", "API=2\n")
+        archive.writestr("recoleva/__init__.py", "API=2\n")
     assert evidence.installed_payloads(wheel)
     if mutation == "changed":
         (package / "__init__.py").write_text("API=9\n")
@@ -67,15 +67,15 @@ def test_installed_payload_inventory_refuses_byte_or_ownership_drift(
 @pytest.mark.parametrize(
     "name",
     [
-        "./kai_memory/__init__.py",
-        "kai_memory/../evil.py",
-        "kai_memory/eval/__init__.py",
+        "./recoleva/__init__.py",
+        "recoleva/../evil.py",
+        "recoleva/eval/__init__.py",
     ],
 )
 def test_wheel_paths_and_evaluation_are_rejected(tmp_path, name):
     wheel = tmp_path / "recoleva-0.3.0-py3-none-any.whl"
     with zipfile.ZipFile(wheel, "w") as archive:
-        archive.writestr("kai_memory/__init__.py", "")
+        archive.writestr("recoleva/__init__.py", "")
         archive.writestr(name, "")
     with pytest.raises(ValueError, match="unsafe|evaluation"):
         evidence.installed_payloads(wheel)
@@ -96,7 +96,7 @@ def test_expected_failure_is_distinct_and_cannot_qualify_postgres(tmp_path):
     "name",
     [
         "other.dist-info/entry_points.txt",
-        "kai_memory/other.dist-info/entry_points.txt",
+        "recoleva/other.dist-info/entry_points.txt",
         "recoleva-0.3.1.dist-info/entry_points.txt",
         "nested/recoleva-0.3.0.dist-info/entry_points.txt",
         "recoleva-0.3.0.dist-info/other.dist-info/entry_points.txt",
@@ -106,7 +106,7 @@ def test_expected_failure_is_distinct_and_cannot_qualify_postgres(tmp_path):
 def test_foreign_or_indirect_wheel_payload_is_rejected(tmp_path, name):
     wheel = tmp_path / "recoleva-0.3.0-py3-none-any.whl"
     with zipfile.ZipFile(wheel, "w") as archive:
-        archive.writestr("kai_memory/__init__.py", "")
+        archive.writestr("recoleva/__init__.py", "")
         archive.writestr(name, "injected")
     with pytest.raises(ValueError, match="unreviewed installation payload|unsafe"):
         evidence.installed_payloads(wheel)
@@ -151,12 +151,12 @@ def test_wheel_cannot_hide_duplicate_or_link_payload(tmp_path, kind):
 
     wheel = tmp_path / "recoleva-0.3.0-py3-none-any.whl"
     with zipfile.ZipFile(wheel, "w") as archive:
-        archive.writestr("kai_memory/__init__.py", "")
+        archive.writestr("recoleva/__init__.py", "")
         if kind == "duplicate":
             with pytest.warns(UserWarning, match="Duplicate"):
-                archive.writestr("kai_memory/__init__.py", "")
+                archive.writestr("recoleva/__init__.py", "")
         else:
-            info = zipfile.ZipInfo("kai_memory/link.py")
+            info = zipfile.ZipInfo("recoleva/link.py")
             info.create_system = 3
             info.external_attr = (stat.S_IFLNK | 0o777) << 16
             archive.writestr(info, "__init__.py")

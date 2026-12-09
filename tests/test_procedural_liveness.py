@@ -10,7 +10,7 @@ from __future__ import annotations
 
 import pytest
 
-from kai_memory.procedural_liveness import STALE_DAYS, is_stale
+from recoleva.procedural_liveness import STALE_DAYS, is_stale
 
 
 def test_rules_with_none_active_past_the_window_is_stale():

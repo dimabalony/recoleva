@@ -7,7 +7,7 @@ from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
 
-from kai_memory import subject_backfill as bf
+from recoleva import subject_backfill as bf
 
 pytestmark = pytest.mark.asyncio
 
@@ -148,7 +148,7 @@ async def test_haiku_subject_assigner_parses_names(monkeypatch):
     async def fake_call(*a, **k):
         return '[{"field":"role","value":"founder","subject":"Misha"},{"field":"city","value":"Corfu","subject":null}]'
 
-    monkeypatch.setattr("kai_memory.ports.call_llm_text", fake_call)
+    monkeypatch.setattr("recoleva.ports.call_llm_text", fake_call)
     out = await bf.haiku_subject_assigner("Misha founded it in Corfu", facts, [_Ent("Misha")], provider=object())
     assert out == ["Misha", None]
 

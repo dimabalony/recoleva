@@ -19,7 +19,7 @@ from unittest.mock import patch
 
 import pytest
 
-from kai_memory.consolidation.consolidation import (
+from recoleva.consolidation.consolidation import (
     _RELATIONSHIP_PREDICATE_ALLOWLIST,
     _DIRECTION_EXAMPLES,
     _classify_pair_relationship,
@@ -80,7 +80,7 @@ def test_direction_examples_cover_known_inversion_traps() -> None:
     at least once on prod.
     """
     examples_text = "\n".join(_DIRECTION_EXAMPLES)
-    assert "user_of" in examples_text, "Kai user_of trap missing — saw 'Kai user_of Elena'"
+    assert "user_of" in examples_text, "Demo user_of trap missing — saw 'Demo user_of Elena'"
     assert "hometown_of" in examples_text, "Minsk/Katya direction trap missing"
     assert "part_of" in examples_text, "Indonesia/Corfu hierarchy trap missing"
     assert "owner_of" in examples_text, "облачками/Olga owner_of trap missing"
@@ -123,7 +123,7 @@ def test_classifier_prompt_embeds_allowlist_block() -> None:
         captured["prompt"] = prompt
         return '{"relationship_type": "no_relationship"}'
 
-    with patch("kai_memory.consolidation.consolidation._call_sonnet_text", side_effect=fake_call):
+    with patch("recoleva.consolidation.consolidation._call_sonnet_text", side_effect=fake_call):
         result = asyncio.run(_classify_pair_relationship(_make_pair()))
 
     assert result is None  # no_relationship → returns None
@@ -143,7 +143,7 @@ def test_classifier_prompt_includes_reject_instruction() -> None:
         captured["prompt"] = prompt
         return "null"
 
-    with patch("kai_memory.consolidation.consolidation._call_sonnet_text", side_effect=fake_call):
+    with patch("recoleva.consolidation.consolidation._call_sonnet_text", side_effect=fake_call):
         asyncio.run(_classify_pair_relationship(_make_pair()))
 
     prompt = captured["prompt"]
@@ -161,7 +161,7 @@ def test_classifier_prompt_includes_direction_examples() -> None:
         captured["prompt"] = prompt
         return "null"
 
-    with patch("kai_memory.consolidation.consolidation._call_sonnet_text", side_effect=fake_call):
+    with patch("recoleva.consolidation.consolidation._call_sonnet_text", side_effect=fake_call):
         asyncio.run(_classify_pair_relationship(_make_pair()))
 
     prompt = captured["prompt"]
@@ -178,7 +178,7 @@ def test_classifier_returns_none_on_no_relationship_token() -> None:
     async def fake_call(_prompt: str, _span: str, *, thinking_mode: str = "adaptive") -> str:
         return '{"relationship_type": "no_relationship", "confidence": 0.0}'
 
-    with patch("kai_memory.consolidation.consolidation._call_sonnet_text", side_effect=fake_call):
+    with patch("recoleva.consolidation.consolidation._call_sonnet_text", side_effect=fake_call):
         result = asyncio.run(_classify_pair_relationship(_make_pair()))
 
     assert result is None
@@ -193,7 +193,7 @@ def test_classifier_accepts_canonical_predicate_unchanged() -> None:
             '"confidence": 0.9, "conflict_action": "none", "conflicts_with": []}'
         )
 
-    with patch("kai_memory.consolidation.consolidation._call_sonnet_text", side_effect=fake_call):
+    with patch("recoleva.consolidation.consolidation._call_sonnet_text", side_effect=fake_call):
         result = asyncio.run(_classify_pair_relationship(_make_pair()))
 
     assert result is not None

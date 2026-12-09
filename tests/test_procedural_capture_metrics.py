@@ -6,8 +6,8 @@ from unittest.mock import AsyncMock, Mock
 
 import pytest
 
-from kai_memory import ports
-from kai_memory.procedural import rule_capture
+from recoleva import ports
+from recoleva.procedural import rule_capture
 
 
 @pytest.mark.parametrize("acquired", [True, False])

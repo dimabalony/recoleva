@@ -15,7 +15,7 @@ from pydantic import ValidationError
 
 
 def test_imports_from_module() -> None:
-    from kai_memory.artifact_schemas import (
+    from recoleva.artifact_schemas import (
         ContrastiveMapMember,
         ContrastiveMapPayload,
         CueMappingPayload,
@@ -42,7 +42,7 @@ def test_imports_from_module() -> None:
 
 
 def test_identity_record_payload_minimal() -> None:
-    from kai_memory.artifact_schemas import IdentityRecordPayload
+    from recoleva.artifact_schemas import IdentityRecordPayload
 
     payload = IdentityRecordPayload(
         subject_entity_id=uuid.uuid4(),
@@ -59,7 +59,7 @@ def test_identity_record_payload_minimal() -> None:
 
 
 def test_identity_record_schema_version_locked() -> None:
-    from kai_memory.artifact_schemas import IdentityRecordPayload
+    from recoleva.artifact_schemas import IdentityRecordPayload
 
     with pytest.raises(ValidationError):
         IdentityRecordPayload(
@@ -75,7 +75,7 @@ def test_identity_record_schema_version_locked() -> None:
 
 
 def test_identity_record_direction_enum() -> None:
-    from kai_memory.artifact_schemas import IdentityRecordPayload
+    from recoleva.artifact_schemas import IdentityRecordPayload
 
     with pytest.raises(ValidationError):
         IdentityRecordPayload(
@@ -91,7 +91,7 @@ def test_identity_record_direction_enum() -> None:
 
 def test_identity_record_magnitude_bounded() -> None:
     """Magnitude is a float in [0.0, 1.0]; values outside the range fail."""
-    from kai_memory.artifact_schemas import IdentityRecordPayload
+    from recoleva.artifact_schemas import IdentityRecordPayload
 
     for bad in (-0.1, 1.5):
         with pytest.raises(ValidationError):
@@ -107,7 +107,7 @@ def test_identity_record_magnitude_bounded() -> None:
 
 
 def test_entity_schema_payload_minimal() -> None:
-    from kai_memory.artifact_schemas import EntitySchemaPayload
+    from recoleva.artifact_schemas import EntitySchemaPayload
 
     payload = EntitySchemaPayload(
         canonical_name="Луна",
@@ -123,7 +123,7 @@ def test_entity_schema_payload_minimal() -> None:
 
 
 def test_entity_schema_payload_with_relationships() -> None:
-    from kai_memory.artifact_schemas import EntitySchemaPayload, RelationshipRef
+    from recoleva.artifact_schemas import EntitySchemaPayload, RelationshipRef
 
     target = uuid.uuid4()
     payload = EntitySchemaPayload(
@@ -140,7 +140,7 @@ def test_entity_schema_payload_with_relationships() -> None:
 
 
 def test_contrastive_map_payload_with_forward_ref() -> None:
-    from kai_memory.artifact_schemas import (
+    from recoleva.artifact_schemas import (
         ContrastiveMapMember,
         ContrastiveMapPayload,
     )
@@ -159,7 +159,7 @@ def test_contrastive_map_payload_with_forward_ref() -> None:
 
 
 def test_cue_mapping_payload() -> None:
-    from kai_memory.artifact_schemas import CueMappingPayload
+    from recoleva.artifact_schemas import CueMappingPayload
 
     target = uuid.uuid4()
     payload = CueMappingPayload(
@@ -175,7 +175,7 @@ def test_cue_mapping_payload() -> None:
 
 
 def test_cue_mapping_confidence_bounded() -> None:
-    from kai_memory.artifact_schemas import CueMappingPayload
+    from recoleva.artifact_schemas import CueMappingPayload
 
     with pytest.raises(ValidationError):
         CueMappingPayload(
@@ -187,7 +187,7 @@ def test_cue_mapping_confidence_bounded() -> None:
 
 def test_cue_mapping_confidence_lower_bounded() -> None:
     """CueMappingPayload.confidence rejects negative values (Field ge=0.0)."""
-    from kai_memory.artifact_schemas import CueMappingPayload
+    from recoleva.artifact_schemas import CueMappingPayload
 
     with pytest.raises(ValidationError):
         CueMappingPayload(
@@ -199,7 +199,7 @@ def test_cue_mapping_confidence_lower_bounded() -> None:
 
 def test_cue_mapping_rejects_empty_target_list() -> None:
     """target_schema_ids must have at least one element."""
-    from kai_memory.artifact_schemas import CueMappingPayload
+    from recoleva.artifact_schemas import CueMappingPayload
 
     with pytest.raises(ValidationError):
         CueMappingPayload(
@@ -211,7 +211,7 @@ def test_cue_mapping_rejects_empty_target_list() -> None:
 
 def test_trajectory_payload_closed_requires_closed_at() -> None:
     """status='closed' without closed_at fails validation."""
-    from kai_memory.artifact_schemas import TrajectoryEvent, TrajectoryPayload
+    from recoleva.artifact_schemas import TrajectoryEvent, TrajectoryPayload
 
     now = datetime.now(UTC)
     ev = TrajectoryEvent(trace_id=uuid.uuid4(), timestamp=now, summary="x")
@@ -227,7 +227,7 @@ def test_trajectory_payload_closed_requires_closed_at() -> None:
 
 def test_trajectory_payload_open_must_have_null_closed_at() -> None:
     """status='open' with closed_at set is rejected."""
-    from kai_memory.artifact_schemas import TrajectoryEvent, TrajectoryPayload
+    from recoleva.artifact_schemas import TrajectoryEvent, TrajectoryPayload
 
     now = datetime.now(UTC)
     ev = TrajectoryEvent(trace_id=uuid.uuid4(), timestamp=now, summary="x")
@@ -242,7 +242,7 @@ def test_trajectory_payload_open_must_have_null_closed_at() -> None:
 
 
 def test_trajectory_payload_construction() -> None:
-    from kai_memory.artifact_schemas import TrajectoryEvent, TrajectoryPayload
+    from recoleva.artifact_schemas import TrajectoryEvent, TrajectoryPayload
 
     now = datetime.now(UTC)
     ev = TrajectoryEvent(
@@ -263,7 +263,7 @@ def test_trajectory_payload_construction() -> None:
 
 def test_training_dialog_payload_minimal() -> None:
     """TrainingDialog dropped from v2 producer scope but type spec preserved."""
-    from kai_memory.artifact_schemas import TrainingDialogPayload
+    from recoleva.artifact_schemas import TrainingDialogPayload
 
     payload = TrainingDialogPayload(messages=[])
     assert payload.schema_version == 1
@@ -276,7 +276,7 @@ def test_identity_record_rejects_naive_datetime():
     """v2a §7.4: AwareDatetime forbids tzinfo=None on epoch_start."""
     from datetime import datetime as _dt
 
-    from kai_memory.artifact_schemas import IdentityRecordPayload
+    from recoleva.artifact_schemas import IdentityRecordPayload
 
     with pytest.raises(ValidationError):
         IdentityRecordPayload(
@@ -293,7 +293,7 @@ def test_identity_record_rejects_naive_datetime():
 def test_trajectory_event_rejects_naive_datetime():
     from datetime import datetime as _dt
 
-    from kai_memory.artifact_schemas import TrajectoryEvent
+    from recoleva.artifact_schemas import TrajectoryEvent
 
     with pytest.raises(ValidationError):
         TrajectoryEvent(
@@ -306,7 +306,7 @@ def test_trajectory_event_rejects_naive_datetime():
 def test_identity_record_docstring_references_migration_061():
     """review-r1 fix 10: docstring used to say "migration 052" before the
     branch was rebased onto migration 061."""
-    from kai_memory.artifact_schemas import IdentityRecordPayload
+    from recoleva.artifact_schemas import IdentityRecordPayload
 
     assert IdentityRecordPayload.__doc__ is not None
     assert "061" in IdentityRecordPayload.__doc__

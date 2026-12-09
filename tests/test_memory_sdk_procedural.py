@@ -10,20 +10,20 @@ from uuid import uuid4
 
 import pytest
 
-from kai_memory import ports
+from recoleva import ports
 
 # Import before writer mocks so lazy signature-helper imports cannot retain them.
-import kai_memory.procedural.procedural_recorder  # noqa: F401
-from kai_memory.procedural import rule_capture
-from kai_memory.procedural_api import (
+import recoleva.procedural.procedural_recorder  # noqa: F401
+from recoleva.procedural import rule_capture
+from recoleva.procedural_api import (
     ExecutionEvidence,
     ProceduralMemory,
     RuleCandidate,
     ToolEvidence,
     resolve_evidence_speaker,
 )
-from kai_memory.sdk import Chat, Message
-from kai_memory.store import cognitive_config
+from recoleva.sdk import Chat, Message
+from recoleva.store import cognitive_config
 
 NOW = datetime(2026, 10, 24, tzinfo=UTC)
 
@@ -57,7 +57,7 @@ class Policy:
 
 @pytest.fixture
 def runtime(monkeypatch):
-    import kai_memory.procedural_api as api
+    import recoleva.procedural_api as api
 
     state = SimpleNamespace(messages=[], rows=[], results=[])
 
@@ -164,7 +164,7 @@ def test_dedup_ignores_invalidated_and_other_person_or_venue(runtime):
 
 
 async def test_capture_reads_history_and_returns_rejections(runtime, monkeypatch):
-    import kai_memory.store.cognitive_memory as storage
+    import recoleva.store.cognitive_memory as storage
 
     runtime.messages = [message(actor=99)]
     monkeypatch.setattr(rule_capture, "_load_existing_rules", AsyncMock(side_effect=lambda session: []))
@@ -182,8 +182,8 @@ async def test_capture_reads_history_and_returns_rejections(runtime, monkeypatch
 
 
 async def test_capture_failure_rolls_back_reports_failure_and_can_retry(runtime, monkeypatch):
-    import kai_memory.store.cognitive_memory as storage
-    import kai_memory.store.embeddings as embeddings
+    import recoleva.store.cognitive_memory as storage
+    import recoleva.store.embeddings as embeddings
 
     runtime.messages = [message()]
     monkeypatch.setattr(rule_capture, "_load_existing_rules", AsyncMock(side_effect=lambda session: []))
@@ -214,8 +214,8 @@ async def test_capture_failure_rolls_back_reports_failure_and_can_retry(runtime,
 
 
 async def test_same_batch_supersession_matches_only_survivors(runtime, monkeypatch):
-    import kai_memory.store.cognitive_memory as storage
-    import kai_memory.store.embeddings as embeddings
+    import recoleva.store.cognitive_memory as storage
+    import recoleva.store.embeddings as embeddings
 
     runtime.messages = [message()]
     old = row()
@@ -251,7 +251,7 @@ async def test_same_batch_supersession_matches_only_survivors(runtime, monkeypat
 
 
 async def test_tool_free_does_not_invent_trace_and_wrong_actor_rejected(runtime, monkeypatch):
-    from kai_memory.procedural import procedural_recorder
+    from recoleva.procedural import procedural_recorder
 
     recorder = AsyncMock()
     monkeypatch.setattr(procedural_recorder, "record_execution_trace", recorder)
@@ -268,7 +268,7 @@ async def test_tool_free_does_not_invent_trace_and_wrong_actor_rejected(runtime,
 
 
 async def test_recorded_execution_is_idempotent_and_does_not_imply_following(runtime, monkeypatch):
-    from kai_memory.procedural import procedural_recorder
+    from recoleva.procedural import procedural_recorder
 
     assistant = message(role="assistant", actor=None, offset=1)
     runtime.messages = [message(), assistant]
@@ -309,7 +309,7 @@ async def test_wrong_speaker_cannot_set_outcome(runtime):
 
 
 async def test_serving_only_returns_exposure_and_denied_scope_is_empty(runtime, monkeypatch):
-    from kai_memory.procedural import procedural_serving
+    from recoleva.procedural import procedural_serving
 
     rid = uuid4()
     serve = AsyncMock(return_value=("standing guidance", [rid]))
@@ -366,7 +366,7 @@ async def test_outcome_requires_followup_evidence_not_prior_praise(runtime):
 
 
 async def test_serving_failure_is_observable(runtime, monkeypatch):
-    from kai_memory.procedural import procedural_serving
+    from recoleva.procedural import procedural_serving
 
     monkeypatch.setattr(procedural_serving, "get_learned_behaviors", AsyncMock(side_effect=RuntimeError("store down")))
     result = await runtime.facade.serve(Chat(chat_id=1, venue="example"))
@@ -383,7 +383,7 @@ def test_multi_teacher_source_message_belongs_to_instructor(runtime):
 
 
 async def test_public_replay_of_retired_teaching_is_duplicate_before_embedding(runtime, monkeypatch):
-    import kai_memory.store.embeddings as embeddings
+    import recoleva.store.embeddings as embeddings
 
     runtime.messages = [message()]
     runtime.results = [[True]]  # prior source/guidance/scope match, including invalidated rows
@@ -398,7 +398,7 @@ async def test_public_replay_of_retired_teaching_is_duplicate_before_embedding(r
 
 
 def test_canonical_trigger_skips_tool_results_and_preserves_explicit_origin(runtime):
-    from kai_memory.procedural_api import _assistant_anchor
+    from recoleva.procedural_api import _assistant_anchor
 
     original = message(actor=10)
     steerer = message(actor=99, offset=1)
@@ -416,7 +416,7 @@ def test_canonical_trigger_skips_tool_results_and_preserves_explicit_origin(runt
 
 
 def test_shared_group_canonical_attribution_stays_null(runtime):
-    from kai_memory.procedural_api import _assistant_anchor
+    from recoleva.procedural_api import _assistant_anchor
 
     original = message(actor=10)
     assistant = message(
@@ -438,7 +438,7 @@ def test_shared_group_canonical_attribution_stays_null(runtime):
 
 @pytest.mark.parametrize("exposure", ["prior", "future", "absent"])
 async def test_public_reteaching_uses_prior_canonical_exposure_once(runtime, monkeypatch, exposure):
-    import kai_memory.store.embeddings as embeddings
+    import recoleva.store.embeddings as embeddings
 
     existing = row()
     proc = existing.typed_metadata["procedural"]
@@ -482,7 +482,7 @@ async def test_public_reteaching_uses_prior_canonical_exposure_once(runtime, mon
 
 @pytest.mark.parametrize("verdicts", [("misapplied",), ("followed", "misapplied"), ("misapplied", "violated")])
 async def test_tool_free_unrecordable_verdict_rejects_entire_batch_before_writes(runtime, monkeypatch, verdicts):
-    from kai_memory.procedural import rule_capture
+    from recoleva.procedural import rule_capture
 
     ids = [uuid4() for _ in verdicts]
     assistant = message(
@@ -543,7 +543,7 @@ async def test_tool_free_exact_existing_observation_remains_duplicate(runtime, v
 async def test_public_failure_diagnostic_contains_only_event_and_exception_type(
     runtime, monkeypatch, caplog, operation
 ):
-    import kai_memory.procedural_api as api
+    import recoleva.procedural_api as api
 
     private_text = "recognizable-private-conversation-and-credential-value"
 
@@ -565,7 +565,7 @@ async def test_public_failure_diagnostic_contains_only_event_and_exception_type(
     }
     result = await calls[operation]()
     assert result.status == "failed"
-    records = [record for record in caplog.records if record.name == "kai_memory.procedural_api"]
+    records = [record for record in caplog.records if record.name == "recoleva.procedural_api"]
     assert len(records) == 1
     assert records[0].getMessage() == f"procedural.public.{operation}.failed type=RuntimeError"
     assert records[0].exc_info is None and records[0].stack_info is None
@@ -578,7 +578,7 @@ def test_replay_scope_uses_typed_jsonb_identity_and_ignores_group_safe(person, v
     from sqlalchemy.dialects.postgresql import JSONB, dialect
     from sqlalchemy.sql.elements import BindParameter
     from sqlalchemy.sql.visitors import iterate
-    from kai_memory.storage.models.memory_trace import MemoryTrace
+    from recoleva.storage.models.memory_trace import MemoryTrace
 
     column = MemoryTrace.typed_metadata["procedural"]["scope"]
     scope = {"person": person, "venue": venue, "group_safe": False}
@@ -603,7 +603,7 @@ def test_replay_scope_uses_typed_jsonb_identity_and_ignores_group_safe(person, v
 
 async def test_public_replay_batches_more_than_64_distinct_keys_without_truncation(runtime, monkeypatch):
     from dataclasses import replace
-    from kai_memory.store import embeddings
+    from recoleva.store import embeddings
 
     runtime.messages = [message()]
     count = rule_capture._REPLAY_BATCH_SIZE + 1
@@ -627,8 +627,8 @@ async def test_public_replay_batches_more_than_64_distinct_keys_without_truncati
 
 async def test_public_same_batch_tombstones_preserve_minted_superseded_replay(runtime, monkeypatch):
     from dataclasses import replace
-    import kai_memory.store.cognitive_memory as storage
-    from kai_memory.store import embeddings
+    import recoleva.store.cognitive_memory as storage
+    from recoleva.store import embeddings
 
     first = message(text="Positive teaching")
     second = message(text="Negative teaching", offset=1)
@@ -661,8 +661,8 @@ async def test_public_same_batch_tombstones_preserve_minted_superseded_replay(ru
 
 async def test_reinforcement_persists_candidate_identity_through_same_batch_retirement(runtime, monkeypatch):
     from dataclasses import replace
-    import kai_memory.store.cognitive_memory as storage
-    from kai_memory.store import embeddings
+    import recoleva.store.cognitive_memory as storage
+    from recoleva.store import embeddings
 
     first = message(text="Positive teaching")
     second = message(text="Negative teaching", offset=1)
@@ -725,8 +725,8 @@ async def test_rejected_candidates_do_not_run_replay_queries(runtime, monkeypatc
 
 async def test_batched_capture_keeps_rejection_and_mutation_diagnostic_order(runtime, monkeypatch, caplog):
     from dataclasses import replace
-    import kai_memory.store.cognitive_memory as storage
-    from kai_memory.store import embeddings
+    import recoleva.store.cognitive_memory as storage
+    from recoleva.store import embeddings
 
     runtime.messages = [message()]
     monkeypatch.setattr(rule_capture, "_load_existing_rules", AsyncMock(return_value=[]))
@@ -753,8 +753,8 @@ async def test_malformed_category_rejection_preserves_valid_neighbors_and_log_pr
     runtime, monkeypatch, caplog, public, shape
 ):
     from dataclasses import asdict, replace
-    import kai_memory.store.cognitive_memory as storage
-    from kai_memory.store import embeddings
+    import recoleva.store.cognitive_memory as storage
+    from recoleva.store import embeddings
 
     private_text = "recognizable-private-category-content"
     malformed = [private_text] if shape == "list" else {private_text: private_text}

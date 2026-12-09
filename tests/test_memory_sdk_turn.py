@@ -9,9 +9,9 @@ from unittest.mock import AsyncMock
 
 import pytest
 
-from kai_memory import turn
-from kai_memory.recognition import PrimedTurn, StagedRecognition
-from kai_memory.retrieval.iterative_retrieval import LIVE, RepriseState
+from recoleva import turn
+from recoleva.recognition import PrimedTurn, StagedRecognition
+from recoleva.retrieval.iterative_retrieval import LIVE, RepriseState
 
 
 @asynccontextmanager
