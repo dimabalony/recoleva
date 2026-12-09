@@ -13,7 +13,7 @@ from unittest.mock import AsyncMock, MagicMock
 
 import pytest
 
-from kai_memory.artifacts.producers.entity_schema import EntitySchemaProducer
+from recoleva.artifacts.producers.entity_schema import EntitySchemaProducer
 
 pytestmark = pytest.mark.asyncio
 
@@ -107,7 +107,7 @@ async def test_shadow_path_invokes_profile_curation(monkeypatch):
         seen["entity_name"] = entity_name
         return profile
 
-    monkeypatch.setattr("kai_memory.artifacts.producers.entity_schema.curate_profile", fake_curate)
+    monkeypatch.setattr("recoleva.artifacts.producers.entity_schema.curate_profile", fake_curate)
     await EntitySchemaProducer()._deterministic_card(session, entity, {"role": "x"}, [], log_shadow=True)
     assert seen.get("called") is True  # the curator was invoked on the aggregated profile
     assert seen.get("entity_name") is entity.name  # with this entity
@@ -142,14 +142,14 @@ async def test_shadow_diff_carries_offschema_counts(monkeypatch, caplog):
         # Mimic the real curate_profile: a FRESH SlotProfile (off-schema counts reset to
         # their 0 default), same substrate — so this test catches a regression where the
         # counts get captured AFTER curation instead of before.
-        from kai_memory.slot_profile import SlotProfile
+        from recoleva.slot_profile import SlotProfile
 
         return SlotProfile(
             canonical_fields=dict(profile.canonical_fields),
             canonical_slot_values=profile.canonical_slot_values,
         )
 
-    monkeypatch.setattr("kai_memory.artifacts.producers.entity_schema.curate_profile", fake_curate)
+    monkeypatch.setattr("recoleva.artifacts.producers.entity_schema.curate_profile", fake_curate)
     with caplog.at_level(logging.INFO):
         await EntitySchemaProducer()._deterministic_card(session, entity, {}, [], log_shadow=True)
     # the single off_schema durable fact (gym: SampleGym) → counts 1; they must be the
@@ -177,14 +177,14 @@ async def test_deterministic_card_returns_curated_for_rich_profile(monkeypatch):
     session.execute = AsyncMock(return_value=[row])
 
     async def fake_curate(profile, *, entity_name=None, provider=None):
-        from kai_memory.slot_profile import SlotProfile
+        from recoleva.slot_profile import SlotProfile
 
         return SlotProfile(
             canonical_fields={"summary": "Founder in Corfu, Russian"},
             canonical_slot_values=profile.canonical_slot_values,
         )
 
-    monkeypatch.setattr("kai_memory.artifacts.producers.entity_schema.curate_profile", fake_curate)
+    monkeypatch.setattr("recoleva.artifacts.producers.entity_schema.curate_profile", fake_curate)
     card = await EntitySchemaProducer()._deterministic_card(session, entity, {"role": "x"}, [], log_shadow=False)
     assert card == {"summary": "Founder in Corfu, Russian"}
 
@@ -208,6 +208,6 @@ async def test_deterministic_card_returns_none_for_thin_profile(monkeypatch):
     async def fake_curate(profile, *, entity_name=None, provider=None):
         return profile  # passthrough — would_fallback is already True on a single slot
 
-    monkeypatch.setattr("kai_memory.artifacts.producers.entity_schema.curate_profile", fake_curate)
+    monkeypatch.setattr("recoleva.artifacts.producers.entity_schema.curate_profile", fake_curate)
     card = await EntitySchemaProducer()._deterministic_card(session, entity, {"role": "x"}, [], log_shadow=False)
     assert card is None

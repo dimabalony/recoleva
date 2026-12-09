@@ -9,8 +9,8 @@ from unittest.mock import AsyncMock, MagicMock
 
 import pytest
 
-from kai_memory.artifacts.producer import ProducerSubject
-from kai_memory.artifacts.producers.contrastive_map import (
+from recoleva.artifacts.producer import ProducerSubject
+from recoleva.artifacts.producers.contrastive_map import (
     ContrastiveMapProducer,
 )
 

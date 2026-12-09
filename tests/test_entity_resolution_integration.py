@@ -5,10 +5,10 @@ from datetime import UTC, datetime
 
 import pytest
 
-from kai_memory.storage.models.entity_merge_candidate import EntityMergeCandidate
-from kai_memory.storage.models.entity_relationship import EntityRelationship
-from kai_memory.storage.models.memory_entity import MemoryEntity
-from kai_memory.consolidation.consolidation import _create_relationship_from_classification
+from recoleva.storage.models.entity_merge_candidate import EntityMergeCandidate
+from recoleva.storage.models.entity_relationship import EntityRelationship
+from recoleva.storage.models.memory_entity import MemoryEntity
+from recoleva.consolidation.consolidation import _create_relationship_from_classification
 
 
 class _RelationshipSession:

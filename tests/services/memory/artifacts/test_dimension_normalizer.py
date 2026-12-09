@@ -8,7 +8,7 @@ inputs pass through.
 
 from __future__ import annotations
 
-from kai_memory.artifacts._dimension_normalizer import (
+from recoleva.artifacts._dimension_normalizer import (
     ALIAS_MAP,
     CANONICAL_DIMENSIONS,
     canonical_list_for_prompt,

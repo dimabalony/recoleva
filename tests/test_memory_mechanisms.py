@@ -10,7 +10,7 @@ from __future__ import annotations
 
 import pytest
 
-from kai_memory.retrieval.memory_mechanisms import (
+from recoleva.retrieval.memory_mechanisms import (
     MechanismConfig,
     apply_mechanisms,
 )
@@ -82,7 +82,7 @@ def test_apply_mechanisms_folds_multiple_mechanisms_in_order():
 
 def test_production_registry_is_empty_in_inc2():
     """INC 2 ships zero active re-rankers — the default registry is empty."""
-    from kai_memory.retrieval.memory_mechanisms import _MECHANISMS
+    from recoleva.retrieval.memory_mechanisms import _MECHANISMS
 
     assert _MECHANISMS == ()
 
@@ -97,9 +97,9 @@ def test_score_candidates_invokes_the_slot(monkeypatch):
     from types import SimpleNamespace
     from unittest.mock import MagicMock
 
-    from kai_memory.storage.models.base import utc_now
-    from kai_memory.retrieval import memory_mechanisms
-    from kai_memory.retrieval.memory_priming import MemoryPrimingService
+    from recoleva.storage.models.base import utc_now
+    from recoleva.retrieval import memory_mechanisms
+    from recoleva.retrieval.memory_priming import MemoryPrimingService
 
     now = utc_now()
 

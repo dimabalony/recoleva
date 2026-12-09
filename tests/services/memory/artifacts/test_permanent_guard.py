@@ -14,8 +14,8 @@ from datetime import UTC, datetime
 
 import pytest
 
-from kai_memory.artifacts.producer import BaseProducer, ProducerSubject
-from kai_memory.artifacts.types import (
+from recoleva.artifacts.producer import BaseProducer, ProducerSubject
+from recoleva.artifacts.types import (
     Artifact,
     ChangesMadeEntry,
     ProducedArtifact,

@@ -19,7 +19,7 @@ from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
 
-from kai_memory import (
+from recoleva import (
     ArtifactQuery,
     ConsolidationTrigger,
     Cue,
@@ -30,7 +30,7 @@ from kai_memory import (
     MemoryInterface,
     RetrievalContext,
 )
-from kai_memory.adapter import CognitiveMemoryAdapter
+from recoleva.adapter import CognitiveMemoryAdapter
 
 
 def test_adapter_satisfies_memory_interface_protocol():
@@ -178,7 +178,7 @@ async def test_consolidate_only_wires_nightly_in_m1():
     adapter = CognitiveMemoryAdapter(session)
 
     with patch(
-        "kai_memory.consolidation.consolidation.consolidate",
+        "recoleva.consolidation.consolidation.consolidate",
         AsyncMock(return_value={"new_traces": 0, "failures": []}),
     ) as cons:
         report = await adapter.consolidate(
@@ -189,7 +189,7 @@ async def test_consolidate_only_wires_nightly_in_m1():
     assert report.level == 3
 
     # Eager L2 not yet wired in M1 — call returns a clean empty report.
-    with patch("kai_memory.consolidation.consolidation.consolidate", AsyncMock()) as cons2:
+    with patch("recoleva.consolidation.consolidation.consolidate", AsyncMock()) as cons2:
         report = await adapter.consolidate(
             ConsolidationTrigger(level=2, venue="telegram", chat_id=42, topic_id=None, reason="silence_timer")
         )

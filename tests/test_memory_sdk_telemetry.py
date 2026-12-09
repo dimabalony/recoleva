@@ -6,8 +6,8 @@ import asyncio
 
 import pytest
 
-from kai_memory.host_calls import call_llm_text, get_provider_for_model, start_generation_span
-from kai_memory.sdk import HostAdapters, MemoryClient
+from recoleva.host_calls import call_llm_text, get_provider_for_model, start_generation_span
+from recoleva.sdk import HostAdapters, MemoryClient
 
 
 class RecordingSpan:

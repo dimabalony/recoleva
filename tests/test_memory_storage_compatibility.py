@@ -7,8 +7,8 @@ import pytest
 from sqlalchemy import MetaData
 from sqlalchemy.dialects.postgresql import dialect
 
-from kai_memory.storage import compose_metadata, metadata
-from kai_memory.storage.compatibility import (
+from recoleva.storage import compose_metadata, metadata
+from recoleva.storage.compatibility import (
     CURRENT_SCHEMA_REVISION,
     M1_SCHEMA_REVISION,
     REPLAY_INDEX,

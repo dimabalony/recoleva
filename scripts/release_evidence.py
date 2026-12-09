@@ -81,7 +81,7 @@ def installed_payloads(wheel):
                 or "\\" in name
             ):
                 raise ValueError("unsafe wheel path")
-            if not name.startswith("kai_memory/") and (
+            if not name.startswith("recoleva/") and (
                 len(parsed.parts) < 2
                 or parsed.parts[0] != metadata
                 or any(p.endswith(".dist-info") for p in parsed.parts[1:])
@@ -90,9 +90,9 @@ def installed_payloads(wheel):
         expected = {
             n: hashlib.sha256(archive.read(n)).hexdigest()
             for n in names
-            if n.startswith("kai_memory/")
+            if n.startswith("recoleva/")
         }
-    if not expected or "kai_memory/__init__.py" not in expected:
+    if not expected or "recoleva/__init__.py" not in expected:
         raise ValueError("missing SDK payload")
     forbidden = (
         "eval/",
@@ -103,17 +103,17 @@ def installed_payloads(wheel):
         "gold_eval.py",
         "gold_judge.py",
     )
-    if any(n.removeprefix("kai_memory/").startswith(forbidden) for n in expected):
+    if any(n.removeprefix("recoleva/").startswith(forbidden) for n in expected):
         raise ValueError("evaluation in SDK wheel")
-    import kai_memory
+    import recoleva
 
-    package = Path(kai_memory.__file__).resolve().parent
+    package = Path(recoleva.__file__).resolve().parent
     if "site-packages" not in package.parts or not package.is_relative_to(
         Path(sys.prefix).resolve()
     ):
         raise ValueError("SDK must load from this interpreter's site-packages")
     actual = {
-        "kai_memory/" + p.relative_to(package).as_posix(): sha256(p)
+        "recoleva/" + p.relative_to(package).as_posix(): sha256(p)
         for p in package.rglob("*")
         if p.is_file() and "__pycache__" not in p.parts
     }

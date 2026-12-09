@@ -23,9 +23,9 @@ from unittest.mock import AsyncMock, MagicMock
 
 import pytest
 
-from kai_memory.artifact_pipeline import ArtifactPipeline
-from kai_memory.artifacts.producer import BaseProducer, ProducerSubject
-from kai_memory.artifacts.types import (
+from recoleva.artifact_pipeline import ArtifactPipeline
+from recoleva.artifacts.producer import BaseProducer, ProducerSubject
+from recoleva.artifacts.types import (
     ChangesMadeEntry,
     ProducedArtifact,
 )
@@ -375,7 +375,7 @@ async def test_base_producer_supersede_noop_on_hash_match() -> None:
     """When prev.content_hash == computed hash, return action='noop' and write nothing."""
     producer = _BaseStub()
     payload = {"name": "Луна", "entity_type": "animal"}
-    from kai_memory.artifacts.producer import compute_content_hash
+    from recoleva.artifacts.producer import compute_content_hash
 
     digest = compute_content_hash(payload)
     prev = _stub_artifact(digest)

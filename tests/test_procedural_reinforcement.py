@@ -12,8 +12,8 @@ from types import SimpleNamespace
 
 import pytest
 
-from kai_memory import procedural_reinforcement as pr
-from kai_memory.procedural_reinforcement import (
+from recoleva import procedural_reinforcement as pr
+from recoleva.procedural_reinforcement import (
     THETA_DEMOTE,
     Event,
     after_watermark,
@@ -273,7 +273,7 @@ def test_protection_keys_on_the_writers_real_vocabulary():
     """The guard must key on what rule_capture actually mints, not on names invented here.
     Build real metadata through the writer for both directive strengths, admin-taught, and
     check every source it can emit is protected and priced by G_BY_SOURCE."""
-    from kai_memory.procedural.rule_capture import RESPECT_ADMIN, GateResult, _build_rule_metadata
+    from recoleva.procedural.rule_capture import RESPECT_ADMIN, GateResult, _build_rule_metadata
 
     gate = GateResult(accepted=True, reason="ok", instructor_id=ADMIN, status="active", respect=RESPECT_ADMIN)
     for strength in ("instruction", "correction"):
@@ -372,7 +372,7 @@ def test_ignored_marker_pages_once_per_episode():
 
 def test_ignored_marker_is_not_cleared_while_a_trigger_still_crosses():
     """A `followed` alone does not end the episode while U is still under the floor —
-    otherwise every night Kai obeys the rule once would page 'this rule is ignored'."""
+    otherwise every night the host obeys the rule once would page 'this rule is ignored'."""
     proc: dict = {"status": "active", **_ADMIN, pr.IGNORED_MARKER_KEY: {"at": _NOW_ISO, "trigger": "utility"}}
     assert pr.update_ignored_marker(proc, _util(s=1, fail_streak=0), "utility", _NOW_ISO) == (False, False)
     assert pr.IGNORED_MARKER_KEY in proc
@@ -588,7 +588,7 @@ def _entry(at_iso, verdict="followed", msg_id="m1"):
 
 
 def test_entry_after_watermark_admits_only_post_recovery_evidence():
-    from kai_memory.procedural_reinforcement import _entry_after_watermark
+    from recoleva.procedural_reinforcement import _entry_after_watermark
 
     mark = "2026-09-10T12:00:00+00:00"
     assert _entry_after_watermark(_entry("2026-09-10T12:00:01+00:00"), mark) is True
@@ -604,7 +604,7 @@ def test_entry_after_watermark_refuses_an_undatable_entry():
     """Unlike a trace, a pending entry carries its own timestamp — a missing or malformed
     one cannot be placed relative to a recovery, so it is refused rather than admitted.
     Admitting it would let pre-suspension evidence score against a reset ledger."""
-    from kai_memory.procedural_reinforcement import _entry_after_watermark
+    from recoleva.procedural_reinforcement import _entry_after_watermark
 
     mark = "2026-09-10T12:00:00+00:00"
     assert _entry_after_watermark({"message_id": "m1", "verdict": "followed"}, mark) is False
@@ -617,7 +617,7 @@ def test_entry_after_watermark_refuses_an_undatable_entry():
 def test_prune_compliance_events_drops_aged_and_malformed_entries():
     from datetime import datetime, timedelta
 
-    from kai_memory.procedural_reinforcement import LOOKBACK_DAYS, prune_compliance_events
+    from recoleva.procedural_reinforcement import LOOKBACK_DAYS, prune_compliance_events
 
     now = datetime.fromisoformat("2026-09-12T12:00:00+00:00")
     fresh = _entry((now - timedelta(hours=1)).isoformat(), msg_id="fresh")
@@ -632,7 +632,7 @@ def test_prune_compliance_events_drops_aged_and_malformed_entries():
 def test_prune_compliance_events_is_a_noop_on_an_empty_list():
     from datetime import datetime
 
-    from kai_memory.procedural_reinforcement import prune_compliance_events
+    from recoleva.procedural_reinforcement import prune_compliance_events
 
     now = datetime.fromisoformat("2026-09-12T12:00:00+00:00")
     assert prune_compliance_events({}, now) is False

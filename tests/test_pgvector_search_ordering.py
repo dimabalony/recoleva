@@ -7,7 +7,7 @@ from unittest.mock import AsyncMock, MagicMock, patch
 import pytest
 from sqlalchemy.dialects import postgresql
 
-from kai_memory.store.cognitive_memory import HNSW_EF_SEARCH, CognitiveMemoryService
+from recoleva.store.cognitive_memory import HNSW_EF_SEARCH, CognitiveMemoryService
 
 
 def _mock_session() -> AsyncMock:
@@ -24,7 +24,7 @@ async def _run_search(method: str, session: AsyncMock) -> None:
     if method == "search_traces_by_vector":
         await svc.search_traces_by_vector([0.1] * 1536, limit=5)
         return
-    with patch("kai_memory.store.cognitive_memory.generate_embedding", return_value=[0.1] * 1536):
+    with patch("recoleva.store.cognitive_memory.generate_embedding", return_value=[0.1] * 1536):
         await getattr(svc, method)("query", limit=5)
 
 
@@ -99,7 +99,7 @@ async def test_search_plan_pinned_then_restored(method):
 @pytest.mark.asyncio
 async def test_memory_type_filter_preserved_with_bare_ordering():
     session = _mock_session()
-    with patch("kai_memory.store.cognitive_memory.generate_embedding", return_value=[0.1] * 1536):
+    with patch("recoleva.store.cognitive_memory.generate_embedding", return_value=[0.1] * 1536):
         svc = CognitiveMemoryService(session)
         await svc.search_traces_raw("query", limit=5, memory_types=["fact"])
 

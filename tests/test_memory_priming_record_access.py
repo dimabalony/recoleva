@@ -14,8 +14,8 @@ from unittest.mock import AsyncMock, MagicMock
 
 import pytest
 
-from kai_memory.retrieval import memory_priming as _mp
-from kai_memory.retrieval.memory_priming import MemoryPrimingService
+from recoleva.retrieval import memory_priming as _mp
+from recoleva.retrieval.memory_priming import MemoryPrimingService
 
 _WEIGHTS = {"semantic": 0.35, "graph": 0.25, "recency": 0.15, "access": 0.15, "arousal": 0.10}
 

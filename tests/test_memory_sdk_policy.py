@@ -7,10 +7,10 @@ from unittest.mock import AsyncMock, MagicMock
 
 import pytest
 
-from kai_memory import HostAdapters, MemoryClient
-from kai_memory.artifacts.producer import ProducerSubject
-from kai_memory.artifacts.producers.pattern_producer import PatternProducer
-from kai_memory.store.cognitive_memory import CognitiveMemoryService
+from recoleva import HostAdapters, MemoryClient
+from recoleva.artifacts.producer import ProducerSubject
+from recoleva.artifacts.producers.pattern_producer import PatternProducer
+from recoleva.store.cognitive_memory import CognitiveMemoryService
 
 POLICY = {
     "scrub_secrets": lambda text: text.replace("synthetic-secret", "[redacted]"),
@@ -79,7 +79,7 @@ async def test_pattern_payload_uses_each_clients_clock():
 async def test_host_policy_quarantines_rules_before_rendering(guidance):
     from types import SimpleNamespace
 
-    from kai_memory.procedural.procedural_serving import _render
+    from recoleva.procedural.procedural_serving import _render
 
     client = MemoryClient(adapters(overrides=POLICY))
     try:
@@ -92,9 +92,9 @@ async def test_host_policy_quarantines_rules_before_rendering(guidance):
 
 
 async def test_host_url_policy_protects_persisted_procedural_trace(monkeypatch):
-    from kai_memory.storage.models.execution_trace import ExecutionTrace
-    from kai_memory import Chat
-    from kai_memory.procedural import procedural_recorder
+    from recoleva.storage.models.execution_trace import ExecutionTrace
+    from recoleva import Chat
+    from recoleva.procedural import procedural_recorder
 
     monkeypatch.setattr(procedural_recorder.cognitive_config, "get_bool", lambda _: True)
     session = MagicMock()
@@ -132,13 +132,13 @@ def _wall_clock_calls(
     tree.body = [
         node for node in tree.body if not (isinstance(node, ast.FunctionDef) and node.name in allowed_functions)
     ]
-    storage_base = "kai_memory.storage.models.base"
+    storage_base = "recoleva.storage.models.base"
     reexports = {
         f"{storage_base}.text": "sqlalchemy.text",
         f"{storage_base}.mapped_column": "sqlalchemy.orm.mapped_column",
     }
     reexports.update(
-        {key.replace("kai_memory", "kai_memory"): value for key, value in reexports.copy().items()}
+        {key.replace("recoleva", "recoleva"): value for key, value in reexports.copy().items()}
     )
     aliases = {}
     for node in ast.walk(tree):
@@ -273,7 +273,7 @@ def _operational_sql_exceptions(relative_path):
 def test_semantic_memory_time_cannot_bypass_host_clock():
     from pathlib import Path
 
-    root = Path(__file__).parents[1] / "src/kai_memory"
+    root = Path(__file__).parents[1] / "src/recoleva"
     # SDK's real-clock default and operational benchmark folder names are the only
     # datetime wall-clock exceptions. Elapsed timers/cache TTL use time.time and
     # intentionally continue to advance when a host pins its semantic clock.
@@ -399,10 +399,10 @@ async def semantic():
     ],
 )
 async def test_semantic_sql_uses_the_clients_clock(operation):
-    from kai_memory import Chat
-    from kai_memory.artifacts.producers.trait_producer import TraitProducer
-    from kai_memory.artifacts.producers.trajectory import TrajectoryProducer
-    from kai_memory.persona_composer import PersonaComposer
+    from recoleva import Chat
+    from recoleva.artifacts.producers.trait_producer import TraitProducer
+    from recoleva.artifacts.producers.trajectory import TrajectoryProducer
+    from recoleva.persona_composer import PersonaComposer
 
     fixed = datetime(2040, 2, 3, tzinfo=UTC)
     session = MagicMock()
@@ -447,25 +447,25 @@ _STORAGE_HELPER_IMPORTS = [
     ("from .base import text, mapped_column", "text", "mapped_column"),
     ("from .base import text as sql, mapped_column as column", "sql", "column"),
     (
-        "from kai_memory.storage.models.base import text as sql, mapped_column as column",
+        "from recoleva.storage.models.base import text as sql, mapped_column as column",
         "sql",
         "column",
     ),
     ("from . import base as model", "model.text", "model.mapped_column"),
     (
-        "from kai_memory.storage.models import base as model",
+        "from recoleva.storage.models import base as model",
         "model.text",
         "model.mapped_column",
     ),
     (
-        "import kai_memory.storage.models.base as model",
+        "import recoleva.storage.models.base as model",
         "model.text",
         "model.mapped_column",
     ),
     (
-        "import kai_memory.storage.models.base",
-        "kai_memory.storage.models.base.text",
-        "kai_memory.storage.models.base.mapped_column",
+        "import recoleva.storage.models.base",
+        "recoleva.storage.models.base.text",
+        "recoleva.storage.models.base.mapped_column",
     ),
 ]
 
@@ -474,7 +474,7 @@ _STORAGE_HELPER_IMPORTS = [
 @pytest.mark.parametrize("argument", ["'SELECT now()'", "text='SELECT now()'"])
 def test_storage_reexports_cannot_bypass_clock_guard(imports, sql, column, argument):
     source = f"{imports}\n{sql}({argument})\n"
-    context = {"module": "kai_memory.storage.models.example"}
+    context = {"module": "recoleva.storage.models.example"}
     assert _wall_clock_calls(source, **context) == [2]
     assert _wall_clock_calls(source, persistence_defaults=True, **context) == [2]
 
@@ -488,7 +488,7 @@ def test_storage_reexport_defaults_keep_only_narrow_opt_in_exception(imports, sq
         f"{column}(default={sql}({argument}))\n"
         f"other(server_default={sql}({argument}))\n"
     )
-    context = {"module": "kai_memory.storage.models.example"}
+    context = {"module": "recoleva.storage.models.example"}
     assert sorted(_wall_clock_calls(source, **context)) == [2, 3, 4]
     assert sorted(_wall_clock_calls(source, persistence_defaults=True, **context)) == [3, 4]
 
@@ -496,18 +496,18 @@ def test_storage_reexport_defaults_keep_only_narrow_opt_in_exception(imports, sq
 @pytest.mark.parametrize(
     "module,is_package,imports,sql,column",
     [
-        ("kai_memory.storage", True, "from .models.base import text, mapped_column", "text", "mapped_column"),
-        ("kai_memory.storage.schema", False, "from .models import base as b", "b.text", "b.mapped_column"),
+        ("recoleva.storage", True, "from .models.base import text, mapped_column", "text", "mapped_column"),
+        ("recoleva.storage.schema", False, "from .models import base as b", "b.text", "b.mapped_column"),
         (
-            "kai_memory.storage.models.nested.model",
+            "recoleva.storage.models.nested.model",
             False,
             "from ..base import text as sql, mapped_column as column",
             "sql",
             "column",
         ),
-        ("kai_memory.storage.models.nested", True, "from .. import base as b", "b.text", "b.mapped_column"),
+        ("recoleva.storage.models.nested", True, "from .. import base as b", "b.text", "b.mapped_column"),
         (
-            "kai_memory.storage.models.nested.deeper.model",
+            "recoleva.storage.models.nested.deeper.model",
             False,
             "from ...base import text, mapped_column",
             "text",

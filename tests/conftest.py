@@ -1,7 +1,7 @@
 from datetime import UTC, datetime
 from types import SimpleNamespace
 import pytest
-from kai_memory import MemorySettings, NoopTelemetry, ports
+from recoleva import MemorySettings, NoopTelemetry, ports
 from memory_test_host import synthetic_bindings
 from memory_test_support import ChatContext
 import memory_test_parsing

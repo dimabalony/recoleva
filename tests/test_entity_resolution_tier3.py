@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import uuid
 
-from kai_memory.entity_resolution_tier3 import (
+from recoleva.entity_resolution_tier3 import (
     BlockEntity,
     blocked_pairs,
     classify_deterministic,

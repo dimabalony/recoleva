@@ -6,12 +6,12 @@ from uuid import UUID
 
 import pytest
 
-from kai_memory import AgentIdentity, ports
-from kai_memory.consolidation.consolidation import _validate_relationship_classification
-from kai_memory.procedural.rule_capture import _build_rule_metadata, evaluate_candidate
-from kai_memory.procedural.procedural_serving import _in_scope
-from kai_memory.sdk import Chat, Message
-from kai_memory.subject_attribution import attribute_fact_subjects
+from recoleva import AgentIdentity, ports
+from recoleva.consolidation.consolidation import _validate_relationship_classification
+from recoleva.procedural.rule_capture import _build_rule_metadata, evaluate_candidate
+from recoleva.procedural.procedural_serving import _in_scope
+from recoleva.sdk import Chat, Message
+from recoleva.subject_attribution import attribute_fact_subjects
 
 
 @pytest.fixture(params=["atlas"])
@@ -148,7 +148,7 @@ def test_relationship_allowlist_labeled_precision_recall(host):
 
 
 def test_named_host_persona_composition_is_deterministic(host):
-    from kai_memory.persona_composer import PersonaComposer, _AnchorRow, _PatternRow, _StanceRow, _TraitRow
+    from recoleva.persona_composer import PersonaComposer, _AnchorRow, _PatternRow, _StanceRow, _TraitRow
 
     _, identity = host
     anchor = _AnchorRow(content=f"{identity.display_name} is a synthetic assistant.")
@@ -168,4 +168,4 @@ def test_named_host_persona_composition_is_deterministic(host):
         < rendered.index("Uses examples")
     )
     if identity.stable_id == "atlas":
-        assert "Kai" not in rendered
+        assert "Demo" not in rendered

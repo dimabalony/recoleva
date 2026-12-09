@@ -22,10 +22,10 @@ from pathlib import Path
 from sqlalchemy import MetaData, inspect, text
 from sqlalchemy.ext.asyncio import create_async_engine, async_sessionmaker
 
-from kai_memory.storage.disposable import check_url_is_local
+from recoleva.storage.disposable import check_url_is_local
 
-from kai_memory.storage import bootstrap_disposable, compose_metadata
-from kai_memory.storage.compatibility import (
+from recoleva.storage import bootstrap_disposable, compose_metadata
+from recoleva.storage.compatibility import (
     CURRENT_SCHEMA_REVISION,
     M1_SCHEMA_REVISION,
     REPLAY_INDEX,
@@ -75,13 +75,13 @@ async def rehearse(url: str, *, disposable: bool = False) -> dict:
         old, baseline = historical_schema(engine.dialect)
         # This is the only entry point to mutation. It refuses nonempty storage.
         await bootstrap_disposable(engine, schema=old)
-        from kai_memory.storage import metadata
-        from kai_memory.storage.models.memory_entity import MemoryEntity
-        from kai_memory.storage.models.memory_trace import MemoryTrace
-        from kai_memory.storage.models.memory_artifact import MemoryArtifact
-        from kai_memory.storage.models.user_profile import UserProfile
-        from kai_memory.storage.models.cognitive_config import CognitiveConfig
-        from kai_memory.storage.models.execution_trace import ExecutionTrace
+        from recoleva.storage import metadata
+        from recoleva.storage.models.memory_entity import MemoryEntity
+        from recoleva.storage.models.memory_trace import MemoryTrace
+        from recoleva.storage.models.memory_artifact import MemoryArtifact
+        from recoleva.storage.models.user_profile import UserProfile
+        from recoleva.storage.models.cognitive_config import CognitiveConfig
+        from recoleva.storage.models.execution_trace import ExecutionTrace
 
         async with async_sessionmaker(engine)() as session:
             entity = MemoryEntity(entity_type="agent", name="Synthetic upgrade agent")

@@ -11,7 +11,7 @@ from __future__ import annotations
 
 import uuid
 
-from kai_memory.subject_attribution import resolve_subject_id
+from recoleva.subject_attribution import resolve_subject_id
 
 
 def _cand(name, etype="person"):
@@ -59,7 +59,7 @@ class _Ent:
 
 
 def test_candidates_expand_name_and_aliases():
-    from kai_memory.subject_attribution import candidates_from_entities
+    from recoleva.subject_attribution import candidates_from_entities
 
     e = _Ent("Misha", aliases=["Миша", "Дзмитры"])
     cands = candidates_from_entities([e])
@@ -69,7 +69,7 @@ def test_candidates_expand_name_and_aliases():
 
 
 def test_attribute_fact_subjects_stamps_subject_id_via_alias():
-    from kai_memory.subject_attribution import attribute_fact_subjects
+    from recoleva.subject_attribution import attribute_fact_subjects
 
     misha = _Ent("Misha Petrov", aliases=["Миша"])
     katya = _Ent("Katya")

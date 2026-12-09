@@ -13,7 +13,7 @@ from typing import get_args
 
 
 def test_imports_from_package() -> None:
-    from kai_memory import (
+    from recoleva import (
         Artifact,
         ArtifactQuery,
         ConsolidationReport,
@@ -54,7 +54,7 @@ def test_imports_from_package() -> None:
 
 
 def test_memory_type_literal_has_eleven_values() -> None:
-    from kai_memory.types import MemoryType
+    from recoleva.types import MemoryType
 
     args = set(get_args(MemoryType))
     assert args == {
@@ -73,7 +73,7 @@ def test_memory_type_literal_has_eleven_values() -> None:
 
 
 def test_entity_type_literal_has_ten_values() -> None:
-    from kai_memory.types import EntityType
+    from recoleva.types import EntityType
 
     args = set(get_args(EntityType))
     assert args == {
@@ -86,13 +86,13 @@ def test_entity_type_literal_has_ten_values() -> None:
         "object",
         "event",
         "group",
-        # D Wave 1 — kai-self entity row uses entity_type='agent'.
+        # D Wave 1 — agent-self entity row uses entity_type='agent'.
         "agent",
     }
 
 
 def test_artifact_type_literal_has_ten_values() -> None:
-    from kai_memory.types import ArtifactType
+    from recoleva.types import ArtifactType
 
     args = set(get_args(ArtifactType))
     assert args == {
@@ -112,14 +112,14 @@ def test_artifact_type_literal_has_ten_values() -> None:
 
 
 def test_link_role_and_modality_literals() -> None:
-    from kai_memory.types import LinkRole, Modality
+    from recoleva.types import LinkRole, Modality
 
     assert set(get_args(LinkRole)) == {"subject", "about", "mentioned", "participant"}
     assert set(get_args(Modality)) == {"text", "image", "audio", "transcript", "sensor"}
 
 
 def test_representation_construction() -> None:
-    from kai_memory.types import Representation
+    from recoleva.types import Representation
 
     rep = Representation(
         modality="text",
@@ -132,7 +132,7 @@ def test_representation_construction() -> None:
 
 
 def test_encoding_signals_defaults() -> None:
-    from kai_memory.types import EncodingSignals
+    from recoleva.types import EncodingSignals
 
     sig = EncodingSignals()
     assert sig.identity == 0.0
@@ -144,7 +144,7 @@ def test_encoding_signals_defaults() -> None:
 
 
 def test_cue_with_uuid_value() -> None:
-    from kai_memory.types import Cue
+    from recoleva.types import Cue
 
     eid = uuid.uuid4()
     c = Cue(kind="entity_id", value=eid)
@@ -153,7 +153,7 @@ def test_cue_with_uuid_value() -> None:
 
 
 def test_retrieval_context_defaults() -> None:
-    from kai_memory.types import RetrievalContext
+    from recoleva.types import RetrievalContext
 
     ctx = RetrievalContext(chat_id=None, topic_id=None)
     assert ctx.venue == "telegram"
@@ -162,7 +162,7 @@ def test_retrieval_context_defaults() -> None:
 
 
 def test_experience_optional_id_and_default_signals() -> None:
-    from kai_memory.types import EncodingSignals, Experience
+    from recoleva.types import EncodingSignals, Experience
 
     exp = Experience(
         chat_id=1,
@@ -180,7 +180,7 @@ def test_experience_optional_id_and_default_signals() -> None:
 
 
 def test_artifact_query_defaults_status_active() -> None:
-    from kai_memory.types import ArtifactQuery
+    from recoleva.types import ArtifactQuery
 
     q = ArtifactQuery()
     assert q.status == "active"
@@ -188,7 +188,7 @@ def test_artifact_query_defaults_status_active() -> None:
 
 
 def test_consolidation_trigger_construction() -> None:
-    from kai_memory.types import ConsolidationTrigger
+    from recoleva.types import ConsolidationTrigger
 
     t = ConsolidationTrigger(
         level=2,
@@ -201,7 +201,7 @@ def test_consolidation_trigger_construction() -> None:
 
 
 def test_feedback_target_kind() -> None:
-    from kai_memory.types import FeedbackTarget
+    from recoleva.types import FeedbackTarget
 
     fid = uuid.uuid4()
     t = FeedbackTarget(kind="trace", id=fid)
@@ -210,14 +210,14 @@ def test_feedback_target_kind() -> None:
 
 
 def test_memory_interface_is_protocol() -> None:
-    from kai_memory.types import MemoryInterface
+    from recoleva.types import MemoryInterface
 
     # typing.Protocol marks classes with _is_protocol=True.
     assert getattr(MemoryInterface, "_is_protocol", False) is True
 
 
 def test_representation_is_frozen() -> None:
-    from kai_memory.types import Representation
+    from recoleva.types import Representation
 
     rep = Representation(modality="text", payload_ref="x", embedding_ref=None, provenance="y")
     try:

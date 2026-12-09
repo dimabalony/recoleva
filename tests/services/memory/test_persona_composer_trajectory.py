@@ -14,8 +14,8 @@ from unittest.mock import AsyncMock, MagicMock
 
 import pytest
 
-from kai_memory.store import cognitive_config
-from kai_memory.persona_composer import (
+from recoleva.store import cognitive_config
+from recoleva.persona_composer import (
     PersonaComposer,
     _AnchorRow,
     _PatternRow,
