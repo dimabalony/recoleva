@@ -23,8 +23,9 @@ Homepage = "https://github.com/dimabalony/recoleva"
 Source = "https://github.com/dimabalony/recoleva"
 Issues = "https://github.com/dimabalony/recoleva/issues"
 
-[tool.setuptools.packages.find]
-where = ["src"]
+[tool.setuptools]
+# Preserve the released import path while the SDK moves to its public source directory.
+package-dir = {kai_memory = "src/recoleva"}
 
 [tool.setuptools.package-data]
 kai_memory = ["py.typed"]

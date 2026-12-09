@@ -138,7 +138,7 @@ def _wall_clock_calls(
         f"{storage_base}.mapped_column": "sqlalchemy.orm.mapped_column",
     }
     reexports.update(
-        {key.replace("kai_memory", "kai_memory"): value for key, value in reexports.copy().items()}
+        {key.replace("kai_memory", "recoleva"): value for key, value in reexports.copy().items()}
     )
     aliases = {}
     for node in ast.walk(tree):
@@ -273,7 +273,7 @@ def _operational_sql_exceptions(relative_path):
 def test_semantic_memory_time_cannot_bypass_host_clock():
     from pathlib import Path
 
-    root = Path(__file__).parents[1] / "src/kai_memory"
+    root = Path(__file__).parents[1] / "src/recoleva"
     # SDK's real-clock default and operational benchmark folder names are the only
     # datetime wall-clock exceptions. Elapsed timers/cache TTL use time.time and
     # intentionally continue to advance when a host pins its semantic clock.

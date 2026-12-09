@@ -74,8 +74,8 @@ def same_canonical_entity(
     """Whether two surfaces denote the same canonical entity.
 
     True iff their `translit_key`s are equal AND non-empty AND their entity
-    types are compatible. Type-keying makes `agent`-Kai never merge into
-    `person`-Kai. When either type is unknown (``None``) the types are treated
+    types are compatible. Type-keying makes an agent never merge into
+    a person with the same name. When either type is unknown (``None``) the types are treated
     as compatible — the key-equality still gates the decision.
     """
     if type_a is not None and type_b is not None and type_a != type_b:

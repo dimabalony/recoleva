@@ -231,10 +231,10 @@ class ChallengeEvent(BaseModel):
 
 
 class StancePayload(_ArtifactPayload):
-    """Kai's own opinion (design §3.4).
+    """The host's own opinion (design §3.4).
 
-    All Stances use ``subject_entity_id = kai_self_entity_id`` (the row
-    in ``memory_entities`` matching ``name='Kai' AND entity_type='agent'``)
+    All Stances use ``subject_entity_id = agent_self_entity_id`` (the row
+    in ``memory_entities`` bound to the configured agent identity)
     so the partial unique index
     ``idx_artifacts_one_active`` enforces per-(subject, dimension)
     uniqueness despite Postgres NULL-distinct semantics.

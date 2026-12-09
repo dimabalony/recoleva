@@ -5,6 +5,7 @@
   "ownership_sha256": "3212e7be03ab1006f29aae542872643940c1706cb80df402521771b6213f39aa",
   "source_commit": "f5ad5b936d18f87da20ba2a7966d7d7482d386b5",
   "source_tree_clean": true,
+  "path_note": "SDK paths use the current public namespace. Hashes describe the original export bytes.",
   "source_identity": "source_commit is the base; manifest and per-file hashes identify exported bytes",
   "manifest_sha256": "4129ced8b97186d9869d1056f23315e47a17e90d7082611be27d3798b42351ab",
   "publication": "not authorized",
@@ -204,616 +205,616 @@
       "provenance": "Owned SDK implementation/metadata or synthetic standalone example; unchanged bytes; host adapters explicit"
     },
     {
-      "path": "src/kai_memory/__init__.py",
+      "path": "src/recoleva/__init__.py",
       "source_sha256": "327e68cdfabe0c3a35376ff39ca55410562c71aa7353a7971a4a43e67206f625",
       "sha256": "327e68cdfabe0c3a35376ff39ca55410562c71aa7353a7971a4a43e67206f625",
       "transform": "identity",
       "provenance": "Owned SDK implementation/metadata or synthetic standalone example; unchanged bytes; host adapters explicit"
     },
     {
-      "path": "src/kai_memory/adapter.py",
+      "path": "src/recoleva/adapter.py",
       "source_sha256": "8b63349ab6a7dfd68a0f9c010b93edcc00128d50affb7bc667c617e850810e4a",
       "sha256": "8b63349ab6a7dfd68a0f9c010b93edcc00128d50affb7bc667c617e850810e4a",
       "transform": "identity",
       "provenance": "Owned SDK implementation/metadata or synthetic standalone example; unchanged bytes; host adapters explicit"
     },
     {
-      "path": "src/kai_memory/artifact_pipeline.py",
+      "path": "src/recoleva/artifact_pipeline.py",
       "source_sha256": "748aabec438c23cfc6d7ff1e115d99827ac81b928d1124f20f696a3ac9073c12",
       "sha256": "748aabec438c23cfc6d7ff1e115d99827ac81b928d1124f20f696a3ac9073c12",
       "transform": "identity",
       "provenance": "Owned SDK implementation/metadata or synthetic standalone example; unchanged bytes; host adapters explicit"
     },
     {
-      "path": "src/kai_memory/artifact_schemas.py",
+      "path": "src/recoleva/artifact_schemas.py",
       "source_sha256": "583a822d3f2e7d0aabf7c82d31e0024550c4f9807492f1a77429656185a612e2",
       "sha256": "583a822d3f2e7d0aabf7c82d31e0024550c4f9807492f1a77429656185a612e2",
       "transform": "identity",
       "provenance": "Owned SDK implementation/metadata or synthetic standalone example; unchanged bytes; host adapters explicit"
     },
     {
-      "path": "src/kai_memory/artifacts/__init__.py",
+      "path": "src/recoleva/artifacts/__init__.py",
       "source_sha256": "6c63d37c56fa177813b83c8b9c3236fc4c48e6c2f62f10915eafaa2e3b49eaf4",
       "sha256": "6c63d37c56fa177813b83c8b9c3236fc4c48e6c2f62f10915eafaa2e3b49eaf4",
       "transform": "identity",
       "provenance": "Owned SDK implementation/metadata or synthetic standalone example; unchanged bytes; host adapters explicit"
     },
     {
-      "path": "src/kai_memory/artifacts/_dimension_normalizer.py",
+      "path": "src/recoleva/artifacts/_dimension_normalizer.py",
       "source_sha256": "c8ddc033008cd08eb743d0c615f1b79d87fe6658211294ca7a5847f2458cea3a",
       "sha256": "c8ddc033008cd08eb743d0c615f1b79d87fe6658211294ca7a5847f2458cea3a",
       "transform": "identity",
       "provenance": "Owned SDK implementation/metadata or synthetic standalone example; unchanged bytes; host adapters explicit"
     },
     {
-      "path": "src/kai_memory/artifacts/producer.py",
+      "path": "src/recoleva/artifacts/producer.py",
       "source_sha256": "6e04a05489b510205cfcbdfee5415c66c93c3797d2503f24310da11328df4d21",
       "sha256": "6e04a05489b510205cfcbdfee5415c66c93c3797d2503f24310da11328df4d21",
       "transform": "identity",
       "provenance": "Owned SDK implementation/metadata or synthetic standalone example; unchanged bytes; host adapters explicit"
     },
     {
-      "path": "src/kai_memory/artifacts/producers/__init__.py",
+      "path": "src/recoleva/artifacts/producers/__init__.py",
       "source_sha256": "5738efd17a4f6d59f646c9e7007727d2efa8542ae8c703c7ad822f981bd9ddfe",
       "sha256": "5738efd17a4f6d59f646c9e7007727d2efa8542ae8c703c7ad822f981bd9ddfe",
       "transform": "identity",
       "provenance": "Owned SDK implementation/metadata or synthetic standalone example; unchanged bytes; host adapters explicit"
     },
     {
-      "path": "src/kai_memory/artifacts/producers/contrastive_map.py",
+      "path": "src/recoleva/artifacts/producers/contrastive_map.py",
       "source_sha256": "e23f71642827275cd717ec7707aae532911b4eb4ffade5d962ece2f718f7f0b3",
       "sha256": "e23f71642827275cd717ec7707aae532911b4eb4ffade5d962ece2f718f7f0b3",
       "transform": "identity",
       "provenance": "Owned SDK implementation/metadata or synthetic standalone example; unchanged bytes; host adapters explicit"
     },
     {
-      "path": "src/kai_memory/artifacts/producers/cue_mapping.py",
+      "path": "src/recoleva/artifacts/producers/cue_mapping.py",
       "source_sha256": "6ef3fddc3096f991783d5fae881ecdbf6df4ee698960e7672c2a9e29e88c8e12",
       "sha256": "6ef3fddc3096f991783d5fae881ecdbf6df4ee698960e7672c2a9e29e88c8e12",
       "transform": "identity",
       "provenance": "Owned SDK implementation/metadata or synthetic standalone example; unchanged bytes; host adapters explicit"
     },
     {
-      "path": "src/kai_memory/artifacts/producers/entity_schema.py",
+      "path": "src/recoleva/artifacts/producers/entity_schema.py",
       "source_sha256": "c8dd2221b63d447404160a2feb42a8e54100d1ce94d7e6fdfe036d4e850b54c9",
       "sha256": "c8dd2221b63d447404160a2feb42a8e54100d1ce94d7e6fdfe036d4e850b54c9",
       "transform": "identity",
       "provenance": "Owned SDK implementation/metadata or synthetic standalone example; unchanged bytes; host adapters explicit"
     },
     {
-      "path": "src/kai_memory/artifacts/producers/identity_record.py",
+      "path": "src/recoleva/artifacts/producers/identity_record.py",
       "source_sha256": "a6dd6b6e83653130b8a8c1051b73236d0e1a86b796797be1f91c0f1f9813c8ba",
       "sha256": "a6dd6b6e83653130b8a8c1051b73236d0e1a86b796797be1f91c0f1f9813c8ba",
       "transform": "identity",
       "provenance": "Owned SDK implementation/metadata or synthetic standalone example; unchanged bytes; host adapters explicit"
     },
     {
-      "path": "src/kai_memory/artifacts/producers/pattern_producer.py",
+      "path": "src/recoleva/artifacts/producers/pattern_producer.py",
       "source_sha256": "c507b862ac8992e0c83acabd5f4ba4b0cf5d437f0c7a7b43ad50fc21571a9a6a",
       "sha256": "c507b862ac8992e0c83acabd5f4ba4b0cf5d437f0c7a7b43ad50fc21571a9a6a",
       "transform": "identity",
       "provenance": "Owned SDK implementation/metadata or synthetic standalone example; unchanged bytes; host adapters explicit"
     },
     {
-      "path": "src/kai_memory/artifacts/producers/stance_producer.py",
+      "path": "src/recoleva/artifacts/producers/stance_producer.py",
       "source_sha256": "5f3ba0bdc123a9bff7a03f24f4aae92968bb0e47e4863d8910c400e994da4dc4",
       "sha256": "5f3ba0bdc123a9bff7a03f24f4aae92968bb0e47e4863d8910c400e994da4dc4",
       "transform": "identity",
       "provenance": "Owned SDK implementation/metadata or synthetic standalone example; unchanged bytes; host adapters explicit"
     },
     {
-      "path": "src/kai_memory/artifacts/producers/trait_producer.py",
+      "path": "src/recoleva/artifacts/producers/trait_producer.py",
       "source_sha256": "5fd0296514baaa9d1ac96c72bee420adbec429bb4abcbf2daadb229ed2f6d087",
       "sha256": "5fd0296514baaa9d1ac96c72bee420adbec429bb4abcbf2daadb229ed2f6d087",
       "transform": "identity",
       "provenance": "Owned SDK implementation/metadata or synthetic standalone example; unchanged bytes; host adapters explicit"
     },
     {
-      "path": "src/kai_memory/artifacts/producers/trajectory.py",
+      "path": "src/recoleva/artifacts/producers/trajectory.py",
       "source_sha256": "1d372f234976cd8d48569d493a1b79bb2e0e3d3b7c271c4a107dab8b734a28ae",
       "sha256": "1d372f234976cd8d48569d493a1b79bb2e0e3d3b7c271c4a107dab8b734a28ae",
       "transform": "identity",
       "provenance": "Owned SDK implementation/metadata or synthetic standalone example; unchanged bytes; host adapters explicit"
     },
     {
-      "path": "src/kai_memory/artifacts/types.py",
+      "path": "src/recoleva/artifacts/types.py",
       "source_sha256": "4c5693037fc491ba5abb53d161dab8e9ba884caae091cefe1af70356d454bae9",
       "sha256": "4c5693037fc491ba5abb53d161dab8e9ba884caae091cefe1af70356d454bae9",
       "transform": "identity",
       "provenance": "Owned SDK implementation/metadata or synthetic standalone example; unchanged bytes; host adapters explicit"
     },
     {
-      "path": "src/kai_memory/canonicalization.py",
+      "path": "src/recoleva/canonicalization.py",
       "source_sha256": "b4c7967d61b17cffb6b6aa2bbaec09f87af59bc2ebb1f18549b828ba153104ba",
       "sha256": "b4c7967d61b17cffb6b6aa2bbaec09f87af59bc2ebb1f18549b828ba153104ba",
       "transform": "identity",
       "provenance": "Owned SDK implementation/metadata or synthetic standalone example; unchanged bytes; host adapters explicit"
     },
     {
-      "path": "src/kai_memory/canonicalization_cleanup.py",
+      "path": "src/recoleva/canonicalization_cleanup.py",
       "source_sha256": "9d0bb99edceadf9c74c4151d41c242c6d894e7d531bde4515599661b843c8666",
       "sha256": "9d0bb99edceadf9c74c4151d41c242c6d894e7d531bde4515599661b843c8666",
       "transform": "identity",
       "provenance": "Owned SDK implementation/metadata or synthetic standalone example; unchanged bytes; host adapters explicit"
     },
     {
-      "path": "src/kai_memory/canonicalization_cleanup_runner.py",
+      "path": "src/recoleva/canonicalization_cleanup_runner.py",
       "source_sha256": "9128f0293282a7360ad2abbbf2a5171cbdb49e75bfe96832b459df2c6890992f",
       "sha256": "9128f0293282a7360ad2abbbf2a5171cbdb49e75bfe96832b459df2c6890992f",
       "transform": "identity",
       "provenance": "Owned SDK implementation/metadata or synthetic standalone example; unchanged bytes; host adapters explicit"
     },
     {
-      "path": "src/kai_memory/configuration.py",
+      "path": "src/recoleva/configuration.py",
       "source_sha256": "2ace5a05d22142f707b144a58fb752febb6872d7ffd6cf732262f15a6a4bf692",
       "sha256": "2ace5a05d22142f707b144a58fb752febb6872d7ffd6cf732262f15a6a4bf692",
       "transform": "identity",
       "provenance": "Owned SDK implementation/metadata or synthetic standalone example; unchanged bytes; host adapters explicit"
     },
     {
-      "path": "src/kai_memory/consolidation/__init__.py",
+      "path": "src/recoleva/consolidation/__init__.py",
       "source_sha256": "e67acec0a61b5e9284bcd44bfe9548d59939ef70b745279456b08762c2f13184",
       "sha256": "e67acec0a61b5e9284bcd44bfe9548d59939ef70b745279456b08762c2f13184",
       "transform": "identity",
       "provenance": "Owned SDK implementation/metadata or synthetic standalone example; unchanged bytes; host adapters explicit"
     },
     {
-      "path": "src/kai_memory/consolidation/consolidation.py",
+      "path": "src/recoleva/consolidation/consolidation.py",
       "source_sha256": "3fa6d099e90634321651c14c264dfb9f24d1ee0ea43cb39b044d115dfe49411c",
       "sha256": "3fa6d099e90634321651c14c264dfb9f24d1ee0ea43cb39b044d115dfe49411c",
       "transform": "identity",
       "provenance": "Owned SDK implementation/metadata or synthetic standalone example; unchanged bytes; host adapters explicit"
     },
     {
-      "path": "src/kai_memory/consolidation/consolidation_trigger.py",
+      "path": "src/recoleva/consolidation/consolidation_trigger.py",
       "source_sha256": "1694d86b63bbe65620724c07fbec8f99afadf7ea8a59ae810256d15da42cbd1a",
       "sha256": "1694d86b63bbe65620724c07fbec8f99afadf7ea8a59ae810256d15da42cbd1a",
       "transform": "identity",
       "provenance": "Owned SDK implementation/metadata or synthetic standalone example; unchanged bytes; host adapters explicit"
     },
     {
-      "path": "src/kai_memory/durable_backfill.py",
+      "path": "src/recoleva/durable_backfill.py",
       "source_sha256": "376cb7ece6f2a3e5b57cfe5f743d68ff8310c623fe082b00080c2b82841d41f6",
       "sha256": "376cb7ece6f2a3e5b57cfe5f743d68ff8310c623fe082b00080c2b82841d41f6",
       "transform": "identity",
       "provenance": "Owned SDK implementation/metadata or synthetic standalone example; unchanged bytes; host adapters explicit"
     },
     {
-      "path": "src/kai_memory/durable_schema.py",
+      "path": "src/recoleva/durable_schema.py",
       "source_sha256": "4f36202ba6eea675149f9d68a2e032e72b14c51c1a13b08d8dc693c8ec063a94",
       "sha256": "4f36202ba6eea675149f9d68a2e032e72b14c51c1a13b08d8dc693c8ec063a94",
       "transform": "identity",
       "provenance": "Owned SDK implementation/metadata or synthetic standalone example; unchanged bytes; host adapters explicit"
     },
     {
-      "path": "src/kai_memory/entity_resolution_tier3.py",
+      "path": "src/recoleva/entity_resolution_tier3.py",
       "source_sha256": "6fef9e930c2349c3577d8f9eff5a5d465445a13b9a8f216420862555d4e67dca",
       "sha256": "6fef9e930c2349c3577d8f9eff5a5d465445a13b9a8f216420862555d4e67dca",
       "transform": "identity",
       "provenance": "Owned SDK implementation/metadata or synthetic standalone example; unchanged bytes; host adapters explicit"
     },
     {
-      "path": "src/kai_memory/ephemeral_probe.py",
+      "path": "src/recoleva/ephemeral_probe.py",
       "source_sha256": "58a929cf787724dfc47cdb8bccab1c7369ab45b747f3a2f0a584f507e5148e75",
       "sha256": "58a929cf787724dfc47cdb8bccab1c7369ab45b747f3a2f0a584f507e5148e75",
       "transform": "identity",
       "provenance": "Owned SDK implementation/metadata or synthetic standalone example; unchanged bytes; host adapters explicit"
     },
     {
-      "path": "src/kai_memory/extraction/__init__.py",
+      "path": "src/recoleva/extraction/__init__.py",
       "source_sha256": "181ad9187f6a6dea40e10aa01e364f365e035d10a39152fd67d883a8d4dbb03d",
       "sha256": "181ad9187f6a6dea40e10aa01e364f365e035d10a39152fd67d883a8d4dbb03d",
       "transform": "identity",
       "provenance": "Owned SDK implementation/metadata or synthetic standalone example; unchanged bytes; host adapters explicit"
     },
     {
-      "path": "src/kai_memory/extraction/memory_extraction.py",
+      "path": "src/recoleva/extraction/memory_extraction.py",
       "source_sha256": "5cec11230202d42898df494a83eaa2c31375c6d0f8431ca12833f3f625b5f07f",
       "sha256": "5cec11230202d42898df494a83eaa2c31375c6d0f8431ca12833f3f625b5f07f",
       "transform": "identity",
       "provenance": "Owned SDK implementation/metadata or synthetic standalone example; unchanged bytes; host adapters explicit"
     },
     {
-      "path": "src/kai_memory/extraction_cursor.py",
+      "path": "src/recoleva/extraction_cursor.py",
       "source_sha256": "ec07dc0aadef8bd0b1320ad2f3e502a7fb39d64005ee64eee8c9b01beb075d64",
       "sha256": "ec07dc0aadef8bd0b1320ad2f3e502a7fb39d64005ee64eee8c9b01beb075d64",
       "transform": "identity",
       "provenance": "Owned SDK implementation/metadata or synthetic standalone example; unchanged bytes; host adapters explicit"
     },
     {
-      "path": "src/kai_memory/host_calls.py",
+      "path": "src/recoleva/host_calls.py",
       "source_sha256": "145f9987bbe023cf41edd7ab675b588cfc4dee02fc643882e15f5420a3374491",
       "sha256": "145f9987bbe023cf41edd7ab675b588cfc4dee02fc643882e15f5420a3374491",
       "transform": "identity",
       "provenance": "Owned SDK implementation/metadata or synthetic standalone example; unchanged bytes; host adapters explicit"
     },
     {
-      "path": "src/kai_memory/identity.py",
+      "path": "src/recoleva/identity.py",
       "source_sha256": "4428e3d46be7dfd195787507517060417916ff0944e9dff2179e89372725ef15",
       "sha256": "4428e3d46be7dfd195787507517060417916ff0944e9dff2179e89372725ef15",
       "transform": "identity",
       "provenance": "Owned SDK implementation/metadata or synthetic standalone example; unchanged bytes; host adapters explicit"
     },
     {
-      "path": "src/kai_memory/ownership.py",
+      "path": "src/recoleva/ownership.py",
       "source_sha256": "029e3885309d08873ba9ca375e940268a94612c6c4d7b70656c3f9af24c3e1c4",
       "sha256": "029e3885309d08873ba9ca375e940268a94612c6c4d7b70656c3f9af24c3e1c4",
       "transform": "identity",
       "provenance": "Owned SDK implementation/metadata or synthetic standalone example; unchanged bytes; host adapters explicit"
     },
     {
-      "path": "src/kai_memory/persona_composer.py",
+      "path": "src/recoleva/persona_composer.py",
       "source_sha256": "d493c1afcb256362359c20e5c257b5c133d9010e4fc26e3c236e71966e59def3",
       "sha256": "d493c1afcb256362359c20e5c257b5c133d9010e4fc26e3c236e71966e59def3",
       "transform": "identity",
       "provenance": "Owned SDK implementation/metadata or synthetic standalone example; unchanged bytes; host adapters explicit"
     },
     {
-      "path": "src/kai_memory/ports.py",
+      "path": "src/recoleva/ports.py",
       "source_sha256": "b14636b28b3fbea84e8f0f1a3ad3485ef5ca910172bdd78635b7154b9f6a72d3",
       "sha256": "b14636b28b3fbea84e8f0f1a3ad3485ef5ca910172bdd78635b7154b9f6a72d3",
       "transform": "identity",
       "provenance": "Owned SDK implementation/metadata or synthetic standalone example; unchanged bytes; host adapters explicit"
     },
     {
-      "path": "src/kai_memory/procedural/__init__.py",
+      "path": "src/recoleva/procedural/__init__.py",
       "source_sha256": "451c79edf77071e2c5b7b787f51a1c65c3340d8130c521c082ac07ff7197f9c7",
       "sha256": "451c79edf77071e2c5b7b787f51a1c65c3340d8130c521c082ac07ff7197f9c7",
       "transform": "identity",
       "provenance": "Owned SDK implementation/metadata or synthetic standalone example; unchanged bytes; host adapters explicit"
     },
     {
-      "path": "src/kai_memory/procedural/procedural_recorder.py",
+      "path": "src/recoleva/procedural/procedural_recorder.py",
       "source_sha256": "4d0fc3dc3741e89de32652069d844998d978cde2a85f9327c1b272e2a0ca81f1",
       "sha256": "4d0fc3dc3741e89de32652069d844998d978cde2a85f9327c1b272e2a0ca81f1",
       "transform": "identity",
       "provenance": "Owned SDK implementation/metadata or synthetic standalone example; unchanged bytes; host adapters explicit"
     },
     {
-      "path": "src/kai_memory/procedural/procedural_scope.py",
+      "path": "src/recoleva/procedural/procedural_scope.py",
       "source_sha256": "8437b6b277c5e286fac6163f2f79bb265ae085adda4f077131c5d6a413fa4649",
       "sha256": "8437b6b277c5e286fac6163f2f79bb265ae085adda4f077131c5d6a413fa4649",
       "transform": "identity",
       "provenance": "Owned SDK implementation/metadata or synthetic standalone example; unchanged bytes; host adapters explicit"
     },
     {
-      "path": "src/kai_memory/procedural/procedural_serving.py",
+      "path": "src/recoleva/procedural/procedural_serving.py",
       "source_sha256": "706e9c14a1a9556b3cc3b94140f1282ec9b79924957529cfb11407f9580f3c57",
       "sha256": "706e9c14a1a9556b3cc3b94140f1282ec9b79924957529cfb11407f9580f3c57",
       "transform": "identity",
       "provenance": "Owned SDK implementation/metadata or synthetic standalone example; unchanged bytes; host adapters explicit"
     },
     {
-      "path": "src/kai_memory/procedural/rule_capture.py",
+      "path": "src/recoleva/procedural/rule_capture.py",
       "source_sha256": "669f960e3ac21286c2073d8afbcf22ba5f860a64475898b39e6d7a27d7fd3bd5",
       "sha256": "669f960e3ac21286c2073d8afbcf22ba5f860a64475898b39e6d7a27d7fd3bd5",
       "transform": "identity",
       "provenance": "Owned SDK implementation/metadata or synthetic standalone example; unchanged bytes; host adapters explicit"
     },
     {
-      "path": "src/kai_memory/procedural_api.py",
+      "path": "src/recoleva/procedural_api.py",
       "source_sha256": "f866908c35866fe07f8c1237de318ee5f9c331e4777e6492c08eb9ca0657036b",
       "sha256": "f866908c35866fe07f8c1237de318ee5f9c331e4777e6492c08eb9ca0657036b",
       "transform": "identity",
       "provenance": "Owned SDK implementation/metadata or synthetic standalone example; unchanged bytes; host adapters explicit"
     },
     {
-      "path": "src/kai_memory/procedural_liveness.py",
+      "path": "src/recoleva/procedural_liveness.py",
       "source_sha256": "7c8b04381f623d1496cc34cdc37940071ce6225c142023b028ce67662037d31e",
       "sha256": "7c8b04381f623d1496cc34cdc37940071ce6225c142023b028ce67662037d31e",
       "transform": "identity",
       "provenance": "Owned SDK implementation/metadata or synthetic standalone example; unchanged bytes; host adapters explicit"
     },
     {
-      "path": "src/kai_memory/procedural_reinforcement.py",
+      "path": "src/recoleva/procedural_reinforcement.py",
       "source_sha256": "8242d28fef9373f6b65db7b9253259e09a618c8af06139300c7e163bd63d228e",
       "sha256": "8242d28fef9373f6b65db7b9253259e09a618c8af06139300c7e163bd63d228e",
       "transform": "identity",
       "provenance": "Owned SDK implementation/metadata or synthetic standalone example; unchanged bytes; host adapters explicit"
     },
     {
-      "path": "src/kai_memory/py.typed",
+      "path": "src/recoleva/py.typed",
       "source_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
       "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
       "transform": "identity",
       "provenance": "Owned SDK implementation/metadata or synthetic standalone example; unchanged bytes; host adapters explicit"
     },
     {
-      "path": "src/kai_memory/recognition.py",
+      "path": "src/recoleva/recognition.py",
       "source_sha256": "a5d9049ab4f7e06ecc389913fc124e8d5064d81cae003c4d32570110e10df4d4",
       "sha256": "a5d9049ab4f7e06ecc389913fc124e8d5064d81cae003c4d32570110e10df4d4",
       "transform": "identity",
       "provenance": "Owned SDK implementation/metadata or synthetic standalone example; unchanged bytes; host adapters explicit"
     },
     {
-      "path": "src/kai_memory/retrieval/__init__.py",
+      "path": "src/recoleva/retrieval/__init__.py",
       "source_sha256": "54ab1e150729852ddeb9ad928c6b90eb8641da9bee9f64974ef5fbb3849e78d8",
       "sha256": "54ab1e150729852ddeb9ad928c6b90eb8641da9bee9f64974ef5fbb3849e78d8",
       "transform": "identity",
       "provenance": "Owned SDK implementation/metadata or synthetic standalone example; unchanged bytes; host adapters explicit"
     },
     {
-      "path": "src/kai_memory/retrieval/iterative_retrieval.py",
+      "path": "src/recoleva/retrieval/iterative_retrieval.py",
       "source_sha256": "46eb8a941cecd2652033abfe260e7460cb1cddbbfff5444ed5741f917fa2d507",
       "sha256": "46eb8a941cecd2652033abfe260e7460cb1cddbbfff5444ed5741f917fa2d507",
       "transform": "identity",
       "provenance": "Owned SDK implementation/metadata or synthetic standalone example; unchanged bytes; host adapters explicit"
     },
     {
-      "path": "src/kai_memory/retrieval/memory_mechanisms.py",
+      "path": "src/recoleva/retrieval/memory_mechanisms.py",
       "source_sha256": "6d68d0704d863c4c25f47f73a479d72bcbfca601c7f16b28752fc761b7637724",
       "sha256": "6d68d0704d863c4c25f47f73a479d72bcbfca601c7f16b28752fc761b7637724",
       "transform": "identity",
       "provenance": "Owned SDK implementation/metadata or synthetic standalone example; unchanged bytes; host adapters explicit"
     },
     {
-      "path": "src/kai_memory/retrieval/memory_observation.py",
+      "path": "src/recoleva/retrieval/memory_observation.py",
       "source_sha256": "dac301c821c9ab4f2ab4838bce717d08d24ca24bdd38cfcc3f1b6b57549460ad",
       "sha256": "dac301c821c9ab4f2ab4838bce717d08d24ca24bdd38cfcc3f1b6b57549460ad",
       "transform": "identity",
       "provenance": "Owned SDK implementation/metadata or synthetic standalone example; unchanged bytes; host adapters explicit"
     },
     {
-      "path": "src/kai_memory/retrieval/memory_priming.py",
+      "path": "src/recoleva/retrieval/memory_priming.py",
       "source_sha256": "60baba0d233737d09ba47a6dd9cca429918f4cec8c0c966643fe35ddece65961",
       "sha256": "60baba0d233737d09ba47a6dd9cca429918f4cec8c0c966643fe35ddece65961",
       "transform": "identity",
       "provenance": "Owned SDK implementation/metadata or synthetic standalone example; unchanged bytes; host adapters explicit"
     },
     {
-      "path": "src/kai_memory/retrieval/weights.py",
+      "path": "src/recoleva/retrieval/weights.py",
       "source_sha256": "47069f2f92b75e4b30c109dd31d08e3f5cd26628842a4aaeb68e8a72929fcd4a",
       "sha256": "47069f2f92b75e4b30c109dd31d08e3f5cd26628842a4aaeb68e8a72929fcd4a",
       "transform": "identity",
       "provenance": "Owned SDK implementation/metadata or synthetic standalone example; unchanged bytes; host adapters explicit"
     },
     {
-      "path": "src/kai_memory/romanization.py",
+      "path": "src/recoleva/romanization.py",
       "source_sha256": "6a3b75fc4aa6d1206849f0eb8354737ad3b9d5b2205d540a85a97ba566f8c74f",
       "sha256": "6a3b75fc4aa6d1206849f0eb8354737ad3b9d5b2205d540a85a97ba566f8c74f",
       "transform": "identity",
       "provenance": "Owned SDK implementation/metadata or synthetic standalone example; unchanged bytes; host adapters explicit"
     },
     {
-      "path": "src/kai_memory/sdk.py",
+      "path": "src/recoleva/sdk.py",
       "source_sha256": "014a28e4eafeba5302b4ce17b9f83d00e820300a0b26d361064451a792f3ebe1",
       "sha256": "014a28e4eafeba5302b4ce17b9f83d00e820300a0b26d361064451a792f3ebe1",
       "transform": "identity",
       "provenance": "Owned SDK implementation/metadata or synthetic standalone example; unchanged bytes; host adapters explicit"
     },
     {
-      "path": "src/kai_memory/slot_profile.py",
+      "path": "src/recoleva/slot_profile.py",
       "source_sha256": "ece34da46bc3ee434dfa83fee2371734c9ef87da46934f9e760d420c291065b9",
       "sha256": "ece34da46bc3ee434dfa83fee2371734c9ef87da46934f9e760d420c291065b9",
       "transform": "identity",
       "provenance": "Owned SDK implementation/metadata or synthetic standalone example; unchanged bytes; host adapters explicit"
     },
     {
-      "path": "src/kai_memory/slot_summarizer.py",
+      "path": "src/recoleva/slot_summarizer.py",
       "source_sha256": "e0812ae8b5d263f7d328996f041e702b451e67c6518f0fa08a7e79b408b10bb7",
       "sha256": "e0812ae8b5d263f7d328996f041e702b451e67c6518f0fa08a7e79b408b10bb7",
       "transform": "identity",
       "provenance": "Owned SDK implementation/metadata or synthetic standalone example; unchanged bytes; host adapters explicit"
     },
     {
-      "path": "src/kai_memory/storage/__init__.py",
+      "path": "src/recoleva/storage/__init__.py",
       "source_sha256": "1c45e52d38b17a3e21958d54d0a07e6d04eaf24e61403d2f04b84ca8cfec9642",
       "sha256": "1c45e52d38b17a3e21958d54d0a07e6d04eaf24e61403d2f04b84ca8cfec9642",
       "transform": "identity",
       "provenance": "Owned SDK implementation/metadata or synthetic standalone example; unchanged bytes; host adapters explicit"
     },
     {
-      "path": "src/kai_memory/storage/compatibility.py",
+      "path": "src/recoleva/storage/compatibility.py",
       "source_sha256": "7ab699dca60d2937d108400264b7a9182ccfcc6d3799ba642b75e35afcd69298",
       "sha256": "7ab699dca60d2937d108400264b7a9182ccfcc6d3799ba642b75e35afcd69298",
       "transform": "identity",
       "provenance": "Reviewed versioned read-only storage compatibility implementation and synthetic disposable historical upgrade rehearsal; no host migrations or private data"
     },
     {
-      "path": "src/kai_memory/storage/disposable.py",
+      "path": "src/recoleva/storage/disposable.py",
       "source_sha256": "075269c43d4b16e4990656f835956453478870a4104591d990a4685b3760a666",
       "sha256": "075269c43d4b16e4990656f835956453478870a4104591d990a4685b3760a666",
       "transform": "identity",
       "provenance": "Single loopback URL guard for SDK disposable storage proof; evaluation reexports this implementation. No host configuration or provider calls."
     },
     {
-      "path": "src/kai_memory/storage/models/__init__.py",
+      "path": "src/recoleva/storage/models/__init__.py",
       "source_sha256": "aabd0efd778ff724d9c19a73c0f84c651b3f7c8acd463062488814659b3b7764",
       "sha256": "aabd0efd778ff724d9c19a73c0f84c651b3f7c8acd463062488814659b3b7764",
       "transform": "identity",
       "provenance": "Owned SDK implementation/metadata or synthetic standalone example; unchanged bytes; host adapters explicit"
     },
     {
-      "path": "src/kai_memory/storage/models/agent_memory.py",
+      "path": "src/recoleva/storage/models/agent_memory.py",
       "source_sha256": "fdf7dc4dd4a7da538ab4eb4d1269644e33e1ea51fdb6c5f01a34c989383495a6",
       "sha256": "fdf7dc4dd4a7da538ab4eb4d1269644e33e1ea51fdb6c5f01a34c989383495a6",
       "transform": "identity",
       "provenance": "Owned SDK implementation/metadata or synthetic standalone example; unchanged bytes; host adapters explicit"
     },
     {
-      "path": "src/kai_memory/storage/models/base.py",
+      "path": "src/recoleva/storage/models/base.py",
       "source_sha256": "54936106ff508bf27537c4a1ddb3ebad6d44001e52a6bb0968f72e5b81d68ea5",
       "sha256": "54936106ff508bf27537c4a1ddb3ebad6d44001e52a6bb0968f72e5b81d68ea5",
       "transform": "identity",
       "provenance": "Owned SDK implementation/metadata or synthetic standalone example; unchanged bytes; host adapters explicit"
     },
     {
-      "path": "src/kai_memory/storage/models/cognitive_config.py",
+      "path": "src/recoleva/storage/models/cognitive_config.py",
       "source_sha256": "0efe1e1b698826528924e8c554e41c2a5f7e57a07cb6a961d98ba82207af8cb4",
       "sha256": "0efe1e1b698826528924e8c554e41c2a5f7e57a07cb6a961d98ba82207af8cb4",
       "transform": "identity",
       "provenance": "Owned SDK implementation/metadata or synthetic standalone example; unchanged bytes; host adapters explicit"
     },
     {
-      "path": "src/kai_memory/storage/models/confusion_set.py",
+      "path": "src/recoleva/storage/models/confusion_set.py",
       "source_sha256": "796c54a6dc36a932f42c283eeee08206dfea23481b868a5ad4d0f6c5d86cabb4",
       "sha256": "796c54a6dc36a932f42c283eeee08206dfea23481b868a5ad4d0f6c5d86cabb4",
       "transform": "identity",
       "provenance": "Owned SDK implementation/metadata or synthetic standalone example; unchanged bytes; host adapters explicit"
     },
     {
-      "path": "src/kai_memory/storage/models/confusion_set_member.py",
+      "path": "src/recoleva/storage/models/confusion_set_member.py",
       "source_sha256": "2924275a0b9e8baab002c296667ffdb2dbe7295cb990d2a8cd86ee8dab5920c3",
       "sha256": "2924275a0b9e8baab002c296667ffdb2dbe7295cb990d2a8cd86ee8dab5920c3",
       "transform": "identity",
       "provenance": "Owned SDK implementation/metadata or synthetic standalone example; unchanged bytes; host adapters explicit"
     },
     {
-      "path": "src/kai_memory/storage/models/consolidation_run.py",
+      "path": "src/recoleva/storage/models/consolidation_run.py",
       "source_sha256": "f428a9611d54c512108816e5735d84cbb40e3dfc4b47f1280659e6c720ef7c3a",
       "sha256": "f428a9611d54c512108816e5735d84cbb40e3dfc4b47f1280659e6c720ef7c3a",
       "transform": "identity",
       "provenance": "Owned SDK implementation/metadata or synthetic standalone example; unchanged bytes; host adapters explicit"
     },
     {
-      "path": "src/kai_memory/storage/models/consolidation_run_rollback.py",
+      "path": "src/recoleva/storage/models/consolidation_run_rollback.py",
       "source_sha256": "4a9c27b868fe853f1b1cacb5a9f4b7ec321c29000188789f8ffe3d41ba8f2559",
       "sha256": "4a9c27b868fe853f1b1cacb5a9f4b7ec321c29000188789f8ffe3d41ba8f2559",
       "transform": "identity",
       "provenance": "Owned SDK implementation/metadata or synthetic standalone example; unchanged bytes; host adapters explicit"
     },
     {
-      "path": "src/kai_memory/storage/models/entity_merge_candidate.py",
+      "path": "src/recoleva/storage/models/entity_merge_candidate.py",
       "source_sha256": "60bc56cdfe7a8623b7f503df33f38281e2d17c9f85af552dc3369987427e2b07",
       "sha256": "60bc56cdfe7a8623b7f503df33f38281e2d17c9f85af552dc3369987427e2b07",
       "transform": "identity",
       "provenance": "Owned SDK implementation/metadata or synthetic standalone example; unchanged bytes; host adapters explicit"
     },
     {
-      "path": "src/kai_memory/storage/models/entity_relationship.py",
+      "path": "src/recoleva/storage/models/entity_relationship.py",
       "source_sha256": "0777ef6be8ce39008589451f2286c05c77a92deeee62087ea1f6d6467c2fc7eb",
       "sha256": "0777ef6be8ce39008589451f2286c05c77a92deeee62087ea1f6d6467c2fc7eb",
       "transform": "identity",
       "provenance": "Owned SDK implementation/metadata or synthetic standalone example; unchanged bytes; host adapters explicit"
     },
     {
-      "path": "src/kai_memory/storage/models/execution_trace.py",
+      "path": "src/recoleva/storage/models/execution_trace.py",
       "source_sha256": "6dd8ff0def5e012420ec97a9b67ce6d73e3e7882f28ab0c5500f9dff88cc2a40",
       "sha256": "6dd8ff0def5e012420ec97a9b67ce6d73e3e7882f28ab0c5500f9dff88cc2a40",
       "transform": "identity",
       "provenance": "Owned SDK implementation/metadata or synthetic standalone example; unchanged bytes; host adapters explicit"
     },
     {
-      "path": "src/kai_memory/storage/models/memory_artifact.py",
+      "path": "src/recoleva/storage/models/memory_artifact.py",
       "source_sha256": "2bda551064a011296acc38263f7828a4199797adc115191c851786e96a1a95a9",
       "sha256": "2bda551064a011296acc38263f7828a4199797adc115191c851786e96a1a95a9",
       "transform": "identity",
       "provenance": "Owned SDK implementation/metadata or synthetic standalone example; unchanged bytes; host adapters explicit"
     },
     {
-      "path": "src/kai_memory/storage/models/memory_entity.py",
+      "path": "src/recoleva/storage/models/memory_entity.py",
       "source_sha256": "e5d79fc60ba82ead6bb401dcf3beef584251c5da19a8c2a1001a1c49349a9e08",
       "sha256": "e5d79fc60ba82ead6bb401dcf3beef584251c5da19a8c2a1001a1c49349a9e08",
       "transform": "identity",
       "provenance": "Owned SDK implementation/metadata or synthetic standalone example; unchanged bytes; host adapters explicit"
     },
     {
-      "path": "src/kai_memory/storage/models/memory_entity_link.py",
+      "path": "src/recoleva/storage/models/memory_entity_link.py",
       "source_sha256": "f9a43899f8510159965958044fa5d58f28ac25379a14cc236f02415b22230c26",
       "sha256": "f9a43899f8510159965958044fa5d58f28ac25379a14cc236f02415b22230c26",
       "transform": "identity",
       "provenance": "Owned SDK implementation/metadata or synthetic standalone example; unchanged bytes; host adapters explicit"
     },
     {
-      "path": "src/kai_memory/storage/models/memory_trace.py",
+      "path": "src/recoleva/storage/models/memory_trace.py",
       "source_sha256": "2af487deeef77905ad6b1245b723bec7f617d9a72b3201f87d33cb5c7d1a6305",
       "sha256": "2af487deeef77905ad6b1245b723bec7f617d9a72b3201f87d33cb5c7d1a6305",
       "transform": "identity",
       "provenance": "Owned SDK implementation/metadata or synthetic standalone example; unchanged bytes; host adapters explicit"
     },
     {
-      "path": "src/kai_memory/storage/models/retrieval_config.py",
+      "path": "src/recoleva/storage/models/retrieval_config.py",
       "source_sha256": "bfb44393096b7b0820ce8f507ad74a5c3f6cac537fec5550047eb76884fd5f2f",
       "sha256": "bfb44393096b7b0820ce8f507ad74a5c3f6cac537fec5550047eb76884fd5f2f",
       "transform": "identity",
       "provenance": "Owned SDK implementation/metadata or synthetic standalone example; unchanged bytes; host adapters explicit"
     },
     {
-      "path": "src/kai_memory/storage/models/social_context.py",
+      "path": "src/recoleva/storage/models/social_context.py",
       "source_sha256": "3a22af831c9044cf6c46e18e0ae457e38044d2a1efb267f3362cda7d20eb6144",
       "sha256": "3a22af831c9044cf6c46e18e0ae457e38044d2a1efb267f3362cda7d20eb6144",
       "transform": "identity",
       "provenance": "Owned SDK implementation/metadata or synthetic standalone example; unchanged bytes; host adapters explicit"
     },
     {
-      "path": "src/kai_memory/storage/models/trace_inhibition.py",
+      "path": "src/recoleva/storage/models/trace_inhibition.py",
       "source_sha256": "5b84a96102e5c3d4570c82d17c2a8528ad6110afb1c22433f169d1ef2a8d0da5",
       "sha256": "5b84a96102e5c3d4570c82d17c2a8528ad6110afb1c22433f169d1ef2a8d0da5",
       "transform": "identity",
       "provenance": "Owned SDK implementation/metadata or synthetic standalone example; unchanged bytes; host adapters explicit"
     },
     {
-      "path": "src/kai_memory/storage/models/user_profile.py",
+      "path": "src/recoleva/storage/models/user_profile.py",
       "source_sha256": "dd22c59c50f4ba3531cb01a8a334af765cac464e1b27ee7f5c65a32589c590bd",
       "sha256": "dd22c59c50f4ba3531cb01a8a334af765cac464e1b27ee7f5c65a32589c590bd",
       "transform": "identity",
       "provenance": "Owned SDK implementation/metadata or synthetic standalone example; unchanged bytes; host adapters explicit"
     },
     {
-      "path": "src/kai_memory/store/__init__.py",
+      "path": "src/recoleva/store/__init__.py",
       "source_sha256": "307d708ed2f184fb59799f358e678c2b132f1c14db72fb4a38ef277d6eaed6d5",
       "sha256": "307d708ed2f184fb59799f358e678c2b132f1c14db72fb4a38ef277d6eaed6d5",
       "transform": "identity",
       "provenance": "Owned SDK implementation/metadata or synthetic standalone example; unchanged bytes; host adapters explicit"
     },
     {
-      "path": "src/kai_memory/store/agent_memory_store.py",
+      "path": "src/recoleva/store/agent_memory_store.py",
       "source_sha256": "b43869deedb5db422b7066a6d11c89c0ec29f9a94c80ac0b27a9ed4b16355f10",
       "sha256": "b43869deedb5db422b7066a6d11c89c0ec29f9a94c80ac0b27a9ed4b16355f10",
       "transform": "identity",
       "provenance": "Owned SDK implementation/metadata or synthetic standalone example; unchanged bytes; host adapters explicit"
     },
     {
-      "path": "src/kai_memory/store/cognitive_config.py",
+      "path": "src/recoleva/store/cognitive_config.py",
       "source_sha256": "4d48e32e33dec56e0c1c26382b183a5b11022df07cd9dc4ca2c05b4230670bd2",
       "sha256": "4d48e32e33dec56e0c1c26382b183a5b11022df07cd9dc4ca2c05b4230670bd2",
       "transform": "identity",
       "provenance": "Owned SDK implementation/metadata or synthetic standalone example; unchanged bytes; host adapters explicit"
     },
     {
-      "path": "src/kai_memory/store/cognitive_memory.py",
+      "path": "src/recoleva/store/cognitive_memory.py",
       "source_sha256": "a02eba03fd943124a533d6670d45f061255cbb785ce08d488ef127966a549f35",
       "sha256": "a02eba03fd943124a533d6670d45f061255cbb785ce08d488ef127966a549f35",
       "transform": "identity",
       "provenance": "Owned SDK implementation/metadata or synthetic standalone example; unchanged bytes; host adapters explicit"
     },
     {
-      "path": "src/kai_memory/store/cognitive_memory_constants.py",
+      "path": "src/recoleva/store/cognitive_memory_constants.py",
       "source_sha256": "5bc3bd586f4171e03503122e473066be860eea31f93e54ae92ade42e30b74ad1",
       "sha256": "5bc3bd586f4171e03503122e473066be860eea31f93e54ae92ade42e30b74ad1",
       "transform": "identity",
       "provenance": "Owned SDK implementation/metadata or synthetic standalone example; unchanged bytes; host adapters explicit"
     },
     {
-      "path": "src/kai_memory/store/embeddings.py",
+      "path": "src/recoleva/store/embeddings.py",
       "source_sha256": "217eb4c078b093d0362129d505bb6ed58d7e3dd1d5dc4932c900487159e11143",
       "sha256": "217eb4c078b093d0362129d505bb6ed58d7e3dd1d5dc4932c900487159e11143",
       "transform": "identity",
       "provenance": "Owned SDK implementation/metadata or synthetic standalone example; unchanged bytes; host adapters explicit"
     },
     {
-      "path": "src/kai_memory/subject_attribution.py",
+      "path": "src/recoleva/subject_attribution.py",
       "source_sha256": "20a6bdb7c692c42aa2013be0186a36b0b2209edbc162f97ebe96459241c5b04e",
       "sha256": "20a6bdb7c692c42aa2013be0186a36b0b2209edbc162f97ebe96459241c5b04e",
       "transform": "identity",
       "provenance": "Owned SDK implementation/metadata or synthetic standalone example; unchanged bytes; host adapters explicit"
     },
     {
-      "path": "src/kai_memory/subject_backfill.py",
+      "path": "src/recoleva/subject_backfill.py",
       "source_sha256": "ee1f70281da543d76e33095287fbfb38a72543f9349669a9655b0d0e62cd9d9d",
       "sha256": "ee1f70281da543d76e33095287fbfb38a72543f9349669a9655b0d0e62cd9d9d",
       "transform": "identity",
       "provenance": "Owned SDK implementation/metadata or synthetic standalone example; unchanged bytes; host adapters explicit"
     },
     {
-      "path": "src/kai_memory/turn.py",
+      "path": "src/recoleva/turn.py",
       "source_sha256": "ea3ea3eb6c162213e4441a82f28679719e9d56e685c556becd4480c7a56ddd78",
       "sha256": "ea3ea3eb6c162213e4441a82f28679719e9d56e685c556becd4480c7a56ddd78",
       "transform": "identity",
       "provenance": "Owned SDK implementation/metadata or synthetic standalone example; unchanged bytes; host adapters explicit"
     },
     {
-      "path": "src/kai_memory/types.py",
+      "path": "src/recoleva/types.py",
       "source_sha256": "ea738838ca183f81ec3abfb8427e9ec705f1b5b4b3b51ba6843f2b4c317d8cd4",
       "sha256": "ea738838ca183f81ec3abfb8427e9ec705f1b5b4b3b51ba6843f2b4c317d8cd4",
       "transform": "identity",

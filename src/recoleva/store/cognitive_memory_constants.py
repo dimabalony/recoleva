@@ -88,9 +88,9 @@ VALID_ENTITY_TYPES: frozenset[str] = frozenset(
         "object",
         "event",
         "group",
-        # Sub-design C INC 1: Kai-the-assistant gets a real type instead of
+        # Sub-design C INC 1: the assistant gets a real type instead of
         # collapsing to 'topic'/'person'. The resolver keys on
-        # (name.lower(), entity_type), so agent-Kai never merges into person-Kai.
+        # (name.lower(), entity_type), so agent record never merges into person record.
         "agent",
     }
 )
