@@ -1,7 +1,7 @@
 """INC 3 — one-time durable-attribute (slot + durability) BACKFILL tool (BUILD; run later).
 
-Host CLI: ``python -m app.services.memory.durable_backfill --help``.
-Use the host namespace to install its host bindings before running this tool.
+For command-line help, run ``python -m recoleva.durable_backfill --help``.
+To run a backfill, initialize the required host bindings in the calling process.
 
 Re-classifies the facts on existing fact-bearing traces into the durable-attribute
 schema: each fact gains a ``slot`` (a ``durable_schema`` key for the subject's

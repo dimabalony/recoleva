@@ -1,7 +1,7 @@
 """INC 3 A3 — one-time subject-attribution BACKFILL tool (BUILD; run later).
 
-Host CLI: ``python -m app.services.memory.subject_backfill --help``.
-Use the host namespace to install its host bindings before running this tool.
+For command-line help, run ``python -m recoleva.subject_backfill --help``.
+To run a backfill, initialize the required host bindings in the calling process.
 
 Re-attributes subjects on the existing fact-bearing traces (their facts predate
 A3 and carry no subject). It does NOT change field/value/polarity — it only adds
